@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { OverviewTab } from "@/components/admin/job-feeds/OverviewTab"
 import { SettingsTab } from "@/components/admin/job-feeds/SettingsTab"
 import { SourcesTab } from "@/components/admin/job-feeds/SourcesTab"
+import { CleanupPanel } from "@/components/admin/retention/CleanupPanel"
 import type { FeedsResponse, SettingsResponse } from "@/components/admin/job-feeds/types"
 
 /** Private-job seeding control centre (super admin only; every API behind it enforces the same). */
@@ -55,6 +56,7 @@ export default function JobFeedsPage() {
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="sources">Sources ({feeds.data.data.length})</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
+            <TabsTrigger value="cleanup">Cleanup</TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-4">
             <OverviewTab feeds={feeds.data} settings={settings.data} />
@@ -64,6 +66,9 @@ export default function JobFeedsPage() {
           </TabsContent>
           <TabsContent value="settings" className="mt-4">
             {settings.data ? <SettingsTab key={settings.data.settings.updatedAt ?? "new"} data={settings.data} /> : <Skeleton className="h-80" />}
+          </TabsContent>
+          <TabsContent value="cleanup" className="mt-4">
+            <CleanupPanel />
           </TabsContent>
         </Tabs>
       )}

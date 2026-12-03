@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Admissions | ChayanJobs", description: "Latest government admission notifications and dates." },
 }
 
-export const revalidate = 21600
+export const revalidate = 86400
 
 export default function AdmissionsPage() {
   return (

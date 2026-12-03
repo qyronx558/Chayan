@@ -722,6 +722,21 @@ model PrivateFeedSettings {
   updatedById      String?
 }
 
+/// Super-admin controls for deleting long-expired job postings (single row "default").
+model ContentRetentionSettings {
+  id                  String    @id @default("default")
+  /// Daily cleanup on/off.
+  enabled             Boolean   @default(true)
+  /// Days a government job stays after it expired before it is deleted.
+  jobGraceDays        Int       @default(30)
+  /// Days a private job stays after it closed before it is deleted.
+  privateJobGraceDays Int       @default(30)
+  lastRunAt           DateTime?
+  lastResult          Json?
+  updatedAt           DateTime  @updatedAt
+  updatedById         String?
+}
+
 model Result {
   id           String           @id @default(cuid())
   title        String

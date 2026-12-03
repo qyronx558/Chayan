@@ -12,6 +12,7 @@ import { ActivityTab } from "@/components/admin/content-bot/ActivityTab"
 import { OverviewTab } from "@/components/admin/content-bot/OverviewTab"
 import { SettingsTab } from "@/components/admin/content-bot/SettingsTab"
 import { SourcesTab } from "@/components/admin/content-bot/SourcesTab"
+import { CleanupPanel } from "@/components/admin/retention/CleanupPanel"
 import type { SettingsResponse } from "@/components/admin/content-bot/types"
 
 export default function ContentBotPage() {
@@ -46,11 +47,13 @@ export default function ContentBotPage() {
             <TabsTrigger value="sources">Sources</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
+            <TabsTrigger value="cleanup">Cleanup</TabsTrigger>
           </TabsList>
           <TabsContent value="overview"><OverviewTab settings={settings.data} /></TabsContent>
           <TabsContent value="sources"><SourcesTab /></TabsContent>
           <TabsContent value="settings"><SettingsTab key={settings.data.settings.updatedAt ?? "env"} settings={settings.data} /></TabsContent>
           <TabsContent value="activity"><ActivityTab /></TabsContent>
+          <TabsContent value="cleanup"><CleanupPanel /></TabsContent>
         </Tabs>
       )}
     </div>

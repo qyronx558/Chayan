@@ -61,6 +61,24 @@ export interface SettingsResponse {
   environment: { geminiConfigured: boolean; effectiveModel: string; cronConfigured: boolean }
 }
 
+export interface FeedRun {
+  id: number
+  status: string
+  conclusion: string | null
+  event: string
+  createdAt: string
+  updatedAt: string
+  url: string
+  title: string
+}
+
+export interface RunsResponse {
+  success: boolean
+  configured: boolean
+  runs: FeedRun[]
+  error?: string
+}
+
 export interface CatalogRow {
   id: string
   company: string

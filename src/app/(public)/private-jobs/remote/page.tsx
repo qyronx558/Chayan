@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   description: "Remote and hybrid private jobs with trust scores, salary ranges and one-click tracking.",
 }
 
-// Backstop only: the feed sync (every 3h) revalidates these on demand when data changes.
-export const revalidate = 21600
+// Backstop only: the feed sync (every 6h) revalidates these on demand when data changes.
+export const revalidate = 86400
 
 export default function RemoteJobsPage() {
   return (

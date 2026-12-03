@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic"
  * jobs hours late, so a free external cron (e.g. cron-job.org) calls this at
  * the exact times and it starts the workflow as a *scheduled* run - the
  * Admin → Content bot pause / tier switches still apply.
- *   frequent  every 4 hours   → central + state boards
+ *   frequent  every 6 hours   → central + state boards
  *   district  06:00 IST daily → all district portals
  */
 export async function GET(request: NextRequest) {

@@ -517,13 +517,17 @@ export async function runDueFeeds(opts: {
   budgetMs?: number
   fetchImpl?: FetchLike
   revalidate?: boolean
+  /** Manual runs from the admin: go even while automatic seeding is paused. */
+  ignorePause?: boolean
+  /** Treat every enabled feed as due, not only those past the re-sync interval. */
+  allFeeds?: boolean
 } = {}): Promise<{ ran: FeedRunResult[]; remaining: number; paused: boolean }> {
   const started = Date.now()
   const now = opts.now ?? new Date()
   const settings = await getFeedSettings()
-  if (!settings.enabled) return { ran: [], remaining: 0, paused: true }
+  if (!settings.enabled && !opts.ignorePause) return { ran: [], remaining: 0, paused: true }
   const budget = opts.budgetMs ?? 45_000
-  const dueBefore = new Date(now.getTime() - settings.intervalHours * 3_600_000)
+  const dueBefore = opts.allFeeds ? now : new Date(now.getTime() - settings.intervalHours * 3_600_000)
   const due = await prisma.privateJobFeed.findMany({
     where: { enabled: true, OR: [{ lastRunAt: null }, { lastRunAt: { lt: dueBefore } }] },
     orderBy: [{ lastRunAt: { sort: "asc", nulls: "first" } }],

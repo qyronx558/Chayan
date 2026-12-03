@@ -17,17 +17,17 @@ name: content-ingest
 #   POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/content-ingest.yml/dispatches
 #   Headers: Authorization: Bearer <fine-grained PAT, Actions: read & write>
 #            Accept: application/vnd.github+json
-#   every 4 h   {"ref":"main","inputs":{"target":"production","tier":"frequent","dry_run":"false","scheduled":"true"}}
+#   every 6 h   {"ref":"main","inputs":{"target":"production","tier":"frequent","dry_run":"false","scheduled":"true"}}
 #   06:00 IST   {"ref":"main","inputs":{"target":"production","tier":"district","dry_run":"false","scheduled":"true"}}
-#   00:15 IST   {"ref":"main","inputs":{"target":"production","tier":"expire","dry_run":"false","scheduled":"true"}}
+#   23:55 IST   {"ref":"main","inputs":{"target":"production","tier":"expire","dry_run":"false","scheduled":"true"}}
 # then set the repository variable INGEST_EXTERNAL_SCHEDULER=true so the GitHub crons below
 # stop (they are only the backup), and remove the old cron-job.org jobs that call the site.
 
 on:
   schedule:
-    - cron: "15 */4 * * *"   # central + state boards, every 4h
+    - cron: "15 */6 * * *"   # central + state boards, every 6h
     - cron: "30 0 * * *"     # 06:00 IST - all district portals, 4 shards
-    - cron: "45 18 * * *"    # 00:15 IST - expire jobs whose last date passed
+    - cron: "25 18 * * *"    # 23:55 IST - expire jobs whose last date passed
   workflow_dispatch:
     inputs:
       target:
@@ -58,7 +58,7 @@ permissions:
 
 # One run per site at a time; a second one waits (no two runs extract the same notice at once).
 concurrency:
-  group: content-ingest-${{ inputs.target || 'production' }}${{ (github.event.schedule == '45 18 * * *' || inputs.tier == 'expire') && '-expire' || '' }}
+  group: content-ingest-${{ inputs.target || 'production' }}${{ (github.event.schedule == '25 18 * * *' || inputs.tier == 'expire') && '-expire' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -67,7 +67,7 @@ jobs:
     # The repository check keeps forks' scheduled copies of this workflow from running.
     if: >-
       github.repository == 'qyronx558/Chayan' &&
-      github.event.schedule != '45 18 * * *' && inputs.tier != 'expire' &&
+      github.event.schedule != '25 18 * * *' && inputs.tier != 'expire' &&
       (github.event_name != 'schedule' || vars.INGEST_EXTERNAL_SCHEDULER != 'true')
     runs-on: ubuntu-latest
     outputs:
@@ -154,6 +154,8 @@ jobs:
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           # Scheduled runs obey the pause / tier switches in Admin → Content bot; manual runs always go.
           INGEST_SCHEDULED: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
+          # District shards get 15 min each (override with INGEST_DISTRICT_TIME_BUDGET_MS) to cap Neon compute.
+          INGEST_TIME_BUDGET_MS: ${{ contains(matrix.args, '--tier=district') && (vars.INGEST_DISTRICT_TIME_BUDGET_MS || '900000') || '' }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           ARGS: ${{ matrix.args }}
         run: |
@@ -180,7 +182,7 @@ jobs:
     # Runs here against the database; the site is only asked to refresh listings if something expired.
     if: >-
       github.repository == 'qyronx558/Chayan' && (
-      (github.event.schedule == '45 18 * * *' && vars.INGEST_EXTERNAL_SCHEDULER != 'true') ||
+      (github.event.schedule == '25 18 * * *' && vars.INGEST_EXTERNAL_SCHEDULER != 'true') ||
       (inputs.tier == 'expire' && inputs.target != 'dev' && !inputs.dry_run))
     runs-on: ubuntu-latest
     environment: Production

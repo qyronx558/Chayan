@@ -3,6 +3,9 @@
 /** GitHub workflow that runs the bot. */
 export const WORKFLOW_FILE = "content-ingest.yml"
 
+/** GitHub workflow that syncs private job feeds. */
+export const FEEDS_WORKFLOW_FILE = "private-job-feeds.yml"
+
 export interface DispatchConfig {
   token: string
   repo: string
@@ -32,13 +35,14 @@ export function githubHeaders(token: string): Record<string, string> {
   }
 }
 
-/** Starts content-ingest.yml with the given inputs. GitHub answers 204 on success. */
+/** Starts a workflow (content-ingest.yml by default) with the given inputs. GitHub answers 204 on success. */
 export async function dispatchWorkflow(
   cfg: DispatchConfig,
   inputs: Record<string, string>,
   fetchFn: typeof fetch = fetch,
+  workflowFile: string = WORKFLOW_FILE,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const res = await fetchFn(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
+  const res = await fetchFn(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${workflowFile}/dispatches`, {
     method: "POST",
     headers: { ...githubHeaders(cfg.token), "content-type": "application/json" },
     body: JSON.stringify({ ref: cfg.ref, inputs }),
@@ -57,7 +61,7 @@ export async function dispatchWorkflow(
 
 /** Precise schedule slots (called by an external cron, see /api/cron/ingest/trigger). */
 export const SCHEDULE_SLOTS = {
-  /** central + state boards - every 4 hours */
+  /** central + state boards - every 6 hours */
   frequent: { tier: "frequent" },
   /** all district portals - daily 06:00 IST */
   district: { tier: "district" },
@@ -66,4 +70,80 @@ export type ScheduleSlot = keyof typeof SCHEDULE_SLOTS
 
 export function scheduledInputs(slot: ScheduleSlot, target: "dev" | "production"): Record<string, string> {
   return { target, tier: SCHEDULE_SLOTS[slot].tier, source: "", dry_run: "false", scheduled: "true" }
+}
+
+export interface WorkflowRun {
+  id: number
+  status: string
+  conclusion: string | null
+  event: string
+  createdAt: string
+  updatedAt: string
+  url: string
+  title: string
+}
+
+interface GhRun {
+  id: number
+  status: string
+  conclusion: string | null
+  event: string
+  created_at: string
+  updated_at: string
+  html_url: string
+  display_title?: string
+  path?: string
+}
+
+function toRun(r: GhRun): WorkflowRun {
+  return {
+    id: r.id,
+    status: r.status,
+    conclusion: r.conclusion,
+    event: r.event,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+    url: r.html_url,
+    title: r.display_title ?? "",
+  }
+}
+
+/** Latest runs of one workflow (scheduled + manual). */
+export async function listWorkflowRuns(
+  cfg: DispatchConfig,
+  workflowFile: string,
+  fetchFn: typeof fetch = fetch,
+  perPage = 15,
+): Promise<{ ok: true; runs: WorkflowRun[] } | { ok: false; error: string }> {
+  const res = await fetchFn(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${workflowFile}/runs?per_page=${perPage}`, {
+    headers: githubHeaders(cfg.token),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!res) return { ok: false, error: "Could not reach GitHub" }
+  if (!res.ok) return { ok: false, error: `GitHub answered HTTP ${res.status} - check the token's repository access and Actions permission` }
+  const json = (await res.json().catch(() => ({}))) as { workflow_runs?: GhRun[] }
+  return { ok: true, runs: (json.workflow_runs ?? []).map(toRun) }
+}
+
+/** Cancels a queued or running run, only if it belongs to the given workflow. */
+export async function cancelWorkflowRun(
+  cfg: DispatchConfig,
+  workflowFile: string,
+  runId: number,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ ok: true } | { ok: false; error: string; status?: number }> {
+  const base = `https://api.github.com/repos/${cfg.repo}/actions/runs/${runId}`
+  const lookup = await fetchFn(base, { headers: githubHeaders(cfg.token), cache: "no-store", signal: AbortSignal.timeout(10_000) }).catch(() => null)
+  if (!lookup) return { ok: false, error: "Could not reach GitHub" }
+  if (lookup.status === 404) return { ok: false, error: "Run not found", status: 404 }
+  if (!lookup.ok) return { ok: false, error: `GitHub answered HTTP ${lookup.status}` }
+  const run = (await lookup.json().catch(() => null)) as GhRun | null
+  if (!run?.path?.endsWith(`/${workflowFile}`)) return { ok: false, error: "That run belongs to another workflow", status: 400 }
+  if (run.status === "completed") return { ok: false, error: "That run has already finished", status: 409 }
+  const res = await fetchFn(`${base}/cancel`, { method: "POST", headers: githubHeaders(cfg.token), signal: AbortSignal.timeout(10_000) }).catch(() => null)
+  if (!res) return { ok: false, error: "Could not reach GitHub" }
+  if (res.status === 202) return { ok: true }
+  if (res.status === 409) return { ok: false, error: "That run can no longer be cancelled", status: 409 }
+  return { ok: false, error: `GitHub answered HTTP ${res.status}${res.status === 403 ? " (the token lacks Actions: Read and write)" : ""}` }
 }
