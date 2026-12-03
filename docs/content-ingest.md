@@ -130,7 +130,7 @@ GitHub's built-in cron starts this repository's scheduled jobs hours late (obser
 
 | Job | URL (GET) | When (Asia/Kolkata) |
 |---|---|---|
-| Central + state boards | `https://www.chayanjobs.com/api/cron/ingest/trigger?slot=frequent` | every 4 h, e.g. 00:00, 04:00, 08:00, 12:00, 16:00, 20:00 |
+| Central + state boards | `https://www.chayanjobs.com/api/cron/ingest/trigger?slot=frequent` | every 6 h, e.g. 00:00, 06:00, 12:00, 18:00 |
 | All districts | `https://www.chayanjobs.com/api/cron/ingest/trigger?slot=district` | 06:00 daily |
 | Expire closed jobs | `https://www.chayanjobs.com/api/cron/expire-jobs` | 00:15 daily |
 
@@ -156,7 +156,7 @@ The scripts read `.env` / `.env.local` themselves; shell or GitHub Actions varia
 3. In GitHub repo secrets, set `APP_URL`, `INGEST_SECRET`, `CRON_SECRET`, `GEMINI_API_KEY` and optionally `GROQ_API_KEY`. For manual dev runs, also set `DEV_APP_URL` and `DEV_INGEST_SECRET`.
 4. Go to **Actions → content-ingest → Run workflow** with `target=dev`, `dry_run=true`. Read the uploaded `ingest-dry-run.json`, then repeat with `dry_run=false`.
 5. The schedule then runs:
-   - central + state boards every 4 h
+   - central + state boards every 6 h
    - districts daily at 06:00 IST
    - the expiry job at 00:15 IST
 

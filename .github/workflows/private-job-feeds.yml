@@ -12,8 +12,17 @@ name: private-job-feeds
 
 on:
   schedule:
-    - cron: "20 */3 * * *"
+    - cron: "20 */6 * * *"
   workflow_dispatch:
+    inputs:
+      manual:
+        description: "Run even while automatic seeding is paused (Admin → Job feeds)"
+        type: boolean
+        default: false
+      all_sources:
+        description: "Sync every enabled source, not only the ones that are due"
+        type: boolean
+        default: false
 
 concurrency:
   group: private-job-feeds
@@ -111,6 +120,8 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BOT_CONTACT: ${{ vars.BOT_CONTACT }}
+          FEEDS_MANUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.manual == true }}
+          FEEDS_ALL_SOURCES: ${{ github.event_name == 'workflow_dispatch' && inputs.all_sources == true }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "::error::DATABASE_URL is not set for the Production environment."

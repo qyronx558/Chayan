@@ -8,6 +8,7 @@ import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -20,6 +21,16 @@ import { METHOD_LABEL, PROVIDER_LABEL, statsLine, type FeedRow, type FeedStats }
 
 const STATUS_DOT: Record<string, string> = { OK: "bg-emerald-500", HELD: "bg-amber-500", ERROR: "bg-red-500" }
 
+type View = "all" | "on" | "off" | "problems" | "never"
+const VIEWS: { key: View; label: string; match: (f: FeedRow) => boolean }[] = [
+  { key: "all", label: "All", match: () => true },
+  { key: "on", label: "On", match: (f) => f.enabled },
+  { key: "off", label: "Off", match: (f) => !f.enabled },
+  { key: "problems", label: "Problems", match: (f) => f.lastStatus === "ERROR" || f.lastStatus === "HELD" },
+  { key: "never", label: "Never synced", match: (f) => !f.lastRunAt },
+]
+type BulkAction = "enable" | "disable" | "indiaOnly" | "everywhere"
+
 export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missingLogos?: number }) {
   const qc = useQueryClient()
   const [adding, setAdding] = useState(false)
@@ -27,12 +38,37 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
   const [discoverOpen, setDiscoverOpen] = useState(false)
   const [running, setRunning] = useState<string | null>(null)
   const [q, setQ] = useState("")
+  const [view, setView] = useState<View>("all")
+  const [picked, setPicked] = useState<Set<string>>(() => new Set())
   const refresh = () => qc.invalidateQueries({ queryKey: ["job-feeds"] })
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return needle ? rows.filter((r) => r.company.name.toLowerCase().includes(needle) || r.boardUrl.toLowerCase().includes(needle)) : rows
-  }, [rows, q])
+    const match = VIEWS.find((v) => v.key === view)?.match ?? (() => true)
+    return rows.filter((r) => match(r) && (!needle || r.company.name.toLowerCase().includes(needle) || r.boardUrl.toLowerCase().includes(needle)))
+  }, [rows, q, view])
+
+  const selected = filtered.filter((f) => picked.has(f.id))
+  const allPicked = filtered.length > 0 && selected.length === filtered.length
+  const pick = (id: string, on: boolean) =>
+    setPicked((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  const pickAll = (on: boolean) => setPicked(on ? new Set(filtered.map((f) => f.id)) : new Set())
+
+  const bulk = useMutation({
+    mutationFn: (action: BulkAction) =>
+      api.post<{ updated: number }>("/api/admin/private-feeds/bulk", { ids: selected.map((f) => f.id), action }),
+    onSuccess: (r) => {
+      toast(`Updated ${r.updated} sources.`, "success")
+      setPicked(new Set())
+      refresh()
+    },
+    onError: (e: Error) => toast(e.message, "destructive"),
+  })
 
   const toggle = useMutation({
     mutationFn: (v: { id: string; enabled?: boolean; indiaOnly?: boolean }) =>
@@ -98,6 +134,40 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
         </div>
       </div>
 
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {VIEWS.map((v) => {
+            const n = rows.filter(v.match).length
+            return (
+              <button
+                key={v.key}
+                type="button"
+                onClick={() => {
+                  setView(v.key)
+                  setPicked(new Set())
+                }}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs font-medium",
+                  view === v.key ? "border-foreground bg-foreground text-background" : "border-rule text-muted-foreground hover:bg-muted"
+                )}
+              >
+                {v.label} ({n})
+              </button>
+            )
+          })}
+          {selected.length > 0 && (
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted-foreground">{selected.length} selected</span>
+              <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => bulk.mutate("enable")}>Turn on</Button>
+              <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => bulk.mutate("disable")}>Turn off</Button>
+              <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => bulk.mutate("indiaOnly")}>India only</Button>
+              <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => bulk.mutate("everywhere")}>All countries</Button>
+              {bulk.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            </div>
+          )}
+        </div>
+      )}
+
       <Card className={T_CARD}>
         {rows.length === 0 ? (
           <div className="p-10 text-center">
@@ -115,6 +185,9 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className={cn(T_HEAD_CELL, "w-10")}>
+                    <Checkbox checked={allPicked} onCheckedChange={(v) => pickAll(v === true)} aria-label="Select all shown sources" />
+                  </TableHead>
                   <TableHead className={T_HEAD_CELL}>Company</TableHead>
                   <TableHead className={T_HEAD_CELL}>Last sync</TableHead>
                   <TableHead className={cn(T_HEAD_CELL, "text-right")}>Live / closed</TableHead>
@@ -126,6 +199,9 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
               <TableBody>
                 {filtered.map((f) => (
                   <TableRow key={f.id}>
+                    <TableCell className="w-10">
+                      <Checkbox checked={picked.has(f.id)} onCheckedChange={(v) => pick(f.id, v === true)} aria-label={`Select ${f.company.name}`} />
+                    </TableCell>
                     <TableCell className="min-w-[180px]">
                       <div className="font-medium">{f.company.name}</div>
                       <a
@@ -198,7 +274,9 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
                 ))}
               </TableBody>
             </Table>
-            {filtered.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No source matches “{q}”.</p>}
+            {filtered.length === 0 && (
+              <p className="p-6 text-center text-sm text-muted-foreground">{q.trim() ? `No source matches “${q}”.` : "No source in this view."}</p>
+            )}
           </div>
         )}
       </Card>

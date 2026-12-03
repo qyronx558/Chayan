@@ -25,7 +25,12 @@ async function notifySite() {
 }
 
 async function main() {
-  const { ran, remaining, paused } = await runDueFeeds({ budgetMs: FEED_BUDGET_MS, revalidate: false })
+  const { ran, remaining, paused } = await runDueFeeds({
+    budgetMs: FEED_BUDGET_MS,
+    revalidate: false,
+    ignorePause: process.env.FEEDS_MANUAL === "true",
+    allFeeds: process.env.FEEDS_ALL_SOURCES === "true",
+  })
   if (paused) {
     console.log("Feed sync is paused in Admin → Job feeds")
     return

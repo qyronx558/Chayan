@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { formatDistanceToNow } from "date-fns"
-import { ExternalLink, Loader2, Pause, Play, RefreshCw } from "lucide-react"
+import { ExternalLink, Loader2, Pause, Play, RefreshCw, Square } from "lucide-react"
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
@@ -66,6 +66,15 @@ export function OverviewTab({ settings }: { settings: SettingsResponse }) {
     onError: (e: Error) => toast(e.message, "destructive"),
   })
 
+  const cancel = useMutation({
+    mutationFn: (id: number) => api.post("/api/admin/content-bot/run/cancel", { id }),
+    onSuccess: () => {
+      toast("Cancel requested.", "success")
+      setTimeout(() => qc.invalidateQueries({ queryKey: ["content-bot", "runs"] }), 4000)
+    },
+    onError: (e: Error) => toast(e.message, "destructive"),
+  })
+
   const last = activity.data?.last24h
 
   return (
@@ -79,7 +88,7 @@ export function OverviewTab({ settings }: { settings: SettingsResponse }) {
               <h2 className="text-lg font-semibold text-foreground">{s.enabled ? "Bot is running on schedule" : "Bot is paused"}</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {s.enabled
-                  ? "Central and state boards every 4 hours, district portals daily at 6:00 AM IST."
+                  ? "Central and state boards every 6 hours, district portals daily at 6:00 AM IST."
                   : "Scheduled runs are skipped. You can still start a run manually below."}
               </p>
             </div>
@@ -202,9 +211,21 @@ export function OverviewTab({ settings }: { settings: SettingsResponse }) {
                   <Badge variant="secondary" className={cn("border-0", b.cls)}>{b.label}</Badge>
                   <span className="text-foreground">{r.event === "schedule" ? "Scheduled" : "Manual"}</span>
                   <span className="text-muted-foreground">{formatDistanceToNow(new Date(r.createdAt), { addSuffix: true })}</span>
-                  <a href={r.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-brick hover:underline">
-                    Logs <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  <span className="ml-auto flex items-center gap-3">
+                    {r.status !== "completed" && (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 text-brick hover:underline disabled:opacity-50"
+                        disabled={cancel.isPending}
+                        onClick={() => window.confirm("Cancel this run? Posts already saved stay.") && cancel.mutate(r.id)}
+                      >
+                        <Square className="h-3.5 w-3.5" /> Cancel
+                      </button>
+                    )}
+                    <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brick hover:underline">
+                      Logs <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </span>
                 </li>
               )
             })}

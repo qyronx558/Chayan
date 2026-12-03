@@ -309,20 +309,31 @@ async function pipeline(args: Args, transport: IngestTransport | null, log: (m: 
     ),
   )
 
-  // Phase 2 - triage, dedupe, extract (sequential: one LLM key, per-minute limits).
-  for (const { src, items } of harvested) {
-    stats.listed += items.length
+  // Triage + stale/expired filter before spending anything.
+  const triaged = harvested.map(({ src, items }) => ({
+    src,
+    items,
+    relevant: items.filter((it) => !isStaleListing(it, today, MAX_AGE_DAYS) && triageNotice(it.title, it.description).relevant),
+  }))
 
-    // Triage + stale/expired filter before spending anything.
-    const relevant = items.filter((it) => !isStaleListing(it, today, MAX_AGE_DAYS) && triageNotice(it.title, it.description).relevant)
+  // All dedupe lookups in one burst, so the database can sleep through the LLM phase.
+  const unseenBySource = new Map<(typeof triaged)[number], Set<string>>()
+  if (!args.dryRun && transport) {
+    for (const entry of triaged) {
+      if (entry.relevant.length) unseenBySource.set(entry, new Set(await transport.seen(entry.relevant.slice(0, 500).map((r) => r.url))))
+    }
+  }
+
+  // Phase 2 - extract (sequential: one LLM key, per-minute limits).
+  for (const entry of triaged) {
+    const { src, items, relevant } = entry
+    stats.listed += items.length
     stats.relevant += relevant.length
     if (!relevant.length) continue
 
     let unseen = relevant
-    if (!args.dryRun && transport) {
-      const set = new Set(await transport.seen(relevant.slice(0, 500).map((r) => r.url)))
-      unseen = relevant.filter((r) => set.has(r.url))
-    }
+    const set = unseenBySource.get(entry)
+    if (set) unseen = relevant.filter((r) => set.has(r.url))
     // Listings are newest-first: the cap keeps a big archive's first backfill from eating the budget.
     unseen = unseen.slice(0, maxNewPerSource)
     stats.unseen += unseen.length
@@ -369,7 +380,7 @@ async function pipeline(args: Args, transport: IngestTransport | null, log: (m: 
           links: links.slice(0, 60).map((l) => ({ url: l.url.slice(0, 1000), label: l.label.slice(0, 300) })),
           extraction: { ...extraction, department: extraction.department ?? src.department ?? null },
         })
-        if (outbox.length >= 20) await flush()
+        if (outbox.length >= 60) await flush()
       } catch (e) {
         if (e instanceof LlmUnavailableError) {
           // Every remaining notice would fail the same way: end the run now.

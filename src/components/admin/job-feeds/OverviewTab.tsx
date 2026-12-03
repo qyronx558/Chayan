@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
 import { T_CARD } from "@/components/admin/list/tokens"
 import { METHOD_LABEL, PROVIDER_LABEL, statsLine, type FeedsResponse, type SettingsResponse } from "./types"
+import { SchedulerCard } from "./SchedulerCard"
 
 function Stat({ label, value, hint, tone }: { label: string; value: number | string; hint?: string; tone?: "warn" | "muted" }) {
   return (
@@ -31,9 +32,11 @@ export function OverviewTab({ feeds, settings }: { feeds: FeedsResponse; setting
       {settings && !settings.settings.enabled && (
         <Card className="flex items-center gap-3 border-amber-300 bg-amber-50 p-4 text-sm dark:bg-amber-950/30">
           <PauseCircle className="h-5 w-5 shrink-0 text-amber-600" />
-          Automatic seeding is paused. Turn it on in Settings to resume scheduled syncs.
+          Automatic seeding is paused. Resume it below or in Settings.
         </Card>
       )}
+
+      <SchedulerCard settings={settings} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Live jobs from sources" value={s.liveJobs.toLocaleString("en-IN")} hint={`${s.enabled} of ${s.feeds} sources on`} />

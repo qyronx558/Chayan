@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   description: "Walk-in private jobs with venue and date, trust-checked.",
 }
 
-// Backstop only: the feed sync (every 3h) revalidates these on demand when data changes.
-export const revalidate = 21600
+// Backstop only: the feed sync (every 6h) revalidates these on demand when data changes.
+export const revalidate = 86400
 
 export default function WalkinJobsPage() {
   return (

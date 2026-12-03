@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Exam Results | ChayanJobs", description: "Check latest government exam results across India." },
 }
 
-export const revalidate = 21600
+export const revalidate = 86400
 
 export default function ResultsPage() {
   return (
