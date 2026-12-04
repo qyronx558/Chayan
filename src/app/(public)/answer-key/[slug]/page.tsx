@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
@@ -30,13 +32,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: answerKey.title,
     description: `${answerKey.title} - ${answerKey.department.name}${answerKey.description ? ` | ${answerKey.description}` : ""}`,
     alternates: { canonical: `${baseUrl}/answer-key/${answerKey.slug}` },
     robots: robotsFor(answerKey.moderation, false),
     twitter: { card: "summary_large_image", title: `${answerKey.title} | ChayanJobs`, description: `${answerKey.department.name} - Download answer key` },
-  }
+  }, "ANSWER_KEY", answerKey.id)
 }
 
 export default async function AnswerKeyDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,6 +46,7 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
 
   const answerKey = await getAnswerKey(slug)
 
+  if (!answerKey) await missingPage(`/answer-key/${slug}`)
   if (!answerKey || !isPubliclyVisible(answerKey.moderation)) notFound()
 
   const relatedKeys = await prisma.answerKey.findMany({
@@ -78,6 +81,7 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="ANSWER_KEY" entityId={answerKey.id} />
 <DocumentDetail
         journey={journey}
         kind="answer-key"
@@ -106,6 +110,7 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
         }))}
       />
 
+      <SeoFaq entityType="ANSWER_KEY" entityId={answerKey.id} />
       <DiscussionSection postType="ANSWER_KEY" postId={answerKey.id} path={`/answer-key/${answerKey.slug}`} />
 </div>
   )

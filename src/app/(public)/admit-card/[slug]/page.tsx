@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
@@ -30,13 +32,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: admitCard.title,
     description: `${admitCard.title} - ${admitCard.department.name}${admitCard.examDate ? ` | Exam Date: ${formatDate(admitCard.examDate)}` : ""}${admitCard.description ? ` | ${admitCard.description}` : ""}`,
     alternates: { canonical: `${baseUrl}/admit-card/${admitCard.slug}` },
     robots: robotsFor(admitCard.moderation, false),
     twitter: { card: "summary_large_image", title: `${admitCard.title} | ChayanJobs`, description: `${admitCard.department.name}${admitCard.examDate ? ` - Exam: ${formatDate(admitCard.examDate)}` : ""}` },
-  }
+  }, "ADMIT_CARD", admitCard.id)
 }
 
 export default async function AdmitCardDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,6 +46,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
 
   const admitCard = await getAdmitCard(slug)
 
+  if (!admitCard) await missingPage(`/admit-card/${slug}`)
   if (!admitCard || !isPubliclyVisible(admitCard.moderation)) notFound()
 
   const relatedCards = await prisma.admitCard.findMany({
@@ -78,6 +81,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="ADMIT_CARD" entityId={admitCard.id} />
 <DocumentDetail
         journey={journey}
         kind="admit-card"
@@ -113,6 +117,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
         }))}
       />
 
+      <SeoFaq entityType="ADMIT_CARD" entityId={admitCard.id} />
       <DiscussionSection postType="ADMIT_CARD" postId={admitCard.id} path={`/admit-card/${admitCard.slug}`} />
 </div>
   )

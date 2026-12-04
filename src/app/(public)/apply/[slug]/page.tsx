@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import type { Metadata } from "next"
@@ -49,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: job.title,
     // A unique, human-readable description per page beats a templated one (and avoids duplicate meta).
     description: job.summary
@@ -62,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: job.title,
       description: `Department: ${job.department.name} | Location: ${job.location || "All India"} | Salary: ${job.salary || "As per norms"}`,
     },
-  }
+  }, "JOB", job.id)
 }
 
 export default async function ApplyJobPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -70,6 +72,7 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
 
   const job = await getJob(slug)
 
+  if (!job) await missingPage(`/apply/${slug}`)
   if (!job || !isPubliclyVisible(job.moderation)) notFound()
 
   const relatedJobs = await prisma.job.findMany({
@@ -132,6 +135,7 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="JOB" entityId={job.id} />
 <JobDetailContent
         jobId={job.id}
         title={job.title}
@@ -168,6 +172,7 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
       />
       <EntityViewTracker entityType="JOB" entityId={job.id} />
 
+      <SeoFaq entityType="JOB" entityId={job.id} />
       <div className="mt-12">
         <DiscussionSection postType="JOB" postId={job.id} path={`/apply/${job.slug}`} />
       </div>

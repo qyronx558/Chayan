@@ -1,6 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
+  provider      = "prisma-client-js"
+  output        = "../node_modules/.prisma/client"
   // "native" = the machine that builds (Ubuntu runner, Windows/macOS laptops).
   // Vercel functions run on Amazon Linux, which needs the RHEL engine; it must
   // be listed because deploys are built on GitHub's Ubuntu runner (--prebuilt).
@@ -1805,4 +1805,171 @@ model ContactRateLimit {
   expiresAt DateTime
 
   @@index([expiresAt])
+}
+
+// ─── SEO & AI-search command center (super admin only) ─────────────────────────
+
+/// One row per public content page: super-admin overrides plus the latest audit / traffic snapshot.
+/// Written in batches by the SEO scan (scripts/seo/run.ts, /api/cron/seo), read by /admin/seo and page metadata.
+model SeoPage {
+  id              String    @id @default(cuid())
+  /// JOB | PRIVATE_JOB | RESULT | ADMIT_CARD | ANSWER_KEY | ADMISSION | SYLLABUS | BLOG
+  entityType      String
+  entityId        String
+  path            String
+  title           String
+  live            Boolean   @default(true)
+  // Overrides (null = use the page's own / template value)
+  metaTitle       String?
+  metaDescription String?
+  focusKeyword    String?
+  canonical       String?
+  noindex         Boolean   @default(false)
+  ogImage         String?
+  /// Short direct answer shown at the top of the page and fed to AI engines.
+  tldr            String?
+  /// [{ q, a }] rendered as an FAQ block + FAQPage JSON-LD.
+  faq             Json?
+  // Audit snapshot
+  seoScore        Int       @default(0)
+  aiScore         Int       @default(0)
+  issues          Json?
+  issueCount      Int       @default(0)
+  criticalCount   Int       @default(0)
+  contentHash     String?
+  contentAt       DateTime?
+  auditedAt       DateTime?
+  // Traffic snapshot (PageViewEvent, humans only)
+  views24h        Int       @default(0)
+  views7d         Int       @default(0)
+  velocity        Float     @default(0)
+  searchVisits7d  Int       @default(0)
+  aiVisits7d      Int       @default(0)
+  socialVisits7d  Int       @default(0)
+  // Google Search Console (last 28 days)
+  gscClicks       Int       @default(0)
+  gscImpressions  Int       @default(0)
+  gscCtr          Float?
+  gscPosition     Float?
+  indexStatus     String?
+  indexCheckedAt  DateTime?
+  lastPingedAt    DateTime?
+  overriddenAt    DateTime?
+  updatedById     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([entityType, entityId])
+  @@index([path])
+  @@index([seoScore])
+  @@index([aiScore])
+  @@index([velocity])
+  @@index([views7d])
+  @@index([criticalCount])
+  @@index([entityType, live])
+}
+
+/// SEO command-center settings (single row "default").
+model SeoSettings {
+  id                  String    @id @default("default")
+  /// { [entityType]: { title?: string, description?: string, enabled: boolean } }
+  templates           Json?
+  /// { [botName]: boolean } - false adds a Disallow: / rule for that crawler in robots.txt.
+  aiBots              Json?
+  llmsAuto            Boolean   @default(true)
+  llmsIntro           String?
+  indexNowEnabled     Boolean   @default(false)
+  indexNowKey         String?
+  qualityGateEnabled  Boolean   @default(false)
+  qualityGateMinScore Int       @default(55)
+  /// Views in the last 24h divided by the 7-day daily average that counts as "breakout".
+  viralThreshold      Float     @default(3)
+  competitors         String[]  @default([])
+  visibilityEnabled   Boolean   @default(false)
+  visibilityPerRun    Int       @default(5)
+  reportEnabled       Boolean   @default(false)
+  reportEmail         String?
+  privateJobLimit     Int       @default(1500)
+  /// Off = the scheduled GitHub Actions step skips SEO work (buttons in the panel still work).
+  scheduleEnabled     Boolean   @default(true)
+  /// API keys saved from the panel, AES-256-GCM encrypted with a key derived from CRON_SECRET.
+  credentials         Json?
+  lastScanAt          DateTime?
+  lastScanResult      Json?
+  lastPingAt          DateTime?
+  lastGscAt           DateTime?
+  /// Site-level GSC snapshot: totals, by-date series, search appearance, errors.
+  gscSummary          Json?
+  /// Cached Google Trends + internal-search opportunities.
+  trends              Json?
+  lastReportAt        DateTime?
+  updatedAt           DateTime  @updatedAt
+  updatedById         String?
+}
+
+/// Search Console query × page rows for the last 28 days (replaced on every GSC sync, capped).
+model SeoQuery {
+  id          String   @id @default(cuid())
+  query       String
+  page        String
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([query])
+  @@index([page])
+  @@index([impressions])
+}
+
+/// Keywords the team targets: GSC metrics are filled in from SeoQuery, AI visibility from AiVisibilityCheck.
+model SeoKeyword {
+  id            String    @id @default(cuid())
+  keyword       String    @unique
+  cluster       String?
+  targetPath    String?
+  clicks        Int       @default(0)
+  impressions   Int       @default(0)
+  position      Float?
+  rankingPages  Int       @default(0)
+  aiCitedRate   Float?
+  lastCheckedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+/// One answer-engine check: was the site cited for this keyword?
+model AiVisibilityCheck {
+  id        String   @id @default(cuid())
+  keyword   String
+  engine    String
+  cited     Boolean  @default(false)
+  position  Int?
+  citedUrl  String?
+  sources   String[] @default([])
+  answer    String?
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([keyword, createdAt])
+  @@index([engine, createdAt])
+  @@index([createdAt])
+}
+
+/// Redirects and captured 404s. toPath null = an unresolved 404 waiting for a target.
+model SeoRedirect {
+  id        String    @id @default(cuid())
+  fromPath  String    @unique
+  toPath    String?
+  active    Boolean   @default(false)
+  /// manual | auto | 404
+  source    String    @default("404")
+  hits      Int       @default(0)
+  lastHitAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([active])
+  @@index([hits])
 }

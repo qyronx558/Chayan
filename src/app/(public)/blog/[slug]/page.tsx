@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import Link from "next/link"
 import Image from "next/image"
 import type { Metadata } from "next"
@@ -48,7 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = getBaseUrl()
   const keywords = post.tags ? post.tags.split(",").map((t) => t.trim()).filter(Boolean) : undefined
   const ogImage = `${baseUrl}/blog/${post.slug}/opengraph-image`
-  return {
+  return withSeoOverrides({
     title: post.title,
     description: post.excerpt || post.title,
     keywords,
@@ -69,12 +71,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: post.excerpt || post.title,
       images: [ogImage],
     },
-  }
+  }, "BLOG", post.id)
 }
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = await getPublishedPost(slug)
+  if (!post) await missingPage(`/blog/${slug}`)
   if (!post || !post.published) notFound()
 
   const [relatedPosts, prevPost, nextPost] = await Promise.all([
@@ -160,6 +163,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             className="mb-5"
           />
         </div>
+        <SeoSummary entityType="BLOG" entityId={post.id} className="mb-5 print:hidden" />
 
         {/* - Hero: the opening spread of a feature - */}
         <header id="blog-print-header" className="pb-2">
@@ -300,6 +304,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           </aside>
         </div>
 
+        <SeoFaq entityType="BLOG" entityId={post.id} jsonLd={!faqLd} className="mt-10 print:hidden" />
         <div className="print:hidden">
           <RelatedJobs tags={tags} excludeSlug={post.slug} />
         </div>

@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import type { Metadata } from "next"
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: `${job.title} - ${job.company.name}`,
     description: `Apply for ${job.title} at ${job.company.name}. ${job.location ? `Location: ${job.location}.` : ""} ${job.salary ? `Salary: ${job.salary}.` : ""}`,
     alternates: { canonical: `${baseUrl}/private-jobs/${job.slug}` },
@@ -49,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${job.title} - ${job.company.name}`,
       description: `Company: ${job.company.name} | Location: ${job.location || "India"} | Salary: ${job.salary || "As per company"}`,
     },
-  }
+  }, "PRIVATE_JOB", job.id)
 }
 
 export const revalidate = 86400
@@ -72,6 +74,7 @@ export default async function PrivateJobPage({ params }: Props) {
   const { slug } = await params
   const job = await getJob(slug)
 
+  if (!job) await missingPage(`/private-jobs/${slug}`)
   if (!job || !isPubliclyVisible(job.moderation)) notFound()
 
   const relatedJobs = await prisma.privateJob.findMany({
@@ -110,11 +113,13 @@ export default async function PrivateJobPage({ params }: Props) {
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="PRIVATE_JOB" entityId={job.id} />
 
       {/* Description cleaned on the server: pasted HTML source / <style> designs never reach the browser. */}
       <PrivateJobDetail job={JSON.parse(JSON.stringify({ ...job, description: cleanJobDescription(job.description) }))} />
       <EntityViewTracker entityType="PRIVATE_JOB" entityId={job.id} />
 
+      <SeoFaq entityType="PRIVATE_JOB" entityId={job.id} />
       <DiscussionSection postType="PRIVATE_JOB" postId={job.id} path={`/private-jobs/${job.slug}`} />
 
       {related.length > 0 && (

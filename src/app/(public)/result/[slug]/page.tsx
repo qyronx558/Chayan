@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
@@ -30,13 +32,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: result.title,
     description: `${result.title} - ${result.department.name}${result.resultDate ? ` | Result Date: ${formatDate(result.resultDate)}` : ""}${result.description ? ` | ${result.description}` : ""}`,
     alternates: { canonical: `${baseUrl}/result/${result.slug}` },
     robots: robotsFor(result.moderation, false),
     twitter: { card: "summary_large_image", title: `${result.title} | ChayanJobs`, description: `${result.department.name} - ${result.resultDate ? `Result: ${formatDate(result.resultDate)}` : ""}` },
-  }
+  }, "RESULT", result.id)
 }
 
 export default async function ResultDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,6 +46,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
 
   const result = await getResult(slug)
 
+  if (!result) await missingPage(`/result/${slug}`)
   if (!result || !isPubliclyVisible(result.moderation)) notFound()
 
   const relatedResults = await prisma.result.findMany({
@@ -89,6 +92,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="RESULT" entityId={result.id} />
 <DocumentDetail
         journey={journey}
         kind="result"
@@ -122,6 +126,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
         }        ))}
       />
 
+      <SeoFaq entityType="RESULT" entityId={result.id} />
       <DiscussionSection postType="RESULT" postId={result.id} path={`/result/${result.slug}`} />
 </div>
   )
