@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { prisma } from "@/lib/prisma"
+import { noindexPaths } from "@/lib/seo/public"
 
 /**
  * Live private-job pages, split into files of PER_SITEMAP URLs (Google's cap is
@@ -33,7 +34,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       skip: id * PER_SITEMAP,
       take: PER_SITEMAP,
     })
-    return jobs.map((j) => ({
+    const hidden = await noindexPaths()
+    return jobs.filter((j) => !hidden.has(`/private-jobs/${j.slug}`)).map((j) => ({
       url: `${baseUrl}/private-jobs/${j.slug}`,
       lastModified: j.updatedAt,
       changeFrequency: "daily" as const,

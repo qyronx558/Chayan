@@ -128,3 +128,31 @@ jobs:
             exit 1
           fi
           npm run feeds
+
+      # SEO command center (Admin → SEO): same wake window, same runner, no extra Neon wake.
+      # On/off switch: Admin → SEO → Settings → "Scheduled SEO work" (or repo variable SEO_SCHEDULE=off).
+      # Tier "auto": the first run after 20 h is the daily tier (full scan, Search Console, trends,
+      # AI visibility, weekly report); the others are the frequent tier (incremental scan, traffic, IndexNow).
+      - name: SEO scan
+        if: always() && vars.SEO_SCHEDULE != 'off'
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.APP_URL }}
+          # Decrypts the API keys saved in Admin → SEO → Settings → Connections (same value as on Vercel).
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          # Optional: keys can be saved in the panel instead of here.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GSC_CLIENT_EMAIL: ${{ secrets.GSC_CLIENT_EMAIL }}
+          GSC_PRIVATE_KEY: ${{ secrets.GSC_PRIVATE_KEY }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "No DATABASE_URL: skipping SEO scan."; exit 0; fi
+          npx tsx scripts/seo/run.ts --tier auto

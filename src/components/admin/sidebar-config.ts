@@ -27,6 +27,7 @@ import {
   Rss,
   ScrollText,
   MapPin,
+  SearchCheck,
 } from "lucide-react";
 import type { StaffRole } from "@/lib/admin/access";
 
@@ -99,6 +100,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Bulk upload", href: "/admin/bulk-upload", icon: UploadCloud, minRole: "ADMIN" },
       { label: "Content bot", href: "/admin/content-bot", icon: Bot, minRole: "SUPER_ADMIN" },
       { label: "Job feeds", href: "/admin/job-feeds", icon: Rss, minRole: "SUPER_ADMIN" },
+      { label: "SEO center", href: "/admin/seo", icon: SearchCheck, minRole: "SUPER_ADMIN" },
       { label: "Activity logs", href: "/admin/logs", icon: ScrollText, minRole: "ADMIN" },
     ],
   },

@@ -13,6 +13,8 @@ import type { IngestKind } from "./types"
 import { groundExtraction } from "./grounding"
 import { assessQuality, type QualityReport } from "./quality"
 import { autoApproveFromSettings, canAutoApprove } from "./policy"
+import { getSeoSettingsSafe } from "@/lib/seo/settings"
+import { passesGate } from "@/lib/seo/gate"
 import { getBotSettings } from "./settings"
 import { contentHash, jaccard, titleTokens, todayIST, urlHash } from "./normalize"
 
@@ -176,6 +178,9 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
     prisma.category.findMany({ select: { name: true } }).then((r) => r.map((c) => c.name)),
   ])
   const cfg = autoApproveFromSettings(await getBotSettings())
+  // SEO quality gate (Admin → SEO → Settings): auto-approved posts must also reach the minimum SEO score.
+  const seo = await getSeoSettingsSafe()
+  const seoGate = { enabled: seo.qualityGateEnabled, minScore: seo.qualityGateMinScore }
   const startOfDay = new Date(`${today}T00:00:00+05:30`)
   let approvedToday = cfg.enabled ? await prisma.ingestItem.count({ where: { autoApproved: true, createdAt: { gte: startOfDay } } }) : 0
 
@@ -264,7 +269,7 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
 
   for (const [kind, group] of byKind) {
     const decisions = group.map((x) => {
-      const auto = canAutoApprove(x.quality, cfg, approvedToday)
+      const auto = canAutoApprove(x.quality, cfg, approvedToday) && passesGate(kind, x.row, seoGate)
       if (auto) approvedToday++
       return auto ? ("APPROVED" as const) : ("PENDING" as const)
     })

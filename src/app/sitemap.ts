@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"
 import { DOCS_UPDATED, allDocs } from "@/components/docs/registry"
 import { districtPagePath, statePagePath } from "@/lib/locations"
 import { isThinJob } from "@/lib/ingest/quality"
+import { noindexPaths } from "@/lib/seo/public"
 
 export const revalidate = 86400
 
@@ -156,6 +157,10 @@ export default async function sitemap() {
     })),
   ])
 
+  // Pages a super admin marked noindex (Admin → SEO) stay out of the sitemap.
+  const hidden = await noindexPaths()
+  const visible = (e: { url: string }) => !hidden.has(e.url.slice(baseUrl.length))
+
   return [
     ...staticPages,
     ...locationPages,
@@ -167,5 +172,5 @@ export default async function sitemap() {
     ...syllabusPages,
     ...blogPages,
     ...categoryPages,
-  ]
+  ].filter(visible)
 }

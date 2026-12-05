@@ -1357,3 +1357,21 @@ html {
     bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }
+
+/* SEO desk data inks: 4 fixed categorical slots (search, AI, social, direct),
+   validated for CVD separation, lightness band and contrast on paper / dark paper.
+   Charts always pair them with direct labels + legend (protan ΔE 6.2 in light). */
+:root {
+  --data-1: #0068a7;
+  --data-2: #b23b1d;
+  --data-3: #00774b;
+  --data-4: #a46e00;
+  --data-rest: oklch(68% 0.016 75);
+}
+.dark {
+  --data-1: #3f9fe8;
+  --data-2: #db6241;
+  --data-3: #37b880;
+  --data-4: #bf8b1f;
+  --data-rest: oklch(45% 0.012 62);
+}

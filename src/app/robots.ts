@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { isProduction } from "@/lib/app-env"
 import { generateSitemaps as privateJobSitemaps } from "@/app/sitemaps/private-jobs/sitemap"
+import { getSeoSettingsSafe } from "@/lib/seo/settings"
 
 export const revalidate = 86400
 
@@ -13,7 +14,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   if (!isProduction()) return { rules: { userAgent: "*", disallow: "/" } }
 
   // Private jobs live in their own sharded sitemaps (they can number in the hundreds of thousands).
-  const shards = await privateJobSitemaps()
+  const [shards, seo] = await Promise.all([privateJobSitemaps(), getSeoSettingsSafe()])
+  // AI crawlers a super admin switched off (Admin → SEO → AI search).
+  const blockedAi = Object.entries(seo.aiBots).filter(([, allowed]) => allowed === false).map(([name]) => name)
   return {
     rules: [
       {
@@ -34,9 +37,11 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         ],
       },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
+      ...(blockedAi.length ? [{ userAgent: blockedAi, disallow: "/" }] : []),
     ],
     sitemap: [
       `${baseUrl}/sitemap.xml`,
+      `${baseUrl}/news-sitemap.xml`,
       ...shards.map(({ id }) => `${baseUrl}/sitemaps/private-jobs/sitemap/${id}.xml`),
     ],
   }

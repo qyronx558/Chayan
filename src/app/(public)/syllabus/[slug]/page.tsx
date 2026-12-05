@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
@@ -30,13 +32,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: syllabus.title,
     description: `${syllabus.title} - ${syllabus.department.name}${syllabus.subjects ? ` | Subjects: ${syllabus.subjects}` : ""}${syllabus.description ? ` | ${syllabus.description}` : ""}`,
     alternates: { canonical: `${baseUrl}/syllabus/${syllabus.slug}` },
     robots: robotsFor(syllabus.moderation, false),
     twitter: { card: "summary_large_image", title: `${syllabus.title} | ChayanJobs`, description: `${syllabus.department.name} - ${syllabus.subjects ? `Subjects: ${syllabus.subjects}` : "Download syllabus"}` },
-  }
+  }, "SYLLABUS", syllabus.id)
 }
 
 export default async function SyllabusDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,6 +46,7 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
 
   const syllabus = await getSyllabus(slug)
 
+  if (!syllabus) await missingPage(`/syllabus/${slug}`)
   if (!syllabus || !isPubliclyVisible(syllabus.moderation)) notFound()
 
   const relatedSyllabus = await prisma.syllabus.findMany({
@@ -78,6 +81,7 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="SYLLABUS" entityId={syllabus.id} />
 <DocumentDetail
         journey={journey}
         kind="syllabus"
@@ -109,6 +113,7 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
         }))}
       />
 
+      <SeoFaq entityType="SYLLABUS" entityId={syllabus.id} />
       <DiscussionSection postType="SYLLABUS" postId={syllabus.id} path={`/syllabus/${syllabus.slug}`} />
 </div>
   )

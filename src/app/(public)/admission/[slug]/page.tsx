@@ -1,4 +1,6 @@
 import { cache } from "react"
+import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
@@ -29,13 +31,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = getBaseUrl()
 
-  return {
+  return withSeoOverrides({
     title: admission.title,
     description: `${admission.title} - ${admission.department.name}${admission.startDate ? ` | Apply from: ${formatDate(admission.startDate)}` : ""}${admission.lastDate ? ` to ${formatDate(admission.lastDate)}` : ""}`,
     alternates: { canonical: `${baseUrl}/admission/${admission.slug}` },
     robots: robotsFor(admission.moderation, false),
     twitter: { card: "summary_large_image", title: `${admission.title} | ChayanJobs`, description: `${admission.department.name} - ${admission.lastDate ? `Last date: ${formatDate(admission.lastDate)}` : ""}` },
-  }
+  }, "ADMISSION", admission.id)
 }
 
 export default async function AdmissionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -43,6 +45,7 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
 
   const admission = await getAdmission(slug)
 
+  if (!admission) await missingPage(`/admission/${slug}`)
   if (!admission || !isPubliclyVisible(admission.moderation)) notFound()
 
   const relatedAdmissions = await prisma.admission.findMany({
@@ -75,6 +78,7 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
         ]}
         className="mb-6"
       />
+      <SeoSummary entityType="ADMISSION" entityId={admission.id} />
 <DocumentDetail
         kind="admission"
         tracking={{ entityType: "ADMISSION", entityId: admission.id }}
@@ -110,6 +114,7 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
         }))}
       />
 
+      <SeoFaq entityType="ADMISSION" entityId={admission.id} />
       <DiscussionSection postType="ADMISSION" postId={admission.id} path={`/admission/${admission.slug}`} />
 </div>
   )
