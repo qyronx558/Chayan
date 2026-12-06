@@ -223,13 +223,13 @@ async function overviewSection(range: AnalyticsRangeKey, now: Date): Promise<Ove
   const commentCounts = await safe(async () => {
     const rows = await prisma.comment.groupBy({ by: ["postId"], _count: { postId: true }, where: { postType: "JOB" } });
     const map = new Map<string, number>();
-    for (const r of rows) map.set(r.postId as string, (r._count as unknown as number) ?? 0);
+    for (const r of rows) map.set(r.postId as string, r._count.postId ?? 0);
     return map;
   }, new Map<string, number>());
   const bookmarkCounts = await safe(async () => {
     const rows = await prisma.bookmark.groupBy({ by: ["jobId"], _count: { jobId: true }, where: { jobId: { not: null } } });
     const map = new Map<string, number>();
-    for (const r of rows) map.set((r.jobId as string) ?? "", (r._count as unknown as number) ?? 0);
+    for (const r of rows) map.set((r.jobId as string) ?? "", r._count.jobId ?? 0);
     return map;
   }, new Map<string, number>());
   const popular = popularRaw
