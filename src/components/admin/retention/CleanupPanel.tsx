@@ -6,7 +6,7 @@ import { formatDistanceToNow } from "date-fns"
 import { Loader2, Save, ShieldCheck, Trash2 } from "lucide-react"
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -46,7 +46,7 @@ function Figure({ label, value, hint }: { label: string; value: number; hint?: s
   return (
     <div className="rounded-xl border border-rule p-3">
       <p className="text-2xl font-semibold tabular-nums text-foreground">{value.toLocaleString("en-IN")}</p>
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-sm font-semibold">{label}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
@@ -82,11 +82,11 @@ function Form({ data }: { data: RetentionResponse }) {
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Delete government jobs expired for (days)</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground">Delete government jobs expired for (days)</span>
           <Input type="number" min={7} max={365} value={form.jobGraceDays} onChange={(e) => setForm((f) => ({ ...f, jobGraceDays: e.target.value }))} />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Delete private jobs closed for (days)</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground">Delete private jobs closed for (days)</span>
           <Input type="number" min={7} max={365} value={form.privateJobGraceDays} onChange={(e) => setForm((f) => ({ ...f, privateJobGraceDays: e.target.value }))} />
         </label>
       </div>

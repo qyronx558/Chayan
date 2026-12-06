@@ -25,7 +25,7 @@ export function RolePill({ role, className }: { role?: string | null; className?
     );
   }
   return (
-    <Badge variant="secondary" className={cn("font-medium text-muted-foreground dark:text-muted-foreground", className)}>
+    <Badge variant="secondary" className={cn("font-semibold text-muted-foreground dark:text-muted-foreground", className)}>
       {v === "USER" ? "User" : (role ?? "Unknown")}
     </Badge>
   );

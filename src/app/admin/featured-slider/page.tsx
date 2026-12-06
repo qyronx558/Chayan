@@ -10,7 +10,7 @@ import {
 } from "@/lib/validations"
 import { FEATURED_TYPE_LABELS, FEATURED_TYPE_BADGES } from "@/lib/featured"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
@@ -269,7 +269,7 @@ export default function AdminFeaturedSlider() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {item.isPinned && <Star className="h-4 w-4 fill-brick text-brick" />}
-                          <span className="font-medium">{item.title}</span>
+                          <span className="font-semibold">{item.title}</span>
                         </div>
                         {item.organization && (
                           <p className="text-xs text-muted-foreground">{item.organization}</p>
@@ -287,7 +287,7 @@ export default function AdminFeaturedSlider() {
                             onCheckedChange={() => toggleActive(item)}
                             aria-label="Toggle slide"
                           />
-                          <span className={`text-xs font-medium ${item.isActive ? "text-foreground" : "text-muted-foreground"}`}>
+                          <span className={`text-xs font-semibold ${item.isActive ? "text-foreground" : "text-muted-foreground"}`}>
                             {item.isActive ? "Active" : "Hidden"}
                           </span>
                         </div>

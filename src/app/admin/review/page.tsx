@@ -9,7 +9,7 @@ import { api, fetcher } from "@/lib/api";
 import { isSuperAdmin } from "@/lib/roles";
 import { ADMIN_PAGE_SIZES, type Density } from "@/lib/admin/usePageSize";
 import { formatDate, cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -367,7 +367,7 @@ export default function AdminReview() {
                 setSelection(new Set());
               }}
               className={cn(
-                "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors",
+                "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[14.5px] font-semibold transition-colors",
                 active
                   ? "border-rule bg-paper-3 text-paper  dark:border-rule dark:bg-paper-3"
                   : "border-rule bg-background text-muted-foreground hover:border-rule hover:text-brick  dark:bg-background/[0.03] dark:text-muted-foreground dark:hover:text-brick"
@@ -376,7 +376,7 @@ export default function AdminReview() {
               {t.label}
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-px text-[11px] font-bold tabular-nums",
+                  "rounded-full px-1.5 py-px text-[12.5px] font-bold tabular-nums",
                   active ? "bg-background/25 text-paper" : "bg-paper-3 text-muted-foreground dark:bg-background/10 dark:text-muted-foreground"
                 )}
               >
@@ -396,7 +396,7 @@ export default function AdminReview() {
               setPage(1);
             }}
             className={cn(
-              "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+              "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
               !module
                 ? "border-rule bg-paper-3 text-brick dark:border-rule dark:text-brick"
                 : "border-rule bg-background text-muted-foreground hover:border-rule  dark:bg-background/[0.03] dark:text-muted-foreground"
@@ -415,7 +415,7 @@ export default function AdminReview() {
                   setPage(1);
                 }}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors",
+                  "rounded-full border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors",
                   active
                     ? "border-rule bg-paper-3 text-brick dark:border-rule dark:text-brick"
                     : "border-rule bg-background text-muted-foreground hover:border-rule  dark:bg-background/[0.03] dark:text-muted-foreground"
@@ -534,7 +534,7 @@ export default function AdminReview() {
                       </TableCell>
                       <TableCell className={cn(density === "compact" && "py-2")}>
                         <div className="min-w-0 max-w-[420px]">
-                          <p className="truncate text-[13.5px] font-semibold text-foreground dark:text-paper" title={r.title}>
+                          <p className="truncate text-[15px] font-semibold text-foreground dark:text-paper" title={r.title}>
                             {r.title}
                           </p>
                           <p className="mt-0.5 truncate text-xs text-muted-foreground dark:text-muted-foreground">
@@ -543,7 +543,7 @@ export default function AdminReview() {
                           </p>
                           {r.ingest ? (
                             <p className="mt-0.5 truncate text-xs text-muted-foreground" title={r.ingest.reason ?? undefined}>
-                              <a href={r.ingest.url} target="_blank" rel="noopener noreferrer" className="font-medium text-brick underline-offset-2 hover:underline">
+                              <a href={r.ingest.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brick underline-offset-2 hover:underline">
                                 Source notice
                               </a>
                               {r.ingest.quality !== null ? `  •  Quality ${r.ingest.quality}/100` : ""}
@@ -555,17 +555,17 @@ export default function AdminReview() {
                       <TableCell className={cn(density === "compact" && "py-2")}>
                         <span className="flex items-center gap-2" title={r.createdBy?.email ?? ""}>
                           <Avatar className="h-7 w-7 shrink-0 border border-rule ">
-                            <AvatarFallback className="bg-paper-3 text-[10px] font-bold text-paper dark:bg-paper-3">
+                            <AvatarFallback className="bg-paper-3 text-[11.5px] font-bold text-paper dark:bg-paper-3">
                               {initials(r.createdBy?.name, r.createdBy?.email)}
                             </AvatarFallback>
                           </Avatar>
-                          <span className="max-w-[140px] truncate text-[13px] text-muted-foreground dark:text-muted-foreground">
+                          <span className="max-w-[140px] truncate text-[14.5px] text-muted-foreground dark:text-muted-foreground">
                             {r.createdBy?.name || r.createdBy?.email || "Unknown"}
                           </span>
                         </span>
                       </TableCell>
                       <TableCell className={cn(density === "compact" && "py-2")}>
-                        <span className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground dark:text-muted-foreground" title={formatDate(r.createdAt)}>
+                        <span className="whitespace-nowrap text-[14.5px] tabular-nums text-muted-foreground dark:text-muted-foreground" title={formatDate(r.createdAt)}>
                           {Number.isNaN(t) ? "-" : formatDistanceToNow(new Date(t), { addSuffix: true })}
                         </span>
                       </TableCell>
@@ -619,7 +619,7 @@ export default function AdminReview() {
 
       {selection.size > 0 && (
         <div className="fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-rule bg-background/95 px-3 py-2.5   ">
-          <span className="mr-1 text-[13px] font-semibold tabular-nums text-foreground dark:text-muted-foreground">
+          <span className="mr-1 text-[14.5px] font-semibold tabular-nums text-foreground dark:text-muted-foreground">
             {selection.size} selected
           </span>
           <Button type="button" size="sm" disabled={working} onClick={() => void doApprove(selectedRows)} className="bg-paper-3 text-paper hover:bg-paper-3">

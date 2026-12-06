@@ -26,7 +26,7 @@ export function SavedViews({
               aria-selected={active}
               onClick={() => onChange(v.key)}
               className={cn(
-                "inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule",
+                "inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule",
                 active
                   ? "border-rule bg-paper-3 text-brick dark:border-rule dark:bg-paper-3 dark:text-brick"
                   : "border-rule bg-background text-muted-foreground hover:border-rule hover:text-foreground  dark:bg-transparent dark:text-muted-foreground dark:hover:text-paper"

@@ -22,7 +22,7 @@ import { can, isListTab } from "@/lib/admin/access";
 import { ADMIN_PAGE_SIZES, type Density } from "@/lib/admin/usePageSize";
 import { exportToCsv, flattenForCsv } from "@/lib/admin-export";
 import { formatDate } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -462,7 +462,7 @@ export default function ListPage<TRow extends BaseRow>({
           const meta = config.metaLine(r);
           return (
             <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-semibold text-foreground dark:text-paper" title={r.title}>
+              <p className="truncate text-[15px] font-semibold text-foreground dark:text-paper" title={r.title}>
                 {r.title}
               </p>
               {meta.length > 0 && (
@@ -480,7 +480,7 @@ export default function ListPage<TRow extends BaseRow>({
         cell: ({ row }) => {
           const m = config.moderationOf(row.original);
           return (
-            <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium", modText(m))}>
+            <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-[14.5px] font-semibold", modText(m))}>
               <span className={cn("h-2 w-2 shrink-0 rounded-full", modDot(m))} aria-hidden="true" />
               {modLabel(m)}
             </span>
@@ -497,11 +497,11 @@ export default function ListPage<TRow extends BaseRow>({
           return (
             <span className="flex items-center gap-2" title={u.email}>
               <Avatar className="h-7 w-7 shrink-0 border border-rule ">
-                <AvatarFallback className="bg-paper-3 text-[10px] font-bold text-paper dark:bg-paper-3">
+                <AvatarFallback className="bg-paper-3 text-[11.5px] font-bold text-paper dark:bg-paper-3">
                   {initials(u.name, u.email)}
                 </AvatarFallback>
               </Avatar>
-              <span className="max-w-[140px] truncate text-[13px] text-muted-foreground dark:text-muted-foreground">
+              <span className="max-w-[140px] truncate text-[14.5px] text-muted-foreground dark:text-muted-foreground">
                 {u.name || u.email}
               </span>
             </span>
@@ -518,7 +518,7 @@ export default function ListPage<TRow extends BaseRow>({
           const t = new Date(d).getTime();
           if (Number.isNaN(t)) return <span className="text-xs text-muted-foreground">-</span>;
           return (
-            <span className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground dark:text-muted-foreground" title={formatDate(d)}>
+            <span className="whitespace-nowrap text-[14.5px] tabular-nums text-muted-foreground dark:text-muted-foreground" title={formatDate(d)}>
               {formatDistanceToNow(new Date(t), { addSuffix: true })}
             </span>
           );
@@ -639,15 +639,15 @@ export default function ListPage<TRow extends BaseRow>({
     <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[12.5px] text-muted-foreground dark:text-muted-foreground">
-            <Link href="/admin/dashboard" className="font-medium transition-colors hover:text-brick">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[14px] text-muted-foreground dark:text-muted-foreground">
+            <Link href="/admin/dashboard" className="font-semibold transition-colors hover:text-brick">
               Admin
             </Link>
             {config.crumbs.map((c) => (
               <span key={c.label} className="flex min-w-0 items-center gap-1">
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" />
                 {c.href ? (
-                  <Link href={c.href} className="truncate font-medium transition-colors hover:text-brick">
+                  <Link href={c.href} className="truncate font-semibold transition-colors hover:text-brick">
                     {c.label}
                   </Link>
                 ) : (

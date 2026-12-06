@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { AlertTriangle, Check, Plus } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { PickerHeader } from "./PickerHeader";
@@ -311,7 +311,7 @@ export function RelationPicker({
                           style={{ height: HEADER_HEIGHT, transform: `translateY(${virtualRow.start}px)` }}
                           className="absolute inset-x-0 top-0 px-2"
                         >
-                          <p className="py-1 text-[11px] font-bold text-muted-foreground">
+                          <p className="py-1 text-[12.5px] font-bold text-muted-foreground">
                             {row.letter}
                           </p>
                         </div>
@@ -391,7 +391,7 @@ export function RelationPicker({
                       ))
                     : search.groups.map((group) => (
                         <div key={group.letter}>
-                          <p className="sticky top-0 z-10 bg-background px-2 py-1 text-[11px] font-bold text-muted-foreground dark:bg-ink">
+                          <p className="sticky top-0 z-10 bg-background px-2 py-1 text-[12.5px] font-bold text-muted-foreground dark:bg-ink">
                             {group.letter}
                           </p>
                           {group.items.map((item) => (

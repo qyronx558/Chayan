@@ -25,15 +25,15 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <div className="min-w-0">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[12.5px] text-muted-foreground dark:text-muted-foreground">
-          <Link href="/admin/dashboard" className="font-medium transition-colors hover:text-brick">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[14px] text-muted-foreground dark:text-muted-foreground">
+          <Link href="/admin/dashboard" className="font-semibold transition-colors hover:text-brick">
             Admin
           </Link>
           {crumbs.map((c) => (
             <span key={c.label} className="flex min-w-0 items-center gap-1">
               <ChevronRight className="h-3.5 w-3.5 shrink-0" />
               {c.href ? (
-                <Link href={c.href} className="truncate font-medium transition-colors hover:text-brick">
+                <Link href={c.href} className="truncate font-semibold transition-colors hover:text-brick">
                   {c.label}
                 </Link>
               ) : (

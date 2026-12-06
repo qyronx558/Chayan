@@ -109,7 +109,7 @@ export function ImageUpload({ value, onChange, folder = "ChayanJobs", className 
       ) : (
         <>
           <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
-          <p className="text-sm font-medium text-muted-foreground">Click or drag to upload</p>
+          <p className="text-sm font-semibold text-muted-foreground">Click or drag to upload</p>
           <p className="text-xs text-muted-foreground mt-1">Max 5MB, images only</p>
         </>
       )}

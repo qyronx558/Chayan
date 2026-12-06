@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { blogPostSchema, type BlogPostInput } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -203,7 +203,7 @@ export function BlogFormDialog({ row, open, onOpenChange, lookups, onSaved }: Fo
                 <FormField control={form.control} name="published" render={({ field }) => (
                   <FormItem className="flex items-center justify-between rounded-lg border bg-background p-3 dark:border-ink dark:bg-ink">
                     <div>
-                      <FormLabel className="text-sm font-medium">Published</FormLabel>
+                      <FormLabel className="text-sm font-semibold">Published</FormLabel>
                       <p className="text-xs text-muted-foreground">{field.value ? "Visible to readers" : "Saved as draft"}</p>
                     </div>
                     <FormControl>

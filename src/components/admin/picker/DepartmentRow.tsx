@@ -71,10 +71,10 @@ export const DepartmentRow = forwardRef<HTMLButtonElement, DepartmentRowProps>(f
       >
         {initialsFor(item.name)}
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground dark:text-paper">
+      <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-foreground dark:text-paper">
         <HighlightedName text={text} query={query} />
         {acronym && (
-          <span className="shrink-0 rounded-full bg-paper-3 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground dark:bg-background/10 dark:text-muted-foreground">
+          <span className="shrink-0 rounded-full bg-paper-3 px-2 py-0.5 text-[12.5px] font-semibold text-muted-foreground dark:bg-background/10 dark:text-muted-foreground">
             {acronym}
           </span>
         )}

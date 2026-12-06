@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useReactTable, getCoreRowModel, flexRender, createColumnHelper } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { formatDate } from "@/lib/utils";
 import { ActionBadge } from "./ActionBadge";
 import { EventRow, DaySeparator } from "./EventRow";
@@ -176,7 +176,7 @@ export function EventList({
                 <button
                   onClick={() => onGroupOpen(g.key)}
                   aria-expanded={open}
-                  className="inline-flex h-[30px] items-center rounded-full border border-rule px-3 text-xs font-medium leading-none text-brick hover:border-rule focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule  dark:text-brick"
+                  className="inline-flex h-[30px] items-center rounded-full border border-rule px-3 text-xs font-semibold leading-none text-brick hover:border-rule focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule  dark:text-brick"
                 >
                   {open ? `Hide ${g.children.length} events` : `Expand ${g.children.length} events`}
                 </button>
@@ -187,7 +187,7 @@ export function EventList({
                         <Checkbox checked={selected.has(c.id)} onCheckedChange={(v) => onSelect(c.id, v === true)} aria-label={`Select event ${c.id}`} />
                         <span className="shrink-0 tabular-nums text-muted-foreground">{new Date(c.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
                         <span className="min-w-0 flex-1 truncate text-muted-foreground dark:text-muted-foreground">{c.summary}</span>
-                        <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{c.entityId.slice(0, 8)}</span>
+                        <span className="hidden font-mono text-[12.5px] text-muted-foreground sm:inline">{c.entityId.slice(0, 8)}</span>
                       </li>
                     ))}
                   </ul>

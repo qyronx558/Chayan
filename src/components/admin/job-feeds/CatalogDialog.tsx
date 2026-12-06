@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Check, Globe2, Loader2, MapPin, Search } from "lucide-react"
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -135,7 +135,7 @@ export function CatalogDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           ) : (
             bySector.map(([sector, items]) => (
               <section key={sector} className="mb-4">
-                <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mb-1.5 text-[12.5px] font-bold uppercase tracking-wide text-muted-foreground">
                   {sector} · {items.length}
                 </h3>
                 <div className="grid gap-1.5 sm:grid-cols-3">
@@ -153,7 +153,7 @@ export function CatalogDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                         <Checkbox checked={picked.has(r.id)} onCheckedChange={() => toggle(r.id)} aria-label={`Add ${r.company}`} />
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{r.company}</span>
+                        <span className="block truncate text-sm font-semibold">{r.company}</span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {r.added ? "Added" : PROVIDER_LABEL[r.provider]}
                           {r.jobs ? ` · ${r.jobs.toLocaleString("en-IN")} roles` : ""}

@@ -65,7 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div key={typeof window !== "undefined" ? window.location.pathname : "admin"}>
               {children}
             </div>
-            <footer className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-rule/70 pb-4 pt-4 text-[11.5px] text-muted-foreground sm:flex-row  dark:text-muted-foreground">
+            <footer className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-rule/70 pb-4 pt-4 text-[13px] text-muted-foreground sm:flex-row  dark:text-muted-foreground">
               <span>ChayanJobs Admin Console · v2.0 - Secure staff area</span>
               <span className="text-brick">Newsprint system · light + dark ready</span>
             </footer>

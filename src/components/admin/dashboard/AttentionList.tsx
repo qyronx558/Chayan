@@ -57,7 +57,7 @@ export function AttentionList({
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-foreground dark:text-paper">
+                    <span className="block truncate text-sm font-semibold text-foreground dark:text-paper">
                       {item.label}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">

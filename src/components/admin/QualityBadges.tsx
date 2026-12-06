@@ -24,22 +24,22 @@ export function QualityBadges({ row, required = ["title", "slug"], linkKeys = ["
   return (
     <span className="ml-1.5 inline-flex flex-wrap items-center gap-1 align-middle">
       {isExpiredRow(lastDate, status) && (
-        <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
+        <Badge variant="destructive" className="h-5 px-1.5 text-[11.5px]">
           <CalendarClock className="mr-0.5 h-3 w-3" /> past last-date
         </Badge>
       )}
       {!isExpiredRow(lastDate, status) && isExpiringSoon(lastDate) && (
-        <Badge className="h-5 bg-paper-2 px-1.5 text-[10px] text-paper hover:bg-paper-2">
+        <Badge className="h-5 bg-paper-2 px-1.5 text-[11.5px] text-paper hover:bg-paper-2">
           expiring soon
         </Badge>
       )}
       {broken.length > 0 && (
-        <Badge variant="outline" className="h-5 border-rule px-1.5 text-[10px] text-brick" title={`Check: ${broken.join(", ")}`}>
+        <Badge variant="outline" className="h-5 border-rule px-1.5 text-[11.5px] text-brick" title={`Check: ${broken.join(", ")}`}>
           <Link2Off className="mr-0.5 h-3 w-3" /> link?
         </Badge>
       )}
       {missing.length > 0 && (
-        <Badge variant="outline" className="h-5 px-1.5 text-[10px]" title={`Missing: ${missing.join(", ")}`}>
+        <Badge variant="outline" className="h-5 px-1.5 text-[11.5px]" title={`Missing: ${missing.join(", ")}`}>
           <AlertTriangle className="mr-0.5 h-3 w-3" /> {missing.length} missing
         </Badge>
       )}

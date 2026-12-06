@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { normalizeName } from "./picker-utils";
 
@@ -57,7 +57,7 @@ export function CreateForm({ initialName, singular, takenNames, saving, onCancel
           placeholder={`Enter ${singular.toLowerCase()} name`}
         />
         {error ? (
-          <p className="text-xs font-medium text-brick">{error}</p>
+          <p className="text-xs font-semibold text-brick">{error}</p>
         ) : (
           <p className="text-xs text-muted-foreground">It will be available in every form right away.</p>
         )}

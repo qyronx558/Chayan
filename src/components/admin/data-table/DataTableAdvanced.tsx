@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import {
   Select,
   SelectContent,
@@ -197,7 +197,7 @@ export function DataTableAdvanced({
             key={v.name}
             type="button"
             onClick={() => applyView(v)}
-            className="rounded-full border border-rule px-2.5 py-0.5 font-medium text-muted-foreground hover:border-rule hover:text-brick  dark:text-muted-foreground"
+            className="rounded-full border border-rule px-2.5 py-0.5 font-semibold text-muted-foreground hover:border-rule hover:text-brick  dark:text-muted-foreground"
           >
             {v.name}
           </button>

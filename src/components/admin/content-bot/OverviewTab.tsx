@@ -7,7 +7,7 @@ import { ExternalLink, Loader2, Pause, Play, RefreshCw, Square } from "lucide-re
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -134,7 +134,7 @@ export function OverviewTab({ settings }: { settings: SettingsResponse }) {
           ["Failed", last?.failed],
         ].map(([label, value]) => (
           <Card key={label as string} className={cn(T_CARD, "p-4")}>
-            <p className="text-xs font-medium text-muted-foreground">{label} · 24 h</p>
+            <p className="text-xs font-semibold text-muted-foreground">{label} · 24 h</p>
             {activity.isLoading ? <Skeleton className="mt-2 h-7 w-12" /> : <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value ?? 0}</p>}
           </Card>
         ))}
@@ -160,7 +160,7 @@ export function OverviewTab({ settings }: { settings: SettingsResponse }) {
             </p>
             <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end">
               <div className="w-full lg:w-48">
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">Sources</label>
+                <label className="mb-1 block text-xs font-semibold text-muted-foreground">Sources</label>
                 <Select value={tier} onValueChange={(v) => setTier(v as typeof tier)} disabled={!!source.trim()}>
                   <SelectTrigger>
                     <SelectValue />
@@ -174,7 +174,7 @@ export function OverviewTab({ settings }: { settings: SettingsResponse }) {
                 </Select>
               </div>
               <div className="w-full lg:w-72">
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">…or one source id (optional)</label>
+                <label className="mb-1 block text-xs font-semibold text-muted-foreground">…or one source id (optional)</label>
                 <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. bpsc or nic:bihar/patna" />
               </div>
               <label className="flex h-11 items-center gap-2 text-sm text-foreground">

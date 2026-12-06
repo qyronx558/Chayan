@@ -13,7 +13,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: number | str
   return (
     <Card className={cn(T_CARD, "p-4")}>
       <p className={cn("text-2xl font-semibold tabular-nums", tone === "warn" ? "text-amber-600" : "text-foreground")}>{value}</p>
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-sm font-semibold">{label}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
     </Card>
   )
@@ -48,7 +48,7 @@ export function OverviewTab({ feeds, settings }: { feeds: FeedsResponse; setting
       {s.pendingReview > 0 && (
         <Link
           href="/admin/review"
-          className="flex items-center justify-between rounded-2xl border border-rule px-4 py-3 text-sm font-medium hover:bg-muted"
+          className="flex items-center justify-between rounded-2xl border border-rule px-4 py-3 text-sm font-semibold hover:bg-muted"
         >
           Review {s.pendingReview} AI-extracted jobs in Content verification (Private Jobs) <ArrowRight className="h-4 w-4" />
         </Link>
@@ -64,7 +64,7 @@ export function OverviewTab({ feeds, settings }: { feeds: FeedsResponse; setting
               {recent.map((f) => (
                 <li key={f.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{f.company.name}</p>
+                    <p className="truncate text-sm font-semibold">{f.company.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{statsLine(f.lastStats)}</p>
                   </div>
                   <div className="shrink-0 text-right text-xs text-muted-foreground">
@@ -87,7 +87,7 @@ export function OverviewTab({ feeds, settings }: { feeds: FeedsResponse; setting
                 <li key={f.id} className="flex gap-2.5 py-2.5">
                   <AlertTriangle className={cn("mt-0.5 h-4 w-4 shrink-0", f.lastStatus === "ERROR" ? "text-red-600" : "text-amber-600")} />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">{f.company.name}</p>
+                    <p className="text-sm font-semibold">{f.company.name}</p>
                     <p className="break-words text-xs text-muted-foreground">{f.lastError}</p>
                   </div>
                 </li>

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { CheckCircle2, Loader2, Save, XCircle } from "lucide-react"
 import { api } from "@/lib/api"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -16,7 +16,7 @@ function Row({ label, hint, children }: { label: string; hint: string; children:
   return (
     <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="min-w-0">
-        <p className="text-sm font-medium">{label}</p>
+        <p className="text-sm font-semibold">{label}</p>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
       <div className="shrink-0 sm:w-44 sm:text-right">{children}</div>
@@ -29,7 +29,7 @@ function EnvLine({ ok, label, hint }: { ok: boolean; label: string; hint: string
     <li className="flex items-start gap-2 text-sm">
       {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />}
       <span>
-        <span className="font-medium">{label}</span>
+        <span className="font-semibold">{label}</span>
         {!ok && <span className="block text-xs text-muted-foreground">{hint}</span>}
       </span>
     </li>

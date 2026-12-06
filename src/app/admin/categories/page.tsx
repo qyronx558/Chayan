@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { categorySchema, type CategoryInput } from "@/lib/validations"
 import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -111,7 +111,7 @@ export default function AdminCategories() {
               <TableBody>
                 {categories.map((cat) => (
                   <TableRow key={cat.id}>
-                    <TableCell className="font-medium">{cat.name}</TableCell>
+                    <TableCell className="font-semibold">{cat.name}</TableCell>
                     <TableCell className="text-muted-foreground">{cat.slug}</TableCell>
                     <TableCell className="max-w-[200px] truncate text-muted-foreground">{cat.description || "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</TableCell>
                     <TableCell>{formatDate(cat.createdAt)}</TableCell>

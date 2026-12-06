@@ -12,7 +12,7 @@ import { districtSchema, stateSchema, type DistrictInput, type StateInput } from
 import { isAdmin, isSuperAdmin } from "@/lib/roles"
 import { STATE_TYPE_LABEL, toSlug } from "@/lib/locations"
 import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -154,7 +154,7 @@ export default function AdminLocations() {
               <TableBody>
                 {filtered.map((s) => (
                   <TableRow key={s.id}>
-                    <TableCell className="font-medium">{s.name}</TableCell>
+                    <TableCell className="font-semibold">{s.name}</TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{s.slug}</TableCell>
                     <TableCell>
                       <Badge variant={s.type === "STATE" ? "secondary" : "outline"}>{STATE_TYPE_LABEL[s.type]}</Badge>
@@ -375,7 +375,7 @@ function DistrictsSheet({
             onSubmit={form.handleSubmit((d) => mutation.mutate(d))}
             className="space-y-3 rounded-xl border border-rule p-3 dark:border-ink"
           >
-            <p className="text-sm font-medium">{editing ? `Edit “${editing.name}”` : "Add a district"}</p>
+            <p className="text-sm font-semibold">{editing ? `Edit “${editing.name}”` : "Add a district"}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FormField control={form.control} name="name" render={({ field }) => (
                 <FormItem>
@@ -420,7 +420,7 @@ function DistrictsSheet({
             {shown.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-2 px-3 py-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{d.name}</p>
+                  <p className="truncate text-sm font-semibold">{d.name}</p>
                   <p className="truncate font-mono text-xs text-muted-foreground">
                     {d.slug}
                     {d.jobCount ? ` · ${d.jobCount} job${d.jobCount === 1 ? "" : "s"}` : ""}

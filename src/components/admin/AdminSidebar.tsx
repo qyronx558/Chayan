@@ -8,7 +8,7 @@ import { fetcher } from "@/lib/api"
 import { staffRole } from "@/lib/admin/access"
 import { initials } from "@/components/admin/list/tokens"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -61,7 +61,7 @@ const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visibl
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="rounded-full bg-paper-2 px-1.5 py-px text-[11px] font-bold tabular-nums text-brick dark:bg-paper-2 dark:text-brick">
+    <span className="rounded-full bg-paper-2 px-1.5 py-px text-[12.5px] font-bold tabular-nums text-brick dark:bg-paper-2 dark:text-brick">
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -88,10 +88,10 @@ function NavItem({
       title={entry.hint ? `${entry.label} - ${entry.hint}` : entry.label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-[34px] items-center gap-2.5 rounded-lg px-2 text-[13px] transition-colors",
+        "relative flex h-[34px] items-center gap-2.5 rounded-lg px-2 text-[14.5px] transition-colors",
         rail && "justify-center px-0",
         active
-          ? "bg-paper-3 font-medium text-brick dark:bg-paper-3 dark:text-brick"
+          ? "bg-paper-3 font-semibold text-brick dark:bg-paper-3 dark:text-brick"
           : "font-normal text-muted-foreground hover:bg-paper-3 hover:text-foreground dark:text-muted-foreground dark:hover:bg-background/[0.05] dark:hover:text-paper",
         FOCUS_RING
       )}
@@ -179,8 +179,8 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
         </Link>
         {!rail && (
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[14px] font-bold text-foreground dark:text-paper">ChayanJobs</p>
-            <p className="truncate text-[11px] text-muted-foreground dark:text-muted-foreground">Admin console</p>
+            <p className="truncate text-[15px] font-bold text-foreground dark:text-paper">ChayanJobs</p>
+            <p className="truncate text-[12.5px] text-muted-foreground dark:text-muted-foreground">Admin console</p>
           </div>
         )}
         <Button
@@ -189,11 +189,11 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
           onClick={onToggleRail}
           title={rail ? "Expand sidebar" : "Collapse to icon rail"}
           aria-label={rail ? "Expand sidebar" : "Collapse to icon rail"}
-          className={cn("hidden h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground lg:flex dark:hover:text-muted-foreground", rail && "mt-1")}
+          className={cn("hidden h-9 w-8 shrink-0 text-muted-foreground hover:text-foreground lg:flex dark:hover:text-muted-foreground", rail && "mt-1")}
         >
           {rail ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </Button>
-        <Button variant="ghost" size="icon" onClick={onNavigate} aria-label="Close menu" className="h-8 w-8 shrink-0 lg:hidden">
+        <Button variant="ghost" size="icon" onClick={onNavigate} aria-label="Close menu" className="h-9 w-8 shrink-0 lg:hidden">
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -210,7 +210,7 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
                   aria-expanded={open}
                   onClick={() => persistGroups({ ...openGroups, [group.key]: !open })}
                   className={cn(
-                    "mb-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-[10.5px] font-bold tracking-[0.12em] text-muted-foreground transition-colors hover:text-muted-foreground dark:text-muted-foreground dark:hover:text-muted-foreground",
+                    "mb-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-[12px] font-bold tracking-[0.12em] text-muted-foreground transition-colors hover:text-muted-foreground dark:text-muted-foreground dark:hover:text-muted-foreground",
                     FOCUS_RING
                   )}
                 >
@@ -260,7 +260,7 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
             >
               <Avatar className="h-8 w-8 shrink-0 border border-rule ">
                 <AvatarImage src={session?.user?.image || ""} alt={session?.user?.name || "Admin"} />
-                <AvatarFallback className="bg-paper-3 text-[11px] font-bold text-paper">
+                <AvatarFallback className="bg-paper-3 text-[12.5px] font-bold text-paper">
                   {initials(session?.user?.name, session?.user?.email)}
                 </AvatarFallback>
               </Avatar>
@@ -268,12 +268,12 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
                 <>
                   <span className="min-w-0 flex-1 text-left leading-tight">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate text-[12.5px] font-semibold text-foreground dark:text-paper">
+                      <span className="truncate text-[14px] font-semibold text-foreground dark:text-paper">
                         {session?.user?.name || "Admin"}
                       </span>
                       <span
                         className={cn(
-                          "h-4 shrink-0 rounded px-1 text-[9px] font-bold ",
+                          "h-4 shrink-0 rounded px-1 text-[10.5px] font-bold ",
                           isSuper
                             ? "bg-paper-3 text-paper"
                             : "bg-paper-3 text-muted-foreground dark:bg-background/10 dark:text-muted-foreground"
@@ -282,7 +282,7 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
                         {isSuper ? "Super" : "Admin"}
                       </span>
                     </span>
-                    <span className="block truncate text-[11px] text-muted-foreground">{session?.user?.email || ""}</span>
+                    <span className="block truncate text-[12.5px] text-muted-foreground">{session?.user?.email || ""}</span>
                   </span>
                   <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </>
@@ -291,7 +291,7 @@ function SidebarBody({ rail, onToggleRail, onNavigate }: BodyProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="end" className="w-56">
             <DropdownMenuLabel className="px-2.5 py-2">
-              <p className="truncate text-[13px] font-semibold">{session?.user?.name || "Admin"}</p>
+              <p className="truncate text-[14.5px] font-semibold">{session?.user?.name || "Admin"}</p>
               <p className="truncate text-xs font-normal text-muted-foreground">{session?.user?.email}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

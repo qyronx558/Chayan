@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Rows3, AlignJustify } from "lucide-react";
 import type { Density } from "@/lib/admin/usePageSize";
 import { cn } from "@/lib/utils";

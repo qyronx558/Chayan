@@ -1417,10 +1417,31 @@ html {
   --ap-info-soft: color-mix(in oklch, var(--data-1) 12%, var(--color-paper));
 }
 
-.ap {
+.ap,
+body:has(#admin-main) {
   font-family: var(--font-outlier);
   -webkit-font-smoothing: antialiased;
 }
-.ap :is(h1, h2, h3) {
+.ap :is(h1, h2, h3),
+body:has(#admin-main) :is(h1, h2, h3) {
   font-family: var(--font-display);
+}
+/* Table headers, captions and small print use the UI face in the console too. */
+body:has(#admin-main) :is(th, small, figcaption) {
+  font-family: var(--font-outlier);
+}
+
+/*
+ * Admin console type scale: the SEO desk's sizes, one step up from the public
+ * site so dense tables and forms read comfortably. Scoped to the console (and its
+ * dialogs, sheets and menus, which portal into <body>); the public site is untouched.
+ */
+body:has(#admin-main) {
+  --text-xs: 0.84375rem; /* 13.5px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: 1.0625rem; /* 17px */
+  --text-lg: 1.1875rem; /* 19px */
+  --text-xl: 1.3125rem; /* 21px */
+  --text-2xl: 1.625rem; /* 26px */
+  --text-3xl: 2rem; /* 32px */
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { AlertTriangle } from "lucide-react"
 
 interface ConfirmDeleteDialogProps {
@@ -27,7 +27,7 @@ export function ConfirmDeleteDialog({ open, title, itemLabel, onCancel, onConfir
         </DialogHeader>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {itemLabel ? (
-            <>Delete <span className="font-medium text-foreground dark:text-muted-foreground">“{itemLabel}”</span>? This action cannot be undone.</>
+            <>Delete <span className="font-semibold text-foreground dark:text-muted-foreground">“{itemLabel}”</span>? This action cannot be undone.</>
           ) : (
             "Are you sure? This action cannot be undone."
           )}

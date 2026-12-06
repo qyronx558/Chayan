@@ -62,14 +62,14 @@ export function SmartContentField({
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-semibold",
                 isHtml ? "bg-paper-3 text-brick dark:bg-paper-3 dark:text-brick" : "bg-paper-3 text-muted-foreground dark:bg-ink dark:text-muted-foreground"
               )}
             >
               <FileText className="h-3 w-3" />
               {isHtml ? "Styled HTML detected" : "Plain text"}
             </span>
-            <span className="text-[11px] tabular-nums text-muted-foreground">{len} chars</span>
+            <span className="text-[12.5px] tabular-nums text-muted-foreground">{len} chars</span>
           </div>
         </div>
 
@@ -97,7 +97,7 @@ export function SmartContentField({
               onChange={(e) => onChange(e.target.value || null)}
               rows={rows}
               placeholder={htmlPlaceholder}
-              className="min-h-[220px] font-mono text-[13px] leading-relaxed"
+              className="min-h-[220px] font-mono text-[14.5px] leading-relaxed"
               spellCheck={false}
             />
             <p className="mt-2 text-xs text-muted-foreground">
@@ -122,7 +122,7 @@ export function SmartContentField({
               <p className="text-sm text-muted-foreground">Nothing to preview yet - write content or paste HTML first.</p>
             )}
           </div>
-          <div className="border-t border-rule bg-paper-2/70 px-4 py-2 text-[11px] text-muted-foreground dark:border-ink dark:bg-ink/50">
+          <div className="border-t border-rule bg-paper-2/70 px-4 py-2 text-[12.5px] text-muted-foreground dark:border-ink dark:bg-ink/50">
             Live preview uses the exact public-page renderer, so what you see here is what readers see.
           </div>
         </TabsContent>

@@ -68,7 +68,7 @@ export default function AdminExpiring() {
               <TableBody>
                 {s.rows.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium">{r.title}</TableCell>
+                    <TableCell className="font-semibold">{r.title}</TableCell>
                     <TableCell><Badge variant="secondary">{r.status ?? "-"}</Badge></TableCell>
                     <TableCell>{r.lastDate ? formatDate(r.lastDate) : "-"}</TableCell>
                     <TableCell>{r.expired ? <Badge variant="destructive">past last-date</Badge> : <Badge className="bg-paper-2 text-paper">expiring soon</Badge>}</TableCell>

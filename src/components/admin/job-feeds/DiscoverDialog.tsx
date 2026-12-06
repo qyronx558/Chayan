@@ -6,7 +6,7 @@ import { formatDistanceToNow } from "date-fns"
 import { Loader2, Radar, RotateCcw } from "lucide-react"
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -83,7 +83,7 @@ export function DiscoverDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         />
         <label className="flex items-center justify-between gap-3 rounded-xl border border-rule px-3 py-2.5 text-sm">
           <span>
-            <span className="font-medium">India &amp; remote only</span>
+            <span className="font-semibold">India &amp; remote only</span>
             <span className="block text-xs text-muted-foreground">Off: import openings from every country.</span>
           </span>
           <Switch checked={indiaOnly} onCheckedChange={setIndiaOnly} />
@@ -94,7 +94,7 @@ export function DiscoverDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             {(["PENDING", "FOUND", "NOT_FOUND", "ERROR"] as const).map((k) => (
               <div key={k} className="rounded-xl border border-rule px-2 py-2">
                 <div className="text-lg font-bold tabular-nums">{counts[k].toLocaleString("en-IN")}</div>
-                <div className="text-[11px] text-muted-foreground">{STATUS_LABEL[k]}</div>
+                <div className="text-[12.5px] text-muted-foreground">{STATUS_LABEL[k]}</div>
               </div>
             ))}
           </div>
@@ -105,8 +105,8 @@ export function DiscoverDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             <ul className="divide-y divide-rule text-sm">
               {queue.data.data.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-2">
-                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", STATUS_STYLE[c.status])}>{STATUS_LABEL[c.status] ?? c.status}</span>
-                  <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-semibold", STATUS_STYLE[c.status])}>{STATUS_LABEL[c.status] ?? c.status}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {c.provider ? `${PROVIDER_LABEL[c.provider as Provider] ?? c.provider} · ${c.jobs ?? 0} roles` : c.checkedAt ? formatDistanceToNow(new Date(c.checkedAt), { addSuffix: true }) : "waiting"}
                   </span>

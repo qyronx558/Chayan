@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
 import { KpiStrip } from "@/components/admin/dashboard/KpiStrip";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -354,11 +354,11 @@ function AuditPageInner() {
             <TabsTrigger
               key={t.key}
               value={t.key}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border-b-2 border-transparent px-3 text-sm font-medium leading-none text-muted-foreground data-[state=active]:border-rule data-[state=active]:bg-transparent data-[state=active]:text-brick data-[state=active]: dark:text-muted-foreground dark:data-[state=active]:text-brick"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border-b-2 border-transparent px-3 text-sm font-semibold leading-none text-muted-foreground data-[state=active]:border-rule data-[state=active]:bg-transparent data-[state=active]:text-brick data-[state=active]: dark:text-muted-foreground dark:data-[state=active]:text-brick"
             >
               <span className="leading-none">{t.label}</span>
               {typeof t.badge === "number" ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[11px] font-bold leading-none tabular-nums text-muted-foreground dark:bg-background/10 dark:text-muted-foreground">{t.badge} on</span>
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[12.5px] font-bold leading-none tabular-nums text-muted-foreground dark:bg-background/10 dark:text-muted-foreground">{t.badge} on</span>
               ) : null}
             </TabsTrigger>
           ))}

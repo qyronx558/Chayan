@@ -69,7 +69,7 @@ export function TrendChart({
           </p>
           <span
             className={cn(
-              "mt-1 inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums",
+              "mt-1 inline-flex items-center gap-0.5 text-[12.5px] font-semibold tabular-nums",
               change === null
                 ? "text-muted-foreground"
                 : change === 0
@@ -99,7 +99,7 @@ export function TrendChart({
       }
     >
       <div className="mb-2 flex items-center gap-3 text-xs">
-        <span className="flex items-center gap-1.5 font-medium text-muted-foreground dark:text-muted-foreground">
+        <span className="flex items-center gap-1.5 font-semibold text-muted-foreground dark:text-muted-foreground">
           <span className="h-2 w-2 rounded-full bg-paper-3" /> Current
         </span>
         <button
@@ -107,7 +107,7 @@ export function TrendChart({
           onClick={() => setShowPrevious((v) => !v)}
           aria-pressed={showPrevious}
           className={cn(
-            "flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-medium transition-colors",
+            "flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-semibold transition-colors",
             showPrevious
               ? "border-rule text-muted-foreground  dark:text-muted-foreground"
               : "border-rule text-muted-foreground opacity-60  dark:text-muted-foreground"
@@ -119,7 +119,7 @@ export function TrendChart({
       {empty ? (
         <div className="flex h-[260px] flex-col items-center justify-center gap-2 text-center">
           <Inbox className="h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-          <p className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">No activity in this period</p>
+          <p className="text-sm font-semibold text-muted-foreground dark:text-muted-foreground">No activity in this period</p>
           <p className="text-xs text-muted-foreground dark:text-muted-foreground">New publishes will appear here.</p>
         </div>
       ) : (

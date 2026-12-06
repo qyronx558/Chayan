@@ -10,17 +10,17 @@ export function KpiStrip({ items, range }: { items: KpiItem[]; range: string }) 
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-rule bg-paper-3  dark:bg-background/[0.06] xl:grid-cols-5 lg:grid-cols-3">
       {items.map((k) => (
         <div key={k.key} className="min-w-0 bg-background p-4  sm:p-5">
-          <p className="truncate text-xs font-medium text-muted-foreground dark:text-muted-foreground">{k.label}</p>
+          <p className="truncate text-xs font-semibold text-muted-foreground dark:text-muted-foreground">{k.label}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-2xl font-bold tabular-nums text-foreground dark:text-paper">
               {k.display ?? k.value.toLocaleString("en-IN")}
             </span>
             {k.deltaPct === null ? (
-              <span className="text-[11px] font-medium text-muted-foreground">- vs prev</span>
+              <span className="text-[12.5px] font-semibold text-muted-foreground">- vs prev</span>
             ) : (
               <span
                 className={cn(
-                  "inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
+                  "inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[12.5px] font-semibold tabular-nums",
                   k.deltaPct === 0
                     ? "bg-paper-3 text-muted-foreground dark:bg-background/10 dark:text-muted-foreground"
                     : k.deltaPct > 0

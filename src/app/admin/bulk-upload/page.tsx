@@ -10,7 +10,7 @@ import {
   Download, UploadCloud, FileSpreadsheet, Loader2, CheckCircle2, AlertTriangle, RotateCcw, Building2,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Badge } from "@/components/ui/badge"
 import { BULK_MODULES, BULK_MAX_ROWS, type BulkModuleDef, type BulkModuleId } from "@/lib/bulk-upload/modules"
 import { downloadTemplate, parseUploadFile } from "@/lib/bulk-upload/client"
@@ -196,7 +196,7 @@ export default function BulkUploadPage() {
                   )}
                   <div className="min-w-0 text-xs">
                     {parsing ? (
-                      <p className="font-medium">Reading file…</p>
+                      <p className="font-semibold">Reading file…</p>
                     ) : fileName && parsedRows ? (
                       <>
                         <p className="truncate font-semibold">{fileName}</p>
@@ -204,7 +204,7 @@ export default function BulkUploadPage() {
                       </>
                     ) : (
                       <>
-                        <p className="font-medium">Drop .xlsx / .csv here or click to browse</p>
+                        <p className="font-semibold">Drop .xlsx / .csv here or click to browse</p>
                         <p className="text-muted-foreground">First row must be the column headers</p>
                       </>
                     )}
@@ -278,15 +278,15 @@ export default function BulkUploadPage() {
                 <div className="mt-3 flex gap-3 text-center">
                   <div className="flex-1 rounded-md bg-paper-3 p-2">
                     <div className="text-lg font-bold text-foreground">{result.imported}</div>
-                    <div className="text-[11px] font-medium text-foreground">Imported</div>
+                    <div className="text-[12.5px] font-semibold text-foreground">Imported</div>
                   </div>
                   <div className="flex-1 rounded-md bg-paper-3 p-2">
                     <div className="text-lg font-bold text-brick">{result.skipped}</div>
-                    <div className="text-[11px] font-medium text-brick">Skipped</div>
+                    <div className="text-[12.5px] font-semibold text-brick">Skipped</div>
                   </div>
                   <div className="flex-1 rounded-md bg-paper-2 p-2">
                     <div className="text-lg font-bold text-brick">{result.errors.length}</div>
-                    <div className="text-[11px] font-medium text-brick">Errors</div>
+                    <div className="text-[12.5px] font-semibold text-brick">Errors</div>
                   </div>
                 </div>
                 {(result.newDepartments > 0 || result.newCategories > 0) && (
@@ -324,16 +324,16 @@ export default function BulkUploadPage() {
                   <p className="flex items-center gap-2 text-xs font-bold">
                     {c.header}
                     {c.required ? (
-                      <Badge variant="secondary" className="border-0 bg-paper-2 px-1.5 py-0 text-[10px] text-brick">required</Badge>
+                      <Badge variant="secondary" className="border-0 bg-paper-2 px-1.5 py-0 text-[11.5px] text-brick">required</Badge>
                     ) : (
-                      <Badge variant="secondary" className="border-0 bg-paper-3/70 px-1.5 py-0 text-[10px] text-muted-foreground">optional</Badge>
+                      <Badge variant="secondary" className="border-0 bg-paper-3/70 px-1.5 py-0 text-[11.5px] text-muted-foreground">optional</Badge>
                     )}
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{c.hint}</p>
+                  <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">{c.hint}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-3 rounded-lg border border-rule bg-paper-3 p-3 text-[11px] leading-relaxed text-brick dark:bg-paper-3 dark:text-brick">
+            <div className="mt-3 rounded-lg border border-rule bg-paper-3 p-3 text-[12.5px] leading-relaxed text-brick dark:bg-paper-3 dark:text-brick">
               {mod.id === "jobs" ? (
                 <>State must already exist in the system - unknown states are left empty. Departments and categories are created automatically when missing.</>
               ) : mod.id === "categories" || mod.id === "departments" ? (

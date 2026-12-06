@@ -21,7 +21,7 @@ export function WizardSteps({ steps, current, onGo }: WizardStepsProps) {
               type="button"
               onClick={() => onGo(i)}
               className={cn(
-                "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
                 active
                   ? "border-rule bg-paper-3 text-paper "
                   : done
@@ -31,7 +31,7 @@ export function WizardSteps({ steps, current, onGo }: WizardStepsProps) {
             >
               <span
                 className={cn(
-                  "flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold",
+                  "flex h-5 w-5 items-center justify-center rounded-full text-[12.5px] font-bold",
                   active ? "bg-background/20 text-paper" : done ? "bg-paper-3 text-paper" : "bg-paper-3 text-muted-foreground dark:bg-ink"
                 )}
               >

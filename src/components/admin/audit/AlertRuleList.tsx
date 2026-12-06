@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +49,7 @@ export function AlertRuleList({
             </Badge>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-foreground dark:text-paper">{r.name}</p>
-              <p className="truncate text-[11px] text-muted-foreground dark:text-muted-foreground">{r.channels.join(" · ") || "No channels"}</p>
+              <p className="truncate text-[12.5px] text-muted-foreground dark:text-muted-foreground">{r.channels.join(" · ") || "No channels"}</p>
             </div>
             <Switch checked={r.enabled} onCheckedChange={(v) => onToggle(r.id, v)} aria-label={`Enable ${r.name}`} className="shrink-0 data-[state=checked]:bg-paper-3" />
           </li>
@@ -61,11 +61,11 @@ export function AlertRuleList({
           <DialogHeader><DialogTitle>New alert rule</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-muted-foreground">Condition name</span>
+              <span className="mb-1 block text-xs font-semibold text-muted-foreground">Condition name</span>
               <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Bulk delete of 5+ items" className="h-9" aria-label="Rule name" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-muted-foreground">Severity</span>
+              <span className="mb-1 block text-xs font-semibold text-muted-foreground">Severity</span>
               <Select value={severity} onValueChange={(v) => setSeverity(v === "Critical" ? "Critical" : "Warning")}>
                 <SelectTrigger className="h-9" aria-label="Severity"><SelectValue /></SelectTrigger>
                 <SelectContent>

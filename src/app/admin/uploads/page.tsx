@@ -9,7 +9,7 @@ import { fetcher } from "@/lib/api";
 import { isSuperAdmin } from "@/lib/roles";
 import { ADMIN_PAGE_SIZES, type Density } from "@/lib/admin/usePageSize";
 import { formatDate, cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -233,7 +233,7 @@ export default function AdminUploads() {
                 className="bg-background pl-8 pr-10 dark:bg-background/[0.03]"
                 aria-label="Search uploads"
               />
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-rule bg-paper-2 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground sm:block  dark:bg-background/[0.05]">
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-rule bg-paper-2 px-1.5 py-0.5 text-[12.5px] font-semibold text-muted-foreground sm:block  dark:bg-background/[0.05]">
                 /
               </kbd>
             </div>
@@ -268,7 +268,7 @@ export default function AdminUploads() {
                 <Button type="button" variant="outline" size="sm" className="relative">
                   <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" /> Filters
                   {activeFilterCount > 0 && (
-                    <span className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[11px] font-bold text-paper dark:bg-paper-3">
+                    <span className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[12.5px] font-bold text-paper dark:bg-paper-3">
                       {activeFilterCount}
                     </span>
                   )}
@@ -348,7 +348,7 @@ export default function AdminUploads() {
                     >
                       <TableCell className={cn(density === "compact" && "py-2")}>
                         <div className="min-w-0 max-w-[380px]">
-                          <p className="truncate text-[13.5px] font-semibold text-foreground dark:text-paper" title={r.title}>
+                          <p className="truncate text-[15px] font-semibold text-foreground dark:text-paper" title={r.title}>
                             {r.title}
                           </p>
                           <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground dark:text-muted-foreground" title={`/${r.slug}`}>
@@ -359,12 +359,12 @@ export default function AdminUploads() {
                       <TableCell className={cn(density === "compact" && "py-2")}>
                         <span className="flex items-center gap-2" title={r.createdBy?.email ?? ""}>
                           <Avatar className="h-7 w-7 shrink-0 border border-rule ">
-                            <AvatarFallback className="bg-paper-3 text-[10px] font-bold text-paper dark:bg-paper-3">
+                            <AvatarFallback className="bg-paper-3 text-[11.5px] font-bold text-paper dark:bg-paper-3">
                               {initials(r.createdBy?.name, r.createdBy?.email)}
                             </AvatarFallback>
                           </Avatar>
                           <span className="min-w-0">
-                            <span className="block max-w-[150px] truncate text-[13px] font-medium text-foreground dark:text-muted-foreground">
+                            <span className="block max-w-[150px] truncate text-[14.5px] font-semibold text-foreground dark:text-muted-foreground">
                               {r.createdBy?.name || "Unknown"}
                             </span>
                             <span className="block max-w-[150px] truncate text-xs text-muted-foreground">
@@ -377,7 +377,7 @@ export default function AdminUploads() {
                         <StatusDot value={r.moderation ?? "PENDING"} />
                       </TableCell>
                       <TableCell className={cn(density === "compact" && "py-2")}>
-                        <span className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground dark:text-muted-foreground" title={formatDate(r.createdAt)}>
+                        <span className="whitespace-nowrap text-[14.5px] tabular-nums text-muted-foreground dark:text-muted-foreground" title={formatDate(r.createdAt)}>
                           {Number.isNaN(t) ? "-" : formatDistanceToNow(new Date(t), { addSuffix: true })}
                         </span>
                       </TableCell>
@@ -387,7 +387,7 @@ export default function AdminUploads() {
                             type="button"
                             title="View"
                             onClick={() => setPreview(r)}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-paper-3 hover:text-brick dark:text-muted-foreground dark:hover:bg-background/[0.06] dark:hover:text-brick"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[14.5px] font-semibold text-muted-foreground transition-colors hover:bg-paper-3 hover:text-brick dark:text-muted-foreground dark:hover:bg-background/[0.06] dark:hover:text-brick"
                           >
                             <Eye className="h-4 w-4" /> View
                           </button>
