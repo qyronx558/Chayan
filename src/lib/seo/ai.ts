@@ -32,6 +32,8 @@ interface GeminiCall {
 export interface GeminiReply {
   text: string
   sources: { uri: string; title?: string }[]
+  /** Token usage reported by Gemini (cost tracking). */
+  usage: { tokensIn: number; tokensOut: number }
 }
 
 export async function callGemini(c: GeminiCall, fetchFn: typeof fetch = fetch): Promise<GeminiReply> {
@@ -61,13 +63,15 @@ export async function callGemini(c: GeminiCall, fetchFn: typeof fetch = fetch): 
       content?: { parts?: { text?: string }[] }
       groundingMetadata?: { groundingChunks?: { web?: { uri?: string; title?: string } }[] }
     }[]
+    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number }
   }
   const cand = json.candidates?.[0]
   const text = cand?.content?.parts?.map((p) => p.text ?? "").join("") ?? ""
   const sources = (cand?.groundingMetadata?.groundingChunks ?? [])
     .map((g) => ({ uri: g.web?.uri ?? "", title: g.web?.title }))
     .filter((s) => s.uri)
-  return { text, sources }
+  const usage = { tokensIn: json.usageMetadata?.promptTokenCount ?? 0, tokensOut: (json.usageMetadata?.candidatesTokenCount ?? 0) + (json.usageMetadata?.thoughtsTokenCount ?? 0) }
+  return { text, sources, usage }
 }
 
 export interface SeoSuggestion {

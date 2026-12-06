@@ -3,7 +3,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, Loader2, ScanSearch } from "lucide-react"
 import { fetcher } from "@/lib/api"
-import { Button } from "@/components/ui/button"
+import { useOverview as useAutopilotOverview } from "./autopilot/data"
+import { Button } from "./autopilot/ui"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   AREA_LABEL,
@@ -76,16 +77,16 @@ function headline(o: NonNullable<OverviewResponse["overview"]>): { head: string;
   return { head, deck: parts.join(" ") }
 }
 
-function DeskRow({ on, label, note, action, onAction }: { on: boolean; label: string; note: string; action?: string; onAction?: () => void }) {
+function DeskRow({ on, label, note, action, onAction, always }: { on: boolean; label: string; note: string; action?: string; onAction?: () => void; always?: boolean }) {
   return (
     <li className="flex items-center gap-3 py-2.5">
       <StatusMark on={on} />
       <div className="min-w-0 flex-1">
-        <p className="text-[14px] leading-tight text-foreground">{label}</p>
-        <p className="truncate font-mono text-[11.5px] text-muted-foreground">{note}</p>
+        <p className="text-[15px] leading-tight text-foreground">{label}</p>
+        <p className="truncate font-mono text-[13px] text-muted-foreground">{note}</p>
       </div>
-      {!on && action && onAction && (
-        <button type="button" onClick={onAction} className="shrink-0 font-mono text-[12px] font-medium text-brick underline decoration-1 underline-offset-4 hover:decoration-2">
+      {(!on || always) && action && onAction && (
+        <button type="button" onClick={onAction} className="shrink-0 font-mono text-[13.5px] font-semibold text-brick underline decoration-1 underline-offset-4 hover:decoration-2">
           {action}
         </button>
       )}
@@ -99,14 +100,14 @@ function Meter({ label, value, target }: { label: string; value: number; target:
   return (
     <div className="py-3">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[14px] text-foreground">{label}</span>
-        <span className={`font-mono text-[13px] font-semibold tabular-nums ${short ? "text-brick" : "text-foreground"}`}>{value}%</span>
+        <span className="text-[15px] text-foreground">{label}</span>
+        <span className={`font-mono text-[14.5px] font-semibold tabular-nums ${short ? "text-brick" : "text-foreground"}`}>{value}%</span>
       </div>
       <div className="relative mt-2 h-[5px] bg-paper-2" aria-hidden>
         <div className={`h-full ${short ? "bg-brick" : "bg-foreground"}`} style={{ width: `${Math.max(1.5, value)}%` }} />
         <span className="absolute -top-1 h-[13px] w-px bg-foreground" style={{ left: `${target}%` }} />
       </div>
-      <p className="mt-1 font-mono text-[11px] text-muted-foreground">Target {target}%</p>
+      <p className="mt-1 font-mono text-[12.5px] text-muted-foreground">Target {target}%</p>
     </div>
   )
 }
@@ -130,7 +131,7 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
     return (
       <Section title="The desk needs its tables">
         <Empty title="Database not migrated yet">
-          Release the latest version (the deploy runs the migration), or run <code className="bg-paper-2 px-1 font-mono text-[12.5px]">npx prisma migrate deploy</code>, then reload this page.
+          Release the latest version (the deploy runs the migration), or run <code className="bg-paper-2 px-1 font-mono text-[14px]">npx prisma migrate deploy</code>, then reload this page.
         </Empty>
       </Section>
     )
@@ -145,8 +146,8 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
     return (
       <Section title="Start here">
         <div className="mx-auto max-w-xl py-8 text-center">
-          <p className="font-display text-[26px] font-semibold leading-tight text-foreground">Nothing on the desk yet</p>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+          <p className="font-display text-[27px] font-bold leading-tight text-foreground">Nothing on the desk yet</p>
+          <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">
             The first scan reads every live page, scores it for Google and for AI answers, and lists what to fix. It also runs by itself with the next scheduled job.
           </p>
           <Button className="mt-5" disabled={busy} onClick={() => run.mutate({ tasks: ["full-scan", "traffic"] })}>
@@ -172,8 +173,8 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
       {/* Lead story */}
       <Section title="Today" className="lg:col-span-8" flush>
         <div className="px-4 pb-5 sm:px-5">
-          <h2 className="max-w-3xl font-display text-[26px] font-bold leading-[1.15] text-foreground sm:text-[30px]">{head}</h2>
-          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">{deck}</p>
+          <h2 className="max-w-3xl font-display text-[27px] font-bold leading-[1.15] text-foreground sm:text-[32px]">{head}</h2>
+          <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-muted-foreground">{deck}</p>
           {o.criticalPages > 0 && (
             <Button size="sm" variant="outline" className="mt-4" onClick={() => onIssue(issues.find((i) => i.severity === "critical")?.rule ?? "")}>
               See the critical pages <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -205,6 +206,7 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
           <DeskRow on={!!s.lastScanAt} label="Page audit" note={s.lastScanAt ? `${ago(s.lastScanAt)}${scan?.scanned !== undefined ? ` · ${n(scan.scanned)} read, ${n(scan.written)} changed` : ""}` : "not run yet"} />
           <DeskRow on={s.gscConfigured} label="Google Search Console" note={s.gscConfigured ? `synced ${ago(s.lastGscAt)}` : "clicks, queries, index status"} action="Connect" onAction={() => onNavigate("settings")} />
           <DeskRow on={s.indexNowEnabled} label="IndexNow" note={s.indexNowEnabled ? `last ping ${ago(s.lastPingAt)}` : "instant updates to Bing and ChatGPT search"} action="Turn on" onAction={() => onNavigate("settings")} />
+          <AutopilotRow onOpen={() => onNavigate("autopilot")} />
           <DeskRow on={s.geminiConfigured} label="Gemini drafts" note={s.geminiConfigured ? "ready" : "AI-written titles, summaries, FAQ"} action="Connect" onAction={() => onNavigate("settings")} />
           {s.engines.map((e) => (
             <DeskRow key={e.id} on={e.enabled} label={`${e.label} citations`} note={e.enabled ? "tracked daily" : "is the site cited in answers?"} action="Connect" onAction={() => onNavigate("settings")} />
@@ -213,7 +215,7 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
         {s.gscTotals && (
           <div className="mt-4">
             <SubHead aside="28 days">Google</SubHead>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[12px]">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[13.5px]">
               {[
                 ["Clicks", n(s.gscTotals.clicks)],
                 ["Impressions", n(s.gscTotals.impressions)],
@@ -245,7 +247,7 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
               <span className="flex min-w-0 items-center gap-2.5">
                 <Severity s={i.severity} compact />
                 <span className="truncate">{issueLabel(i.rule)}</span>
-                <span className="hidden shrink-0 font-mono text-[11px] text-muted-foreground sm:inline">{AREA_LABEL[i.area] ?? i.area}</span>
+                <span className="hidden shrink-0 font-mono text-[12.5px] text-muted-foreground sm:inline">{AREA_LABEL[i.area] ?? i.area}</span>
               </span>
             )}
           />
@@ -259,8 +261,8 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
           <RankList>
             {o.worst.map((p) => (
               <RankItem key={p.path} onClick={() => onOpen(p.entityType, p.entityId)} aside={<Score value={p.seoScore} label="SEO" />}>
-                <p className="truncate text-[14.5px] font-medium text-foreground">{p.title}</p>
-                <p className="font-mono text-[11.5px] text-muted-foreground">
+                <p className="truncate text-[15.5px] font-semibold text-foreground">{p.title}</p>
+                <p className="font-mono text-[13px] text-muted-foreground">
                   {typeLabel(p.entityType)} · {n(p.views7d)} views · <span className="text-brick">{p.criticalCount} critical</span>
                 </p>
               </RankItem>
@@ -286,8 +288,8 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
                   </span>
                 }
               >
-                <p className="truncate text-[14.5px] font-medium text-foreground">{p.title}</p>
-                <p className="font-mono text-[11.5px] text-muted-foreground">
+                <p className="truncate text-[15.5px] font-semibold text-foreground">{p.title}</p>
+                <p className="font-mono text-[13px] text-muted-foreground">
                   {typeLabel(p.entityType)} · {n(p.views7d)} views
                 </p>
               </RankItem>
@@ -307,7 +309,7 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
       {/* By type */}
       <Section title="By content type" className="lg:col-span-12" flush>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-[14px]">
+          <table className="w-full min-w-[760px] border-collapse text-[15px]">
             <thead>
               <tr>
                 <th className={TH}>Type</th>
@@ -323,7 +325,7 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
             <tbody>
               {o.byType.map((r) => (
                 <tr key={r.type} className="hover:bg-paper-2/50">
-                  <td className={`${TD} font-medium`}>{typeLabel(r.type)}</td>
+                  <td className={`${TD} font-semibold`}>{typeLabel(r.type)}</td>
                   <td className={`${TD} ${NUM}`}>{n(r.pages)}</td>
                   <td className={TD}>
                     <Score value={r.avgSeo} label="SEO" wide />
@@ -343,4 +345,17 @@ export function OverviewTab({ onOpen, onIssue, onNavigate }: { onOpen: (type: st
       </Section>
     </div>
   )
+}
+
+/** Autopilot at a glance: on or off, what waits for review, and its 30-day impact. */
+function AutopilotRow({ onOpen }: { onOpen: () => void }) {
+  const q = useAutopilotOverview()
+  const d = q.data && q.data.migrated ? q.data : null
+  if (!d) return null
+  const note = d.settings.enabled
+    ? `${n(d.pipeline.pending)} to review · ${n(d.kpis.applied30d)} live in 30 days${d.kpis.seoLift ? ` · +${d.kpis.seoLift} score` : ""}`
+    : d.pipeline.pending
+      ? `stopped · ${n(d.pipeline.pending)} drafts to review`
+      : "AI agents that fix weak pages for you"
+  return <DeskRow on={d.settings.enabled} label="SEO autopilot" note={note} action={d.pipeline.pending ? "Review" : "Open"} onAction={onOpen} always />
 }

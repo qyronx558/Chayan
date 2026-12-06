@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Loader2, Megaphone, RefreshCw, SlidersHorizontal } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Empty, ErrorNote, LiveDot, n, NUM, PathLink, Score, Section, SEO_KEY, Segmented, StackBar, SubHead, Tag, TD, TH, typeLabel, useSeoAction } from "./shared"
 
@@ -45,7 +45,7 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
 
   const controls = (
     <>
-      <span className="hidden items-center gap-1.5 font-mono text-[12px] text-muted-foreground sm:inline-flex">
+      <span className="hidden items-center gap-1.5 font-mono text-[13.5px] text-muted-foreground sm:inline-flex">
         <LiveDot /> Live · every 5 min
       </span>
       <Segmented label="Time window" value={hours} options={WINDOWS} onChange={setHours} />
@@ -77,10 +77,10 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
           <section aria-label="Breaking now" className="grid gap-px border border-brick bg-brick sm:grid-cols-2 xl:grid-cols-3">
             {breakouts.slice(0, 3).map((r) => (
               <article key={r.path} className="flex flex-col bg-background p-4">
-                <p className="flex items-center gap-2 font-mono text-[11.5px] font-semibold text-brick">
+                <p className="flex items-center gap-2 font-mono text-[13px] font-semibold text-brick">
                   <LiveDot /> Breaking · {r.velocity}× its usual pace
                 </p>
-                <h3 className="mt-2 line-clamp-3 font-display text-[19px] font-bold leading-snug text-foreground">
+                <h3 className="mt-2 line-clamp-3 font-display text-[20px] font-bold leading-snug text-foreground">
                   {r.page ? (
                     <button type="button" className="text-left hover:underline hover:decoration-1 hover:underline-offset-4" onClick={() => onOpen(r.page!.entityType, r.page!.entityId)}>
                       {r.page.title}
@@ -89,7 +89,7 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
                     <PathLink path={r.path} />
                   )}
                 </h3>
-                <p className="mt-1.5 font-mono text-[12px] text-muted-foreground">
+                <p className="mt-1.5 font-mono text-[13.5px] text-muted-foreground">
                   <span className="font-semibold text-foreground">{n(r.recent)}</span> views in {d.hours} h · {r.expected} expected
                 </p>
                 <div className="mt-3">
@@ -131,7 +131,7 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-[14px]">
+              <table className="w-full min-w-[760px] border-collapse text-[15px]">
                 <thead>
                   <tr>
                     <th className={TH}>Page</th>
@@ -149,30 +149,30 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
                     <tr key={r.path} className="hover:bg-paper-2/50">
                       <td className={cn(TD, "max-w-[22rem]")}>
                         {r.page ? (
-                          <button type="button" className="block max-w-full truncate text-left text-[14.5px] font-medium text-foreground hover:underline hover:decoration-1 hover:underline-offset-4" onClick={() => onOpen(r.page!.entityType, r.page!.entityId)}>
+                          <button type="button" className="block max-w-full truncate text-left text-[15.5px] font-semibold text-foreground hover:underline hover:decoration-1 hover:underline-offset-4" onClick={() => onOpen(r.page!.entityType, r.page!.entityId)}>
                             {r.page.title}
                           </button>
                         ) : (
-                          <PathLink path={r.path} className="text-[14px]" />
+                          <PathLink path={r.path} className="text-[15px]" />
                         )}
-                        <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[11.5px] text-muted-foreground">
+                        <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground">
                           {r.page ? typeLabel(r.page.entityType) : "Listing or other page"}
                           {r.breakout && <Tag tone="accent">breakout</Tag>}
                         </p>
                       </td>
                       <td className={cn(TD, NUM)}>
                         <span className="font-semibold text-foreground">{n(r.recent)}</span>
-                        <span className="block text-[11px] text-muted-foreground">{r.expected} expected</span>
+                        <span className="block text-[12.5px] text-muted-foreground">{r.expected} expected</span>
                       </td>
                       <td className={TD}>
                         <span className="flex items-center gap-2">
                           <span aria-hidden className="h-[5px] w-24 bg-paper-2">
                             <span className={cn("block h-full", r.breakout ? "bg-brick" : "bg-foreground/70")} style={{ width: `${Math.max(3, (r.velocity / maxVelocity) * 100)}%` }} />
                           </span>
-                          <span className={cn("font-mono text-[12.5px] font-semibold tabular-nums", r.breakout && "text-brick")}>{r.velocity}×</span>
+                          <span className={cn("font-mono text-[14px] font-semibold tabular-nums", r.breakout && "text-brick")}>{r.velocity}×</span>
                         </span>
                       </td>
-                      <td className={cn(TD, "font-mono text-[11.5px] text-muted-foreground")}>
+                      <td className={cn(TD, "font-mono text-[13px] text-muted-foreground")}>
                         <span className="whitespace-nowrap">
                           {n(r.search)} search · {n(r.ai)} AI · {n(r.social)} social
                         </span>
@@ -184,7 +184,7 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
                             <Score value={r.page.aiScore} label="AI" />
                           </span>
                         ) : (
-                          <span className="font-mono text-[12px] text-muted-foreground">-</span>
+                          <span className="font-mono text-[13.5px] text-muted-foreground">-</span>
                         )}
                       </td>
                       <td className={cn(TD, "text-right")}>
@@ -258,7 +258,7 @@ export function ViralTab({ onOpen }: { onOpen: (type: string, id: string) => voi
                     .map((t) => ({ key: t.title, label: t.title, value: t.traffic, hot: t.related, muted: !t.related }))}
                 />
               )}
-              <p className="mt-3 flex items-start gap-1.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-3 flex items-start gap-1.5 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
                 <SlidersHorizontal className="mt-0.5 h-3 w-3 shrink-0" aria-hidden /> Job and exam topics are marked and listed first.
               </p>
             </>
@@ -274,11 +274,11 @@ function IdeaList({ items }: { items: { key: string; label: string; value: strin
     <ul className="divide-y divide-rule">
       {items.map((i) => (
         <li key={i.key} className="flex items-baseline justify-between gap-3 py-2">
-          <span className={cn("min-w-0 text-[14px]", i.muted ? "text-muted-foreground" : "text-foreground")}>
+          <span className={cn("min-w-0 text-[15px]", i.muted ? "text-muted-foreground" : "text-foreground")}>
             {i.hot && <span aria-hidden className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-0.5 bg-brick" />}
             {i.label}
           </span>
-          <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">{i.value}</span>
+          <span className="shrink-0 font-mono text-[13.5px] tabular-nums text-muted-foreground">{i.value}</span>
         </li>
       ))}
     </ul>

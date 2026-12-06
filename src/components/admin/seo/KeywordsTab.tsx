@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Loader2, Plus, Trash2 } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -53,18 +53,18 @@ export function KeywordsTab() {
       <Section title="Track a search" description="The searches you want to win in Google and in AI answers. Google numbers fill in daily; AI citations come from the citation tracker.">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-start">
           <label className="block">
-            <span className="mb-1 block font-mono text-[12px] text-muted-foreground">Keywords, one per line or comma separated</span>
+            <span className="mb-1 block font-mono text-[13.5px] text-muted-foreground">Keywords, one per line or comma separated</span>
             <Textarea
               rows={2}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()}
               placeholder={"ssc cgl 2026 notification\nrrb ntpc result"}
-              className="text-[14px]"
+              className="text-[15px]"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block font-mono text-[12px] text-muted-foreground">Cluster</span>
+            <span className="mb-1 block font-mono text-[13.5px] text-muted-foreground">Cluster</span>
             <Input value={cluster} onChange={(e) => setCluster(e.target.value)} placeholder="e.g. SSC" className="h-10" list="seo-clusters" />
             <datalist id="seo-clusters">
               {clusters.filter((c) => c !== UNCLUSTERED).map((c) => (
@@ -73,8 +73,8 @@ export function KeywordsTab() {
             </datalist>
           </label>
           <label className="block">
-            <span className="mb-1 block font-mono text-[12px] text-muted-foreground">Page that should rank</span>
-            <Input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="/apply/ssc-cgl-2026" className="h-10 font-mono text-[13px]" />
+            <span className="mb-1 block font-mono text-[13.5px] text-muted-foreground">Page that should rank</span>
+            <Input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="/apply/ssc-cgl-2026" className="h-10 font-mono text-[14.5px]" />
           </label>
           <div className="lg:pt-5">
             <Button onClick={submit} disabled={add.isPending || !parsed.length} className="w-full lg:w-auto">
@@ -102,7 +102,7 @@ export function KeywordsTab() {
             <Figure label="Competing pages" value={competing} note="keywords with 2+ of your pages" alert={competing > 0} />
           </FigureStrip>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] border-collapse text-[14px]">
+            <table className="w-full min-w-[860px] border-collapse text-[15px]">
               <thead>
                 <tr>
                   <th className={TH}>Keyword</th>
@@ -123,15 +123,15 @@ export function KeywordsTab() {
                     <Fragment key={c}>
                       <tr>
                         <td colSpan={7} className="border-b border-rule bg-paper-2/60 px-4 py-2 sm:px-5">
-                          <span className="font-display text-[15px] font-semibold text-foreground">{c}</span>
-                          <span className="ml-2 font-mono text-[11.5px] text-muted-foreground">{list.length}</span>
+                          <span className="font-display text-[16px] font-bold text-foreground">{c}</span>
+                          <span className="ml-2 font-mono text-[13px] text-muted-foreground">{list.length}</span>
                         </td>
                       </tr>
                       {list.map((r) => (
                         <tr key={r.id} className="group hover:bg-paper-2/50">
                           <td className={TD}>
                             <span className="flex items-center gap-2">
-                              <span className="font-medium text-foreground">{r.keyword}</span>
+                              <span className="font-semibold text-foreground">{r.keyword}</span>
                               {r.rankingPages > 1 && (
                                 <Tag tone="accent" title="Several of your pages compete for this keyword">
                                   {r.rankingPages} pages compete
@@ -139,7 +139,7 @@ export function KeywordsTab() {
                               )}
                             </span>
                           </td>
-                          <td className={cn(TD, "max-w-[14rem] font-mono text-[12px]")}>{r.targetPath ? <PathLink path={r.targetPath} className="text-muted-foreground" /> : <span className="text-muted-foreground">-</span>}</td>
+                          <td className={cn(TD, "max-w-[14rem] font-mono text-[13.5px]")}>{r.targetPath ? <PathLink path={r.targetPath} className="text-muted-foreground" /> : <span className="text-muted-foreground">-</span>}</td>
                           <td className={TD}>
                             <PositionTrack position={r.position} />
                           </td>
@@ -147,13 +147,13 @@ export function KeywordsTab() {
                           <td className={cn(TD, NUM, "text-muted-foreground")}>{n(r.impressions)}</td>
                           <td className={TD} title={`Checked ${ago(r.lastCheckedAt)}`}>
                             {r.aiCitedRate === null ? (
-                              <span className="font-mono text-[12px] text-muted-foreground">Not checked</span>
+                              <span className="font-mono text-[13.5px] text-muted-foreground">Not checked</span>
                             ) : (
                               <span className="flex items-center gap-2">
                                 <span aria-hidden className="h-[5px] w-14 bg-paper-2">
                                   <span className="block h-full bg-foreground" style={{ width: `${Math.max(3, r.aiCitedRate * 100)}%` }} />
                                 </span>
-                                <span className="font-mono text-[12.5px] font-semibold tabular-nums">{pct(r.aiCitedRate)}</span>
+                                <span className="font-mono text-[14px] font-semibold tabular-nums">{pct(r.aiCitedRate)}</span>
                               </span>
                             )}
                           </td>

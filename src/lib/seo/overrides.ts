@@ -24,13 +24,15 @@ export const overridePatchSchema = z
     ogImage: z.url().max(1000).nullable().or(z.literal("").transform(() => null)),
     tldr: text(1000),
     faq: z.array(z.object({ q: z.string().trim().min(3).max(240), a: z.string().trim().min(2).max(800) })).max(12).nullable(),
+    /** Internal "Related" links (SEO autopilot). Site paths only. */
+    relatedLinks: z.array(z.object({ path: z.string().trim().regex(/^\/[^\s]*$/, "Related links must be site paths").max(300), title: z.string().trim().min(2).max(240) })).max(12).nullable(),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, "Nothing to update")
 
 export type OverridePatch = z.infer<typeof overridePatchSchema>
 
-export const OVERRIDE_FIELDS = ["metaTitle", "metaDescription", "focusKeyword", "canonical", "noindex", "ogImage", "tldr", "faq"] as const
+export const OVERRIDE_FIELDS = ["metaTitle", "metaDescription", "focusKeyword", "canonical", "noindex", "ogImage", "tldr", "faq", "relatedLinks"] as const
 
 type OverrideRow = Pick<Prisma.SeoPageGetPayload<object>, (typeof OVERRIDE_FIELDS)[number]>
 
@@ -67,6 +69,7 @@ export async function savePageOverride(type: SeoEntityType, id: string, patch: O
     live: doc.live,
     ...patch,
     faq: patch.faq === undefined ? undefined : patch.faq === null || !patch.faq.length ? Prisma.DbNull : (patch.faq as Prisma.InputJsonValue),
+    relatedLinks: patch.relatedLinks === undefined ? undefined : patch.relatedLinks === null || !patch.relatedLinks.length ? Prisma.DbNull : (patch.relatedLinks as Prisma.InputJsonValue),
     seoScore: audit.seoScore,
     aiScore: audit.aiScore,
     issues: audit.issues as unknown as Prisma.InputJsonValue,
@@ -99,7 +102,7 @@ export async function savePageOverride(type: SeoEntityType, id: string, patch: O
 }
 
 export async function resetPageOverride(type: SeoEntityType, id: string, userId?: string) {
-  const blank = { metaTitle: null, metaDescription: null, focusKeyword: null, canonical: null, noindex: false, ogImage: null, tldr: null, faq: null }
+  const blank = { metaTitle: null, metaDescription: null, focusKeyword: null, canonical: null, noindex: false, ogImage: null, tldr: null, faq: null, relatedLinks: null }
   return savePageOverride(type, id, blank, userId, "SEO_RESET")
 }
 

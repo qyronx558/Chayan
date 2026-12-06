@@ -32,6 +32,8 @@
     "ingest:check": "tsx scripts/ingest/check-sources.ts",
     "jobs:discover": "tsx scripts/discover-job-boards.ts",
     "feeds": "tsx scripts/private-feeds.ts",
+    "seo-agent": "tsx scripts/seo-agent/run.ts",
+    "seo-agent:dry": "tsx scripts/seo-agent/run.ts --dry",
     "jobs:backfill-geo": "tsx scripts/backfill-job-geo.ts"
   },
   "prisma": {

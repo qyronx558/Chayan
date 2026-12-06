@@ -18,7 +18,7 @@ import { SEO_ENTITY_LABEL, type SeoEntityType } from "@/lib/seo/types"
 export const SEO_KEY = ["admin-seo"] as const
 
 /** Sections of the desk (tabs). */
-export type DeskTab = "overview" | "inventory" | "viral" | "ai" | "search" | "keywords" | "content" | "settings"
+export type DeskTab = "overview" | "inventory" | "viral" | "ai" | "search" | "keywords" | "autopilot" | "content" | "settings"
 
 // ── Formatting ───────────────────────────────────────────────────────────────
 
@@ -106,8 +106,8 @@ export function Section({
     <section id={id} className={cn("scroll-mt-28 border border-rule border-t-2 border-t-foreground bg-background", className)}>
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-3.5 sm:px-5">
         <div className="min-w-0">
-          <h3 className="font-display text-[17px] font-semibold leading-snug text-foreground">{title}</h3>
-          {description && <p className="mt-0.5 max-w-prose text-[13.5px] leading-relaxed text-muted-foreground">{description}</p>}
+          <h3 className="font-display text-[18px] font-bold leading-snug text-foreground">{title}</h3>
+          {description && <p className="mt-0.5 max-w-prose text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>
@@ -120,8 +120,8 @@ export function Section({
 export function SubHead({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-2 flex items-baseline justify-between gap-3 border-b border-rule pb-1.5">
-      <h4 className="font-mono text-[12.5px] font-semibold text-foreground">{children}</h4>
-      {aside && <span className="font-mono text-[11.5px] text-muted-foreground">{aside}</span>}
+      <h4 className="font-mono text-[14px] font-semibold text-foreground">{children}</h4>
+      {aside && <span className="font-mono text-[13px] text-muted-foreground">{aside}</span>}
     </div>
   )
 }
@@ -132,9 +132,9 @@ export function SubHead({ children, aside }: { children: ReactNode; aside?: Reac
 export function Figure({ label, value, note, alert, size = "md" }: { label: ReactNode; value: ReactNode; note?: ReactNode; alert?: boolean; size?: "md" | "lg" }) {
   return (
     <div className="min-w-0 bg-background px-4 py-3.5 sm:px-5">
-      <p className="truncate font-mono text-[12px] text-muted-foreground">{label}</p>
-      <p className={cn("mt-1 font-display font-semibold leading-none tabular-nums", size === "lg" ? "text-[40px]" : "text-[28px]", alert ? "text-brick" : "text-foreground")}>{value}</p>
-      {note && <p className="mt-1.5 truncate font-mono text-[11.5px] text-muted-foreground">{note}</p>}
+      <p className="truncate font-mono text-[13.5px] text-muted-foreground">{label}</p>
+      <p className={cn("mt-1 font-display font-bold leading-none tabular-nums", size === "lg" ? "text-[40px]" : "text-[30px]", alert ? "text-brick" : "text-foreground")}>{value}</p>
+      {note && <p className="mt-1.5 truncate font-mono text-[13px] text-muted-foreground">{note}</p>}
     </div>
   )
 }
@@ -155,7 +155,7 @@ export function Score({ value, label, wide }: { value: number; label?: string; w
   const tone = scoreTone(value)
   return (
     <span className="inline-flex items-center gap-1.5 align-middle" title={`${label ?? "Score"} ${value}/100 · ${tone}`}>
-      <span className={cn("w-[1.6rem] text-right font-mono text-[13px] font-semibold tabular-nums", tone === "poor" ? "text-brick" : "text-foreground")}>{value}</span>
+      <span className={cn("w-[1.6rem] text-right font-mono text-[14.5px] font-semibold tabular-nums", tone === "poor" ? "text-brick" : "text-foreground")}>{value}</span>
       <span aria-hidden className={cn("relative h-[5px] bg-paper-3", wide ? "w-16" : "w-9")}>
         <span className={cn("absolute inset-y-0 left-0", tone === "poor" ? "bg-brick" : tone === "fair" ? "bg-muted-foreground" : "bg-foreground")} style={{ width: `${Math.max(3, Math.min(100, value))}%` }} />
       </span>
@@ -170,7 +170,7 @@ export function Score({ value, label, wide }: { value: number; label?: string; w
 export function Severity({ s, compact: small }: { s: string; compact?: boolean }) {
   const label = s === "critical" ? "Critical" : s === "warning" ? "Warning" : "Note"
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-mono text-[11.5px] font-medium", s === "critical" ? "text-brick" : s === "warning" ? "text-foreground" : "text-muted-foreground")}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-mono text-[13px] font-semibold", s === "critical" ? "text-brick" : s === "warning" ? "text-foreground" : "text-muted-foreground")}>
       <span
         aria-hidden
         className={cn(
@@ -191,7 +191,7 @@ export function Tag({ children, tone = "plain", className, title }: { children: 
     <span
       title={title}
       className={cn(
-        "inline-flex h-5 shrink-0 items-center whitespace-nowrap border px-1.5 font-mono text-[11px] font-medium leading-none",
+        "inline-flex h-6 shrink-0 items-center whitespace-nowrap border px-2 font-mono text-[12.5px] font-semibold leading-none",
         tone === "plain" && "border-rule text-muted-foreground",
         tone === "accent" && "border-brick text-brick",
         tone === "solid" && "border-foreground bg-foreground text-background",
@@ -234,7 +234,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "px-3 font-mono text-[12.5px] font-medium tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)]",
+              "px-3 font-mono text-[14px] font-semibold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)]",
               i > 0 && "border-l border-foreground",
               active ? "bg-foreground text-background" : "text-foreground hover:bg-paper-2"
             )}
@@ -248,7 +248,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
 }
 
 export const selectCls =
-  "h-9 border border-rule bg-background pl-2.5 pr-7 font-mono text-[12.5px] text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
+  "h-9 border border-rule bg-background pl-2.5 pr-7 font-mono text-[14px] text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
 
 // ── Lists & charts in type ───────────────────────────────────────────────────
 
@@ -280,10 +280,10 @@ export function BarList<T>({
         const body = (
           <>
             <span className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-[14px] text-foreground">{label(x)}</span>
-              <span className="shrink-0 font-mono text-[12.5px] font-semibold tabular-nums text-foreground">{format(v)}</span>
+              <span className="min-w-0 truncate text-[15px] text-foreground">{label(x)}</span>
+              <span className="shrink-0 font-mono text-[14px] font-semibold tabular-nums text-foreground">{format(v)}</span>
             </span>
-            {note && <span className="mt-0.5 block truncate font-mono text-[11.5px] text-muted-foreground">{note(x)}</span>}
+            {note && <span className="mt-0.5 block truncate font-mono text-[13px] text-muted-foreground">{note(x)}</span>}
             <span aria-hidden className="mt-1.5 block h-[3px] bg-paper-2">
               <span className={cn("block h-full", accent?.(x) ? "bg-brick" : "bg-foreground/75")} style={{ width: `${Math.max(1.5, (v / max) * 100)}%` }} />
             </span>
@@ -324,7 +324,7 @@ export const DATA_INK: Record<string, string> = {
 /** 100% bar with 2px paper gaps and a direct-labelled legend (identity never by colour alone). */
 export function StackBar({ parts, height = 12, legend = true }: { parts: StackPart[]; height?: number; legend?: boolean }) {
   const total = parts.reduce((s, p) => s + p.value, 0)
-  if (!total) return <p className="font-mono text-[12px] text-muted-foreground">No visits recorded yet.</p>
+  if (!total) return <p className="font-mono text-[13.5px] text-muted-foreground">No visits recorded yet.</p>
   const shown = parts.filter((p) => p.value > 0)
   return (
     <div>
@@ -336,7 +336,7 @@ export function StackBar({ parts, height = 12, legend = true }: { parts: StackPa
       {legend && (
         <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5">
           {parts.map((p) => (
-            <li key={p.key} className="flex items-center gap-1.5 font-mono text-[12px] text-muted-foreground">
+            <li key={p.key} className="flex items-center gap-1.5 font-mono text-[13.5px] text-muted-foreground">
               <span aria-hidden className="h-2.5 w-2.5" style={{ background: p.color ?? DATA_INK[p.key] ?? DATA_INK.other }} />
               <span className="text-foreground">{p.label}</span>
               <span className="tabular-nums">
@@ -352,12 +352,12 @@ export function StackBar({ parts, height = 12, legend = true }: { parts: StackPa
 
 /** Google position on a 1–20 track; page one shaded, the marker brick when off page one. */
 export function PositionTrack({ position }: { position: number | null }) {
-  if (!position) return <span className="font-mono text-[12px] text-muted-foreground">-</span>
+  if (!position) return <span className="font-mono text-[13.5px] text-muted-foreground">-</span>
   const p = Math.min(20, Math.max(1, position))
   const onPageOne = position <= 10
   return (
     <span className="inline-flex items-center gap-2" title={`Average position ${position.toFixed(1)}${onPageOne ? " (page one)" : ""}`}>
-      <span className="w-8 text-right font-mono text-[12.5px] font-semibold tabular-nums">{position.toFixed(1)}</span>
+      <span className="w-8 text-right font-mono text-[14px] font-semibold tabular-nums">{position.toFixed(1)}</span>
       <span aria-hidden className="relative h-2 w-20 border-x border-rule">
         <span className="absolute inset-y-0 left-0 w-1/2 bg-paper-2" />
         <span className={cn("absolute top-1/2 h-2.5 w-[3px] -translate-y-1/2", onPageOne ? "bg-foreground" : "bg-brick")} style={{ left: `calc(${((p - 1) / 19) * 100}% - 1.5px)` }} />
@@ -374,7 +374,7 @@ export function RankList({ children }: { children: ReactNode }) {
 export function RankItem({ children, aside, onClick }: { children: ReactNode; aside?: ReactNode; onClick?: () => void }) {
   const inner = (
     <>
-      <span aria-hidden className="w-6 shrink-0 font-display text-[20px] font-semibold leading-none text-muted-foreground tabular-nums before:content-[counter(rank)]" />
+      <span aria-hidden className="w-6 shrink-0 font-display text-[21px] font-bold leading-none text-muted-foreground tabular-nums before:content-[counter(rank)]" />
       <span className="min-w-0 flex-1">{children}</span>
       {aside && <span className="shrink-0">{aside}</span>}
     </>
@@ -395,9 +395,9 @@ export function RankItem({ children, aside, onClick }: { children: ReactNode; as
 // ── Tables ───────────────────────────────────────────────────────────────────
 
 /** Ledger table cells: a heavy rule under the header, hairlines between rows, figures right-aligned in Franklin. */
-export const TH = "h-9 whitespace-nowrap border-b border-foreground bg-background px-3 text-left align-bottom pb-2 font-mono text-[11.5px] font-medium text-muted-foreground first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5"
+export const TH = "h-9 whitespace-nowrap border-b border-foreground bg-background px-3 text-left align-bottom pb-2 font-mono text-[13px] font-bold text-muted-foreground first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5"
 export const TD = "border-b border-rule px-3 py-2.5 align-middle first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5"
-export const NUM = "text-right font-mono text-[12.5px] tabular-nums"
+export const NUM = "text-right font-mono text-[14px] tabular-nums"
 
 // ── States ───────────────────────────────────────────────────────────────────
 
@@ -405,8 +405,8 @@ export const NUM = "text-right font-mono text-[12.5px] tabular-nums"
 export function Empty({ children, title, action }: { children?: ReactNode; title?: string; action?: ReactNode }) {
   return (
     <div className="border border-dashed border-rule px-4 py-6 text-center">
-      {title && <p className="font-display text-[15px] font-semibold text-foreground">{title}</p>}
-      {children && <p className={cn("mx-auto max-w-md text-[13.5px] leading-relaxed text-muted-foreground", title && "mt-1")}>{children}</p>}
+      {title && <p className="font-display text-[16px] font-bold text-foreground">{title}</p>}
+      {children && <p className={cn("mx-auto max-w-md text-[15px] leading-relaxed text-muted-foreground", title && "mt-1")}>{children}</p>}
       {action && <div className="mt-3 flex justify-center">{action}</div>}
     </div>
   )
@@ -416,8 +416,8 @@ export function ErrorNote({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : "Something went wrong"
   return (
     <div role="alert" className="border border-brick border-l-4 bg-background px-4 py-3">
-      <p className="font-display text-[15px] font-semibold text-brick">This section could not load</p>
-      <p className="mt-0.5 text-[13.5px] text-foreground">{message}</p>
+      <p className="font-display text-[16px] font-bold text-brick">This section could not load</p>
+      <p className="mt-0.5 text-[15px] text-foreground">{message}</p>
     </div>
   )
 }
@@ -425,7 +425,7 @@ export function ErrorNote({ error }: { error: unknown }) {
 /** Inline notice: brick rule on the left for attention, ink for information. */
 export function Notice({ children, tone = "info", icon }: { children: ReactNode; tone?: "info" | "alert"; icon?: ReactNode }) {
   return (
-    <div className={cn("flex items-start gap-2.5 border-l-[3px] bg-paper-2/70 px-3 py-2.5 text-[13.5px] leading-relaxed", tone === "alert" ? "border-brick" : "border-foreground")}>
+    <div className={cn("flex items-start gap-2.5 border-l-[3px] bg-paper-2/70 px-3 py-2.5 text-[15px] leading-relaxed", tone === "alert" ? "border-brick" : "border-foreground")}>
       {icon && <span className={cn("mt-0.5 shrink-0", tone === "alert" ? "text-brick" : "text-foreground")}>{icon}</span>}
       <div className="min-w-0">{children}</div>
     </div>

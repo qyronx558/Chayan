@@ -1375,3 +1375,52 @@ html {
   --data-4: #bf8b1f;
   --data-rest: oklch(45% 0.012 62);
 }
+
+/*
+ * SEO Autopilot workspace (Admin → SEO desk → Autopilot). Same Newsprint material
+ * as the rest of the desk: paper, ink, hairline rules, brick for attention. The
+ * ap-* names are aliases onto those tokens, plus status inks drawn from the desk's
+ * validated data inks (green / ochre / blue) so a monitor can read state at a
+ * glance. Status always travels with a word or an icon, never colour alone.
+ * Inside the workspace the UI text is set in Libre Franklin (the desk's figure
+ * face) for dense, legible reading; headings stay Zilla Slab.
+ */
+@theme inline {
+  --color-ap-canvas: var(--ap-canvas);
+  --color-ap-accent: var(--ap-accent);
+  --color-ap-accent-fg: var(--ap-accent-fg);
+  --color-ap-accent-text: var(--ap-accent-text);
+  --color-ap-accent-soft: var(--ap-accent-soft);
+  --color-ap-good: var(--ap-good);
+  --color-ap-good-soft: var(--ap-good-soft);
+  --color-ap-warn: var(--ap-warn);
+  --color-ap-warn-soft: var(--ap-warn-soft);
+  --color-ap-bad: var(--ap-bad);
+  --color-ap-bad-soft: var(--ap-bad-soft);
+  --color-ap-info: var(--ap-info);
+  --color-ap-info-soft: var(--ap-info-soft);
+}
+
+:root {
+  --ap-canvas: transparent;
+  --ap-accent: var(--color-ink);
+  --ap-accent-fg: var(--color-paper);
+  --ap-accent-text: var(--color-ink);
+  --ap-accent-soft: var(--color-paper-2);
+  --ap-good: color-mix(in oklch, var(--data-3) 85%, var(--color-ink));
+  --ap-good-soft: color-mix(in oklch, var(--data-3) 13%, var(--color-paper));
+  --ap-warn: color-mix(in oklch, var(--data-4) 72%, var(--color-ink));
+  --ap-warn-soft: color-mix(in oklch, var(--data-4) 15%, var(--color-paper));
+  --ap-bad: var(--color-brick);
+  --ap-bad-soft: color-mix(in oklch, var(--color-brick) 12%, var(--color-paper));
+  --ap-info: color-mix(in oklch, var(--data-1) 85%, var(--color-ink));
+  --ap-info-soft: color-mix(in oklch, var(--data-1) 12%, var(--color-paper));
+}
+
+.ap {
+  font-family: var(--font-outlier);
+  -webkit-font-smoothing: antialiased;
+}
+.ap :is(h1, h2, h3) {
+  font-family: var(--font-display);
+}

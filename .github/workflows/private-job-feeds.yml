@@ -156,3 +156,22 @@ jobs:
         run: |
           if [ -z "$DATABASE_URL" ]; then echo "No DATABASE_URL: skipping SEO scan."; exit 0; fi
           npx tsx scripts/seo/run.ts --tier auto
+
+      # SEO autopilot (Admin → SEO → Autopilot): drafts, verifies and (only where a super admin
+      # has allowed it) applies SEO fixes. Same wake window, after the scan so it sees fresh scores.
+      # The run itself exits at once while the kill switch is off. Budget and caps live in the panel.
+      - name: SEO autopilot
+        if: always() && vars.SEO_SCHEDULE != 'off'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "No DATABASE_URL: skipping SEO autopilot."; exit 0; fi
+          npx tsx scripts/seo-agent/run.ts --scheduled

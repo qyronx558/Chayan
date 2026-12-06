@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, CheckCircle2, Loader2, PlugZap, Save, Trash2 } from "lucide-react"
 import { api, fetcher } from "@/lib/api"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -93,9 +93,9 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
     const f = g.fields.find((x) => x.name === name)
     return (
       <label className="block">
-        <span className="mb-1 block font-mono text-[12px] text-muted-foreground">{label}</span>
+        <span className="mb-1 block font-mono text-[13.5px] text-muted-foreground">{label}</span>
         <Input
-          className="h-10 font-mono text-[13px]"
+          className="h-10 font-mono text-[14.5px]"
           type={secret ? "password" : "text"}
           autoComplete="off"
           value={values[name] ?? ""}
@@ -115,17 +115,17 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
           </span>
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-[16px] font-semibold text-foreground">{g.label}</span>
+              <span className="font-display text-[17px] font-bold text-foreground">{g.label}</span>
               {g.configured ? <Tag tone="solid">{fromPanel ? "Connected" : "From server"}</Tag> : <Tag>Not connected</Tag>}
             </p>
-            <p className="mt-0.5 text-[13.5px] text-muted-foreground">{HELP[g.id].what}</p>
+            <p className="mt-0.5 text-[15px] text-muted-foreground">{HELP[g.id].what}</p>
             {g.id === "gsc" && (g.fields[0]?.preview || g.fields[2]?.preview) && (
-              <p className="mt-1 truncate font-mono text-[11.5px] text-muted-foreground">
+              <p className="mt-1 truncate font-mono text-[13px] text-muted-foreground">
                 {[g.fields[2]?.preview, g.fields[0]?.preview].filter(Boolean).join(" · ")}
               </p>
             )}
             {g.id !== "gsc" && g.fields.some((f) => f.preview) && (
-              <p className="mt-1 truncate font-mono text-[11.5px] text-muted-foreground">{g.fields.filter((f) => f.preview).map((f) => f.preview).join(" · ")}</p>
+              <p className="mt-1 truncate font-mono text-[13px] text-muted-foreground">{g.fields.filter((f) => f.preview).map((f) => f.preview).join(" · ")}</p>
             )}
           </div>
         </div>
@@ -153,7 +153,7 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
             {!!result.sites?.length && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {result.sites.map((s) => (
-                  <Button key={s.siteUrl} size="sm" variant="outline" className="h-8 font-mono text-[12px]" disabled={busy} onClick={() => c.save.mutate({ values: { GSC_SITE_URL: s.siteUrl } })}>
+                  <Button key={s.siteUrl} size="sm" variant="outline" className="h-9 font-mono text-[13.5px]" disabled={busy} onClick={() => c.save.mutate({ values: { GSC_SITE_URL: s.siteUrl } })}>
                     Use {s.siteUrl}
                   </Button>
                 ))}
@@ -162,7 +162,7 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
             {!!result.chats?.length && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {result.chats.map((ch) => (
-                  <Button key={ch.id} size="sm" variant="outline" className="h-8 font-mono text-[12px]" disabled={busy} onClick={() => c.save.mutate({ values: { TELEGRAM_CHAT_ID: ch.id } })}>
+                  <Button key={ch.id} size="sm" variant="outline" className="h-9 font-mono text-[13.5px]" disabled={busy} onClick={() => c.save.mutate({ values: { TELEGRAM_CHAT_ID: ch.id } })}>
                     Use {ch.title}
                   </Button>
                 ))}
@@ -176,8 +176,8 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
         <div className="mt-4 grid gap-5 border-t border-dashed border-rule pt-4 pl-[1.4rem] md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
           <ol className="space-y-2">
             {HELP[g.id].steps.map((step, i) => (
-              <li key={step} className="flex gap-2.5 text-[13px] leading-relaxed text-muted-foreground">
-                <span className="font-display text-[15px] font-bold leading-snug text-foreground">{i + 1}</span>
+              <li key={step} className="flex gap-2.5 text-[14.5px] leading-relaxed text-muted-foreground">
+                <span className="font-display text-[16px] font-bold leading-snug text-foreground">{i + 1}</span>
                 <span>{step}</span>
               </li>
             ))}
@@ -186,8 +186,8 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
             {g.id === "gsc" ? (
               <>
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[12px] text-muted-foreground">Service-account JSON key {g.fields[1]?.set ? "(saved; paste only to replace)" : ""}</span>
-                  <Textarea rows={4} className="font-mono text-[12px]" value={json} onChange={(e) => setJson(e.target.value)} placeholder='{"type": "service_account", "client_email": "…", "private_key": "-----BEGIN PRIVATE KEY-----…"}' />
+                  <span className="mb-1 block font-mono text-[13.5px] text-muted-foreground">Service-account JSON key {g.fields[1]?.set ? "(saved; paste only to replace)" : ""}</span>
+                  <Textarea rows={4} className="font-mono text-[13.5px]" value={json} onChange={(e) => setJson(e.target.value)} placeholder='{"type": "service_account", "client_email": "…", "private_key": "-----BEGIN PRIVATE KEY-----…"}' />
                 </label>
                 {input("GSC_SITE_URL", "Property (Test lists the ones you can pick)", false)}
               </>
@@ -203,7 +203,7 @@ function ConnectionCard({ g, canSave }: { g: Group; canSave: boolean }) {
               <Button size="sm" disabled={busy || !canSave || (!json.trim() && !Object.values(values).some((v) => v.trim()))} onClick={submit}>
                 {c.save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />} Save &amp; test
               </Button>
-              <span className="font-mono text-[11.5px] text-muted-foreground">Stored encrypted. Never shown again.</span>
+              <span className="font-mono text-[13px] text-muted-foreground">Stored encrypted. Never shown again.</span>
             </div>
           </div>
         </div>

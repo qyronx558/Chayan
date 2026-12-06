@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Loader2, Save, Send } from "lucide-react"
 import { fetcher } from "@/lib/api"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -53,17 +53,17 @@ function Row({ label, hint, children, htmlFor }: { label: string; hint?: string;
   return (
     <div className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
       <div className="min-w-0">
-        <label htmlFor={htmlFor} className="text-[14.5px] font-medium text-foreground">
+        <label htmlFor={htmlFor} className="text-[15.5px] font-semibold text-foreground">
           {label}
         </label>
-        {hint && <p className="mt-0.5 max-w-prose text-[13px] leading-relaxed text-muted-foreground">{hint}</p>}
+        {hint && <p className="mt-0.5 max-w-prose text-[14.5px] leading-relaxed text-muted-foreground">{hint}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   )
 }
 
-const unit = "font-mono text-[12px] text-muted-foreground"
+const unit = "font-mono text-[13.5px] text-muted-foreground"
 
 function Form({ data }: { data: SettingsResponse }) {
   const s = data.settings
@@ -119,8 +119,8 @@ function Form({ data }: { data: SettingsResponse }) {
         <ol className="sticky top-16 space-y-0.5 border-l border-rule">
           {NAV.map(([id, label], i) => (
             <li key={id}>
-              <a href={`#settings-${id}`} className="-ml-px flex items-baseline gap-2 border-l-2 border-transparent py-1.5 pl-3 text-[14px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground">
-                <span className="font-mono text-[11px] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <a href={`#settings-${id}`} className="-ml-px flex items-baseline gap-2 border-l-2 border-transparent py-1.5 pl-3 text-[15px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground">
+                <span className="font-mono text-[12.5px] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 {label}
               </a>
             </li>
@@ -166,17 +166,17 @@ function Form({ data }: { data: SettingsResponse }) {
               <Switch checked={f.visibilityEnabled} onCheckedChange={(v) => setF({ ...f, visibilityEnabled: v })} aria-label="Daily citation checks" />
             </Row>
             <Row label="Competitors" hint="Marked in share of voice." htmlFor="competitors">
-              <Input id="competitors" className="h-9 w-full font-mono text-[13px] sm:w-80" value={f.competitors} placeholder="sarkariresult.com, freejobalert.com" onChange={(e) => setF({ ...f, competitors: e.target.value })} />
+              <Input id="competitors" className="h-9 w-full font-mono text-[14.5px] sm:w-80" value={f.competitors} placeholder="sarkariresult.com, freejobalert.com" onChange={(e) => setF({ ...f, competitors: e.target.value })} />
             </Row>
             <Row label="List latest content in llms.txt" hint="Off: only the section list is published for AI assistants.">
               <Switch checked={f.llmsAuto} onCheckedChange={(v) => setF({ ...f, llmsAuto: v })} aria-label="List latest content in llms.txt" />
             </Row>
             <div className="py-4">
-              <label htmlFor="llms-intro" className="text-[14.5px] font-medium text-foreground">
+              <label htmlFor="llms-intro" className="text-[15.5px] font-semibold text-foreground">
                 Site summary for AI assistants
               </label>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">The first paragraph of /llms.txt. Leave empty to use the default below.</p>
-              <Textarea id="llms-intro" rows={3} className="mt-2 text-[14px]" value={f.llmsIntro} placeholder={data.defaults.llmsIntro} onChange={(e) => setF({ ...f, llmsIntro: e.target.value })} maxLength={4000} />
+              <p className="mt-0.5 text-[14.5px] text-muted-foreground">The first paragraph of /llms.txt. Leave empty to use the default below.</p>
+              <Textarea id="llms-intro" rows={3} className="mt-2 text-[15px]" value={f.llmsIntro} placeholder={data.defaults.llmsIntro} onChange={(e) => setF({ ...f, llmsIntro: e.target.value })} maxLength={4000} />
             </div>
           </div>
         </Section>
@@ -188,7 +188,7 @@ function Form({ data }: { data: SettingsResponse }) {
             <>
               Applied to every page of a type unless the page has its own edit. A clause whose token is empty is dropped. Tokens:{" "}
               {data.defaults.tokens.map((t) => (
-                <code key={t} className="mr-1 bg-paper-2 px-1 font-mono text-[12px] text-foreground">{`{${t}}`}</code>
+                <code key={t} className="mr-1 bg-paper-2 px-1 font-mono text-[13.5px] text-foreground">{`{${t}}`}</code>
               ))}
             </>
           }
@@ -201,17 +201,17 @@ function Form({ data }: { data: SettingsResponse }) {
               return (
                 <div key={t} className="grid gap-3 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
                   <div className="flex items-center justify-between gap-2 md:flex-col md:items-start">
-                    <p className="font-display text-[15px] font-semibold text-foreground">{typeLabel(t)}</p>
+                    <p className="font-display text-[16px] font-bold text-foreground">{typeLabel(t)}</p>
                     <span className="flex items-center gap-2">
                       <Switch checked={!!tpl.enabled} onCheckedChange={(v) => setTpl(t, { enabled: v })} aria-label={`Use the ${typeLabel(t)} template`} />
                       <span className={unit}>{tpl.enabled ? "In use" : "Off"}</span>
                     </span>
                   </div>
                   <div className="space-y-2">
-                    <Input className="h-9 font-mono text-[13px]" value={tpl.title ?? ""} placeholder={def.title} onChange={(e) => setTpl(t, { title: e.target.value })} aria-label={`${typeLabel(t)} title template`} />
-                    <Input className="h-9 font-mono text-[13px]" value={tpl.description ?? ""} placeholder={def.description} onChange={(e) => setTpl(t, { description: e.target.value })} aria-label={`${typeLabel(t)} description template`} />
+                    <Input className="h-9 font-mono text-[14.5px]" value={tpl.title ?? ""} placeholder={def.title} onChange={(e) => setTpl(t, { title: e.target.value })} aria-label={`${typeLabel(t)} title template`} />
+                    <Input className="h-9 font-mono text-[14.5px]" value={tpl.description ?? ""} placeholder={def.description} onChange={(e) => setTpl(t, { description: e.target.value })} aria-label={`${typeLabel(t)} description template`} />
                     {!tpl.title && !tpl.description && (
-                      <button type="button" className="font-mono text-[12px] text-brick underline underline-offset-4 hover:decoration-2" onClick={() => setTpl(t, { title: def.title, description: def.description })}>
+                      <button type="button" className="font-mono text-[13.5px] text-brick underline underline-offset-4 hover:decoration-2" onClick={() => setTpl(t, { title: def.title, description: def.description })}>
                         Start from the suggested template
                       </button>
                     )}
@@ -241,12 +241,12 @@ function Form({ data }: { data: SettingsResponse }) {
       {/* Save bar: only when something changed */}
       {dirty && (
         <div role="region" aria-label="Unsaved changes" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center justify-between gap-3 border border-foreground bg-foreground px-4 py-2 text-background shadow-[4px_4px_0_0_var(--color-rule)] motion-safe:animate-fade-in-up">
-          <span className="font-mono text-[12.5px]">You have unsaved changes</span>
+          <span className="font-mono text-[14px]">You have unsaved changes</span>
           <span className="flex gap-1">
-            <button type="button" onClick={() => setF(initial)} className="h-9 px-3 font-mono text-[12.5px] hover:bg-background/15">
+            <button type="button" onClick={() => setF(initial)} className="h-9 px-3 font-mono text-[14px] hover:bg-background/15">
               Discard
             </button>
-            <button type="button" onClick={submit} disabled={save.isPending} className="inline-flex h-9 items-center gap-1.5 bg-background px-3 font-mono text-[12.5px] font-semibold text-foreground hover:bg-paper-2 disabled:opacity-60">
+            <button type="button" onClick={submit} disabled={save.isPending} className="inline-flex h-9 items-center gap-1.5 bg-background px-3 font-mono text-[14px] font-semibold text-foreground hover:bg-paper-2 disabled:opacity-60">
               {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save settings
             </button>

@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { ChevronLeft, ChevronRight, EyeOff, Eye, Loader2, RefreshCw, Search, Sparkles, Undo2, X } from "lucide-react"
+import { Bot, ChevronLeft, ChevronRight, EyeOff, Eye, Loader2, RefreshCw, Search, Sparkles, Undo2, X } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SEO_ENTITY_TYPES } from "@/lib/seo/types"
+import { AGENTS } from "@/lib/seo-agent/registry"
+import type { AgentId } from "@/lib/seo-agent/types"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ago, Empty, ErrorNote, issueLabel, n, NUM, PositionTrack, Score, Section, SEO_KEY, Segmented, selectCls, Tag, TD, TH, typeLabel, useSeoAction } from "./shared"
 
 interface Row {
@@ -145,6 +148,9 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
       return next
     })
   const act = (action: string) => bulk.mutate({ action, items }, { onSuccess: () => setSelected(new Set()) })
+  // Hand the selection to the autopilot: the pages jump the queue (pinned) for the chosen agents.
+  const queue = useSeoAction<{ items: { entityType: string; entityId: string }[]; agents: AgentId[] }, { queued: number }>("post", "/api/admin/seo/agent/tasks", (r) => `${r.queued} task(s) queued for the next autopilot run. Drafts will wait in Autopilot → Review.`)
+  const queueFor = (agents: AgentId[]) => queue.mutate({ items, agents }, { onSuccess: () => setSelected(new Set()) })
   const pages = q.data ? Math.max(1, Math.ceil(q.data.total / q.data.pageSize)) : 1
   const from = q.data ? (q.data.page - 1) * q.data.pageSize + 1 : 0
   const to = q.data ? Math.min(q.data.total, from + rows.length - 1) : 0
@@ -168,7 +174,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
                 setFilters(lensFilters(l))
               }}
               className={cn(
-                "h-9 shrink-0 border px-3 font-mono text-[12.5px] font-medium transition-colors",
+                "h-9 shrink-0 border px-3 font-mono text-[14px] font-semibold transition-colors",
                 active ? "border-foreground bg-foreground text-background" : "border-rule bg-background text-foreground hover:border-foreground"
               )}
             >
@@ -193,8 +199,8 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
         >
           <div className="relative min-w-[14rem] flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input ref={searchRef} value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Search title or URL" aria-label="Search pages" className="h-9 pl-8 pr-8 text-[14px]" />
-            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 border border-rule px-1 font-mono text-[10.5px] text-muted-foreground">/</kbd>
+            <Input ref={searchRef} value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Search title or URL" aria-label="Search pages" className="h-9 pl-8 pr-8 text-[15px]" />
+            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 border border-rule px-1 font-mono text-[12px] text-muted-foreground">/</kbd>
           </div>
           <select aria-label="Content type" className={selectCls} value={filters.type} onChange={(e) => setFilters({ ...filters, type: e.target.value })}>
             <option value="">All types</option>
@@ -248,7 +254,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
           </div>
         ) : (
           <div className={cn("overflow-x-auto transition-opacity", q.isPlaceholderData && "opacity-60")}>
-            <table className="w-full min-w-[1040px] border-collapse text-[14px]">
+            <table className="w-full min-w-[1040px] border-collapse text-[15px]">
               <thead className="sticky top-0 z-10">
                 <tr>
                   <th className={cn(TH, "w-10")}>
@@ -285,10 +291,10 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
                         <input type="checkbox" className="h-4 w-4 accent-[var(--color-ink)]" aria-label={`Select ${r.title}`} checked={checked} onChange={() => toggle(r.id)} />
                       </td>
                       <td className={cn(TD, "max-w-[30rem]")}>
-                        <p className="truncate text-[14.5px] font-medium text-foreground group-hover:underline group-hover:decoration-rule group-hover:underline-offset-4" title={r.title}>
+                        <p className="truncate text-[15.5px] font-semibold text-foreground group-hover:underline group-hover:decoration-rule group-hover:underline-offset-4" title={r.title}>
                           {r.title}
                         </p>
-                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-[11.5px] text-muted-foreground">
+                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-muted-foreground">
                           <span className="shrink-0">{typeLabel(r.entityType)}</span>
                           <span aria-hidden>·</span>
                           <span className="truncate">{r.path}</span>
@@ -303,7 +309,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
                       <td className={TD}>
                         <Score value={r.aiScore} label="AI readiness" />
                       </td>
-                      <td className={cn(TD, "whitespace-nowrap font-mono text-[12px]")}>
+                      <td className={cn(TD, "whitespace-nowrap font-mono text-[13.5px]")}>
                         {r.issueCount === 0 ? (
                           <span className="text-muted-foreground">None</span>
                         ) : (
@@ -317,9 +323,9 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
                       <td className={cn(TD, NUM)} title={`${n(r.views24h)} views in the last 24 h`}>
                         <span className="font-semibold text-foreground">{n(r.views7d)}</span>
                         {r.velocity >= 2 ? (
-                          <span className="block text-[11px] font-semibold text-brick">↑ {r.velocity.toFixed(1)}× pace</span>
+                          <span className="block text-[12.5px] font-semibold text-brick">↑ {r.velocity.toFixed(1)}× pace</span>
                         ) : r.views24h ? (
-                          <span className="block text-[11px] text-muted-foreground">{r.velocity.toFixed(1)}× pace</span>
+                          <span className="block text-[12.5px] text-muted-foreground">{r.velocity.toFixed(1)}× pace</span>
                         ) : null}
                       </td>
                       <td className={cn(TD, NUM, "text-muted-foreground")}>
@@ -329,14 +335,14 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
                         {r.gscImpressions ? (
                           <span className="flex flex-col gap-0.5">
                             <PositionTrack position={r.gscPosition} />
-                            <span className="font-mono text-[11px] text-muted-foreground">{n(r.gscClicks)} clicks</span>
+                            <span className="font-mono text-[12.5px] text-muted-foreground">{n(r.gscClicks)} clicks</span>
                           </span>
                         ) : (
-                          <span className="font-mono text-[12px] text-muted-foreground">No data</span>
+                          <span className="font-mono text-[13.5px] text-muted-foreground">No data</span>
                         )}
                       </td>
                       <td className={TD} title={r.indexStatus ? `${r.indexStatus} · content ${ago(r.contentAt)}` : undefined}>
-                        {r.indexStatus ? <Tag tone={/not|error|excluded|blocked/i.test(r.indexStatus) ? "accent" : "plain"} className="max-w-[9rem] truncate">{r.indexStatus}</Tag> : <span className="font-mono text-[12px] text-muted-foreground">-</span>}
+                        {r.indexStatus ? <Tag tone={/not|error|excluded|blocked/i.test(r.indexStatus) ? "accent" : "plain"} className="max-w-[9rem] truncate">{r.indexStatus}</Tag> : <span className="font-mono text-[13.5px] text-muted-foreground">-</span>}
                       </td>
                     </tr>
                   )
@@ -349,7 +355,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
         {/* Pagination */}
         {q.data && q.data.total > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-            <span className="font-mono text-[12px] text-muted-foreground">
+            <span className="font-mono text-[13.5px] text-muted-foreground">
               {n(from)}–{n(to)} of {n(q.data.total)}
             </span>
             {pages > 1 && (
@@ -357,7 +363,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
                 <PageButton label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                   <ChevronLeft className="h-4 w-4" />
                 </PageButton>
-                <span className="px-2 font-mono text-[12px] tabular-nums">
+                <span className="px-2 font-mono text-[13.5px] tabular-nums">
                   Page {page} of {n(pages)}
                 </span>
                 <PageButton label="Next page" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
@@ -372,7 +378,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
       {/* Floating action bar for the selection */}
       {items.length > 0 && (
         <div role="toolbar" aria-label="Bulk actions" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-fit flex-wrap items-center gap-1 border border-foreground bg-foreground px-2 py-1.5 text-background shadow-[4px_4px_0_0_var(--color-rule)] motion-safe:animate-fade-in-up">
-          <span className="px-2 font-mono text-[12.5px] font-semibold tabular-nums">{items.length} selected</span>
+          <span className="px-2 font-mono text-[14px] font-semibold tabular-nums">{items.length} selected</span>
           <span aria-hidden className="mx-1 h-5 w-px bg-background/30" />
           {BULK.map((b) => (
             <button
@@ -381,13 +387,32 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
               title={b.title}
               disabled={bulk.isPending}
               onClick={() => act(b.action)}
-              className="inline-flex h-9 items-center gap-1.5 px-2.5 font-mono text-[12.5px] font-medium hover:bg-background/15 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 px-2.5 font-mono text-[14px] font-semibold hover:bg-background/15 disabled:opacity-50"
             >
               <b.icon className="h-4 w-4" aria-hidden />
               {b.label}
             </button>
           ))}
-          {bulk.isPending ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" disabled={queue.isPending} title="Let an AI agent draft improvements for review" className="inline-flex h-9 items-center gap-1.5 px-2.5 font-mono text-[14px] font-semibold hover:bg-background/15 disabled:opacity-50">
+                <Bot className="h-4 w-4" aria-hidden />
+                Queue for agent
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="w-64 rounded-none">
+              <DropdownMenuLabel className="font-mono text-[12.5px] text-muted-foreground">Draft improvements with</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => queueFor(AGENTS.filter((a) => a.id !== "body").map((a) => a.id))}>Every SEO agent</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {AGENTS.map((a) => (
+                <DropdownMenuItem key={a.id} onSelect={() => queueFor([a.id])} className="flex-col items-start gap-0">
+                  <span className="font-semibold">{a.label}</span>
+                  <span className="text-[13px] text-muted-foreground">{a.writes.join(", ")}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {bulk.isPending || queue.isPending ? (
             <Loader2 className="mx-2 h-4 w-4 animate-spin" aria-label="Working" />
           ) : (
             <button type="button" onClick={() => setSelected(new Set())} aria-label="Clear selection" className="inline-flex h-9 w-9 items-center justify-center hover:bg-background/15">
@@ -402,7 +427,7 @@ export function InventoryTab({ filters, setFilters: setParentFilters, onOpen }: 
 
 function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <span className="inline-flex h-8 items-center gap-1 border border-foreground bg-background pl-2.5 font-mono text-[12px] text-foreground">
+    <span className="inline-flex h-8 items-center gap-1 border border-foreground bg-background pl-2.5 font-mono text-[13.5px] text-foreground">
       {label}
       <button type="button" onClick={onClear} aria-label={`Remove filter ${label}`} className="inline-flex h-8 w-7 items-center justify-center hover:bg-paper-2">
         <X className="h-3.5 w-3.5" />
