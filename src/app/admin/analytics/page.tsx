@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { fetcher } from "@/lib/api";
 import { cn, timeAgo } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -101,7 +101,7 @@ function MineView({ range }: { range: AnalyticsRangeKey }) {
             <ul className="divide-y divide-rule100 ">
               {d.topJobs.map((j) => (
                 <li key={j.id} className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
-                  <Link href={j.href} className="min-w-0 flex-1 truncate text-sm font-medium hover:text-brick">{j.title}</Link>
+                  <Link href={j.href} className="min-w-0 flex-1 truncate text-sm font-semibold hover:text-brick">{j.title}</Link>
                   <span className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground"><Eye className="h-3 w-3" />{j.views}</span>
                 </li>
               ))}
@@ -113,7 +113,7 @@ function MineView({ range }: { range: AnalyticsRangeKey }) {
             <ul className="divide-y divide-rule100 ">
               {d.feedback.map((f) => (
                 <li key={f.id} className="py-2.5 first:pt-0 last:pb-0">
-                  <p className="truncate text-sm font-medium">{f.title}</p>
+                  <p className="truncate text-sm font-semibold">{f.title}</p>
                   <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{f.reason}</p>
                 </li>
               ))}
@@ -361,7 +361,7 @@ function Dashboard() {
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground dark:text-muted-foreground">
         <span className="tabular-nums">Updated {updatedLabel}</span>
-        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={refresh} title="Refresh analytics" aria-label="Refresh analytics">
+        <Button size="icon" variant="ghost" className="h-9 w-7" onClick={refresh} title="Refresh analytics" aria-label="Refresh analytics">
           <RefreshCw className={cn("h-3.5 w-3.5", q.isFetching && "animate-spin")} />
         </Button>
         {q.isError ? <span className="text-brick">Could not refresh - showing cached data.</span> : null}
@@ -385,7 +385,7 @@ function Dashboard() {
             >
               {t.label}
               {t.key === "monitoring" && openIssues > 0 ? (
-                <Badge variant="destructive" className="rounded-full px-1.5 text-[11px]">{openIssues}</Badge>
+                <Badge variant="destructive" className="rounded-full px-1.5 text-[12.5px]">{openIssues}</Badge>
               ) : null}
             </button>
           ))}
@@ -419,7 +419,7 @@ function Dashboard() {
                     {data.overview.popular.map((j) => (
                       <li key={j.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                         <div className="min-w-0">
-                          <Link href={j.href} className="block truncate text-sm font-medium hover:text-brick">{j.title}</Link>
+                          <Link href={j.href} className="block truncate text-sm font-semibold hover:text-brick">{j.title}</Link>
                           <p className="truncate text-xs text-muted-foreground">{j.department}</p>
                         </div>
                         <div className="flex shrink-0 gap-3 text-xs tabular-nums text-muted-foreground">
@@ -467,7 +467,7 @@ function Dashboard() {
                     <tbody>
                       {data.content.modules.map((m) => (
                         <tr key={m.module} className="border-b border-rule last:border-0 ">
-                          <td className="py-2 pr-2 font-medium">{m.label}</td>
+                          <td className="py-2 pr-2 font-semibold">{m.label}</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{m.items.toLocaleString("en-IN")}</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{m.views.toLocaleString("en-IN")}</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{m.viewsPerItem}</td>
@@ -494,7 +494,7 @@ function Dashboard() {
                     <tbody>
                       {data.content.demand.map((d) => (
                         <tr key={d.categoryId} className="border-b border-rule last:border-0 ">
-                          <td className="py-2 pr-2 font-medium">{d.category}</td>
+                          <td className="py-2 pr-2 font-semibold">{d.category}</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{d.jobs.toLocaleString("en-IN")}</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{d.jobShare}%</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{d.viewShare}%</td>
@@ -517,7 +517,7 @@ function Dashboard() {
                     <ul className="space-y-2">
                       {data.content.topSearches.map((s) => (
                         <li key={s.term} className="flex items-center justify-between gap-2 text-sm">
-                          <span className="flex min-w-0 items-center gap-1.5"><Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><span className="truncate font-medium">{s.term}</span></span>
+                          <span className="flex min-w-0 items-center gap-1.5"><Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><span className="truncate font-semibold">{s.term}</span></span>
                           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{s.count}× · {s.results} results</span>
                         </li>
                       ))}
@@ -529,7 +529,7 @@ function Dashboard() {
                     <ul className="space-y-2">
                       {data.content.zeroSearches.map((s) => (
                         <li key={s.term} className="flex items-center justify-between gap-2 text-sm">
-                          <span className="min-w-0 truncate font-medium">{s.term}</span>
+                          <span className="min-w-0 truncate font-semibold">{s.term}</span>
                           <Button size="sm" variant="outline" asChild className="shrink-0">
                             <Link href="/admin/jobs"><Plus className="mr-1 h-3.5 w-3.5" /> Create</Link>
                           </Button>
@@ -556,7 +556,7 @@ function Dashboard() {
                     <ul className="space-y-2.5">
                       {data.acquisition.landing.map((l) => (
                         <li key={l.path} className="flex items-center justify-between gap-2 text-sm">
-                          <span className="min-w-0 truncate font-mono text-[13px]">{l.path}</span>
+                          <span className="min-w-0 truncate font-mono text-[14.5px]">{l.path}</span>
                           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{l.views.toLocaleString("en-IN")} views · {l.visitors.toLocaleString("en-IN")} visitors</span>
                         </li>
                       ))}
@@ -605,9 +605,9 @@ function Dashboard() {
                     <ul className="divide-y divide-rule100 ">
                       {data.monitoring.activity.map((e) => (
                         <li key={e.id} className="py-2.5 first:pt-0 last:pb-0">
-                          <p className="truncate text-sm font-medium">{e.title}</p>
+                          <p className="truncate text-sm font-semibold">{e.title}</p>
                           {e.detail ? <p className="line-clamp-1 text-xs text-muted-foreground">{e.detail}</p> : null}
-                          <p className="text-[11px] tabular-nums text-muted-foreground">{timeAgo(e.createdAt)}</p>
+                          <p className="text-[12.5px] tabular-nums text-muted-foreground">{timeAgo(e.createdAt)}</p>
                         </li>
                       ))}
                     </ul>
@@ -623,7 +623,7 @@ function Dashboard() {
       <Dialog open={connectKey !== null} onOpenChange={(o) => { if (!o) setConnectKey(null); }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Connect {connectKey === "gsc" ? "Search Console" : connectKey === "adsense" ? "AdSense" : "Telegram bot"}</DialogTitle></DialogHeader>
-          <label className="block text-xs font-medium">
+          <label className="block text-xs font-semibold">
             {connectKey === "telegram" ? "Channel or chat ID" : connectKey === "adsense" ? "Publisher ID (ca-pub-…)" : "Property / site URL"}
             <Input className="mt-1" value={connectVal} onChange={(e) => setConnectVal(e.target.value)} placeholder={connectKey === "telegram" ? "@chayanjobs_alerts" : "…"} />
           </label>

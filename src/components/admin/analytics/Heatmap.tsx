@@ -13,14 +13,14 @@ export function Heatmap({ cells }: { cells: HeatCell[] }) {
     <DataCard title="Visit-time heatmap" subtitle="Sessions by weekday and hour (7 × 24)" className="h-full">
       <div className="overflow-x-auto">
         <div className="min-w-[560px]" role="img" aria-label="Visit time heatmap by weekday and hour">
-          <div className="grid grid-cols-[36px_repeat(24,1fr)] gap-[2px] text-[10px]">
+          <div className="grid grid-cols-[36px_repeat(24,1fr)] gap-[2px] text-[11.5px]">
             <span />
             {Array.from({ length: 24 }, (_, h) => (
               <span key={h} className="text-center tabular-nums text-muted-foreground">{h % 3 === 0 ? `${h}h` : ""}</span>
             ))}
             {DOW.map((d, dow) => (
               <div key={d} className="contents">
-                <span className="flex items-center font-medium text-muted-foreground">{d}</span>
+                <span className="flex items-center font-semibold text-muted-foreground">{d}</span>
                 {Array.from({ length: 24 }, (_, hour) => {
                   const v = at(dow, hour);
                   const t = v / max;

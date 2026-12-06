@@ -1,6 +1,6 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Badge } from "@/components/ui/badge"
 import { Plus } from "lucide-react"
 

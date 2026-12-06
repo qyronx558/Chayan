@@ -568,7 +568,7 @@ export function RichEditor({ value, onChange, placeholder }: RichEditorProps) {
           <div className="min-w-[180px]">
             {hasTable && (
               <>
-                <p className="px-2 py-1 text-xs font-medium text-muted-foreground">Table Actions</p>
+                <p className="px-2 py-1 text-xs font-semibold text-muted-foreground">Table Actions</p>
                 <DropItem onClick={() => { editor.chain().focus().addColumnBefore().run(); setShowTable(false) }}>Add Column Before</DropItem>
                 <DropItem onClick={() => { editor.chain().focus().addColumnAfter().run(); setShowTable(false) }}>Add Column After</DropItem>
                 <DropItem onClick={() => { editor.chain().focus().addRowBefore().run(); setShowTable(false) }}>Add Row Before</DropItem>
@@ -580,7 +580,7 @@ export function RichEditor({ value, onChange, placeholder }: RichEditorProps) {
                 <div className="my-1 border-t border-rule dark:border-ink" />
               </>
             )}
-            <p className="px-2 py-1 text-xs font-medium text-muted-foreground">Insert Table</p>
+            <p className="px-2 py-1 text-xs font-semibold text-muted-foreground">Insert Table</p>
             {[2, 3, 4, 5].map((n) => (
               <DropItem key={n} onClick={() => insertTable(n, n)}>
                 {n} x {n} Table
@@ -618,7 +618,7 @@ export function RichEditor({ value, onChange, placeholder }: RichEditorProps) {
           ))}
         </Dropdown>
 
-        <Dropdown trigger={<span className="text-xs font-medium">16</span>} open={showSize} onToggle={() => { closeAllDropdowns(); setShowSize(!showSize) }}>
+        <Dropdown trigger={<span className="text-xs font-semibold">16</span>} open={showSize} onToggle={() => { closeAllDropdowns(); setShowSize(!showSize) }}>
           {FONT_SIZES.map((size) => (
             <button
               key={size.value}

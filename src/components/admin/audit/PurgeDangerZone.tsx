@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { TriangleAlert } from "lucide-react";
 
@@ -35,7 +35,7 @@ export function PurgeDangerZone({
             key={d}
             onClick={() => refresh(d)}
             aria-pressed={days === d}
-            className={`inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule ${days === d ? "border-rule bg-paper-3 text-paper" : "border-rule bg-background text-muted-foreground  dark:bg-transparent dark:text-muted-foreground"}`}
+            className={`inline-flex h-9 items-center rounded-md border px-3 text-sm font-semibold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule ${days === d ? "border-rule bg-paper-3 text-paper" : "border-rule bg-background text-muted-foreground  dark:bg-transparent dark:text-muted-foreground"}`}
           >
             Older than {d}d
           </button>

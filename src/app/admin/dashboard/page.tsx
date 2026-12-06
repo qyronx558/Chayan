@@ -34,7 +34,7 @@ import {
 import { fetcher } from "@/lib/api"
 import { exportToCsv } from "@/lib/admin-export"
 import { cn, timeAgo } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { toast } from "@/components/ui/toast"
 import { DataCard } from "@/components/admin/dashboard/DataCard"
 import { KpiStrip } from "@/components/admin/dashboard/KpiStrip"
@@ -218,7 +218,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-4 sm:space-y-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground">
             {format(new Date(), "EEEE, d MMMM yyyy")}
           </p>
           <h1 className="mt-0.5 truncate text-xl font-bold tracking-tight text-foreground dark:text-paper sm:text-2xl">
@@ -262,7 +262,7 @@ export default function AdminDashboardPage() {
           <Button
             size="icon"
             variant="ghost"
-            className="h-7 w-7"
+            className="h-9 w-7"
             onClick={handleRefresh}
             title="Refresh dashboard"
           >
@@ -367,7 +367,7 @@ export default function AdminDashboardPage() {
                 {visibleRecent.length === 0 ? (
                   <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
                     <Inbox className="h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-                    <p className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">No jobs found</p>
+                    <p className="text-sm font-semibold text-muted-foreground dark:text-muted-foreground">No jobs found</p>
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">
                       {tab === "all" ? "New uploads will appear here." : "Nothing in this state right now."}
                     </p>
@@ -378,7 +378,7 @@ export default function AdminDashboardPage() {
                       <li key={job.id}>
                         <Link href={job.href} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium text-foreground dark:text-paper">
+                            <span className="block truncate text-sm font-semibold text-foreground dark:text-paper">
                               {job.title}
                             </span>
                             <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">
@@ -430,7 +430,7 @@ export default function AdminDashboardPage() {
                         <li key={m.key}>
                           <Link href={m.href} className="group block">
                             <span className="flex items-baseline justify-between gap-2 text-sm">
-                              <span className="truncate font-medium text-foreground group-hover:text-brick dark:text-muted-foreground dark:group-hover:text-brick">
+                              <span className="truncate font-semibold text-foreground group-hover:text-brick dark:text-muted-foreground dark:group-hover:text-brick">
                                 {m.label}
                               </span>
                               <span className="shrink-0 font-semibold tabular-nums text-foreground dark:text-paper">
@@ -485,7 +485,7 @@ export default function AdminDashboardPage() {
                     {feedback.map((f) => (
                       <li key={f.id} className="py-2.5 first:pt-0 last:pb-0">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground dark:text-paper">
+                          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground dark:text-paper">
                             {f.title}
                           </p>
                           <Button size="sm" variant="outline" asChild className="shrink-0">
@@ -494,7 +494,7 @@ export default function AdminDashboardPage() {
                             </Link>
                           </Button>
                         </div>
-                        <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground dark:text-muted-foreground">
+                        <p className="mt-0.5 text-[12.5px] tabular-nums text-muted-foreground dark:text-muted-foreground">
                           {f.module} · {timeAgo(f.createdAt)}
                         </p>
                         <p className="mt-1 line-clamp-2 text-xs text-muted-foreground dark:text-muted-foreground">{f.reason}</p>

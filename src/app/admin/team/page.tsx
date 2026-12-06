@@ -8,7 +8,7 @@ import { fetcher } from "@/lib/api";
 import { isSuperAdmin } from "@/lib/roles";
 import { ADMIN_PAGE_SIZES, type Density } from "@/lib/admin/usePageSize";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -183,7 +183,7 @@ export default function AdminTeam() {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <Card className={cn(T_CARD, "p-4")}>
-            <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground dark:text-muted-foreground">
+            <div className="flex items-center gap-2 text-[14.5px] font-semibold text-muted-foreground dark:text-muted-foreground">
               <Users className="h-4 w-4 text-brick dark:text-brick" /> Employees
             </div>
             <p className="mt-1 text-2xl font-bold tabular-nums text-foreground dark:text-paper">
@@ -191,7 +191,7 @@ export default function AdminTeam() {
             </p>
           </Card>
           <Card className={cn(T_CARD, "p-4")}>
-            <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground dark:text-muted-foreground">
+            <div className="flex items-center gap-2 text-[14.5px] font-semibold text-muted-foreground dark:text-muted-foreground">
               <UploadCloud className="h-4 w-4 text-brick dark:text-brick" /> Total uploads (across {meta?.modules ?? 6} modules)
             </div>
             <p className="mt-1 text-2xl font-bold tabular-nums text-foreground dark:text-paper">
@@ -199,7 +199,7 @@ export default function AdminTeam() {
             </p>
           </Card>
           <Card className={cn(T_CARD, "p-4")}>
-            <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground dark:text-muted-foreground">
+            <div className="flex items-center gap-2 text-[14.5px] font-semibold text-muted-foreground dark:text-muted-foreground">
               <Clock className="h-4 w-4 text-brick dark:text-brick" /> Pending review
             </div>
             <p className={cn("mt-1 text-2xl font-bold tabular-nums", pending > 0 ? "text-brick dark:text-brick" : "text-foreground dark:text-paper")}>
@@ -303,12 +303,12 @@ export default function AdminTeam() {
                         <TableCell className={cn(density === "compact" && "py-2")}>
                           <span className="flex items-center gap-2.5">
                             <Avatar className="h-8 w-8 shrink-0 border border-rule ">
-                              <AvatarFallback className="bg-paper-3 text-[11px] font-bold text-paper dark:bg-paper-3">
+                              <AvatarFallback className="bg-paper-3 text-[12.5px] font-bold text-paper dark:bg-paper-3">
                                 {initials(r.name, r.email)}
                               </AvatarFallback>
                             </Avatar>
                             <span className="min-w-0">
-                              <span className="block max-w-[190px] truncate text-[13.5px] font-semibold text-foreground dark:text-paper">
+                              <span className="block max-w-[190px] truncate text-[15px] font-semibold text-foreground dark:text-paper">
                                 {r.name || r.email}
                               </span>
                               <span className="block max-w-[190px] truncate text-xs text-muted-foreground" title={r.email}>
@@ -322,7 +322,7 @@ export default function AdminTeam() {
                           <RolePill role={r.role} />
                         </TableCell>
                         <TableCell className={cn(density === "compact" && "py-2")}>
-                          <span className="block text-[13px] font-bold tabular-nums text-foreground dark:text-paper">
+                          <span className="block text-[14.5px] font-bold tabular-nums text-foreground dark:text-paper">
                             {r.total}
                           </span>
                           <span className="mt-1 block h-1.5 w-28 overflow-hidden rounded-full bg-paper-3 dark:bg-background/10" aria-hidden="true">
@@ -335,7 +335,7 @@ export default function AdminTeam() {
                               {r.pendingTotal}
                             </Badge>
                           ) : (
-                            <span className="text-[13px] tabular-nums text-muted-foreground">0</span>
+                            <span className="text-[14.5px] tabular-nums text-muted-foreground">0</span>
                           )}
                         </TableCell>
                         <TableCell className={cn(density === "compact" && "py-2")}>

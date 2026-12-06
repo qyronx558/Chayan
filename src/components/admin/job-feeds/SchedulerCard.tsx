@@ -7,7 +7,7 @@ import { ExternalLink, Loader2, Pause, Play, RefreshCw, Square } from "lucide-re
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"

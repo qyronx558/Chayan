@@ -7,11 +7,11 @@ function row(label: string, before: unknown, after: unknown) {
   if (b === a) return null;
   return (
     <div key={label} className="grid grid-cols-[120px_1fr] gap-2 border-b border-rule py-1.5 text-xs last:border-0 ">
-      <span className="truncate font-medium text-muted-foreground dark:text-muted-foreground">{label}</span>
+      <span className="truncate font-semibold text-muted-foreground dark:text-muted-foreground">{label}</span>
       <span className="min-w-0 break-words leading-relaxed">
         <span className="text-brick line-through decoration-red-300 dark:text-brick">{b}</span>
         <span className="mx-1.5 text-muted-foreground dark:text-muted-foreground">→</span>
-        <span className="font-medium text-foreground dark:text-foreground">{a}</span>
+        <span className="font-semibold text-foreground dark:text-foreground">{a}</span>
       </span>
     </div>
   );

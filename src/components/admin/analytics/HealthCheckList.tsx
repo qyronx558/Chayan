@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, TriangleAlert, OctagonX, Play, Inbox } from "lucide-react";
 import { cn, timeAgo } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
 import type { HealthItem } from "@/lib/analytics/types";
 
@@ -66,9 +66,9 @@ export function HealthCheckList({ items, onRunAll, running }: { items: HealthIte
                   aria-label={`Status ${h.status}`}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-foreground dark:text-paper">{h.title}</p>
+                  <p className="truncate text-sm font-semibold text-foreground dark:text-paper">{h.title}</p>
                   <p className="line-clamp-2 text-xs text-muted-foreground">{h.detail}</p>
-                  <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">Checked {timeAgo(h.checkedAt)}</p>
+                  <p className="mt-0.5 text-[12.5px] tabular-nums text-muted-foreground">Checked {timeAgo(h.checkedAt)}</p>
                 </div>
                 <Button size="sm" variant="ghost" asChild className="shrink-0">
                   <Link href={h.href}>{h.actionLabel}</Link>

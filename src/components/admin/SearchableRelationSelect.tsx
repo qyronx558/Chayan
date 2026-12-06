@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ChevronsUpDown } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, slugify } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import type { LookupOption } from "@/components/admin/list/types";
 import { CategoryPicker, CompanyPicker, DepartmentPicker, DistrictPicker, StatePicker } from "./picker/RelationPicker";
 

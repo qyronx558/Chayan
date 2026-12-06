@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { Copy, Flag, CheckCheck, History, Trash2, Link2 } from "lucide-react";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground">{label}</p>
+      <p className="text-[12.5px] font-semibold text-muted-foreground dark:text-muted-foreground">{label}</p>
       <div className="mt-1 text-xs text-foreground break-words dark:text-muted-foreground">{children}</div>
     </div>
   );
@@ -49,13 +49,13 @@ export function EventDetail({
         </Field>
       </div>
       <div className="mt-3">
-        <p className="text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground">Changes</p>
+        <p className="text-[12.5px] font-semibold text-muted-foreground dark:text-muted-foreground">Changes</p>
         <div className="mt-1"><DiffView diff={event.diff} /></div>
       </div>
       {childrenEvents && childrenEvents.length > 0 ? (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground">Grouped events ({childrenEvents.length})</p>
+            <p className="text-[12.5px] font-semibold text-muted-foreground dark:text-muted-foreground">Grouped events ({childrenEvents.length})</p>
             {isSuper ? (
               <Button variant="outline" className="h-[30px] px-2.5 text-xs leading-none" onClick={() => onAction(event.id, "flag-all")}>
                 <Flag className="mr-1 h-3 w-3" /> Flag all
@@ -66,7 +66,7 @@ export function EventDetail({
             {childrenEvents.map((c) => (
               <li key={c.id} className="flex items-center gap-2 rounded-lg border border-rule bg-background px-2.5 py-1.5 text-xs  dark:bg-transparent">
                 <span className="shrink-0 tabular-nums text-muted-foreground">{new Date(c.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">{c.entityId.slice(0, 8)}</span>
+                <span className="font-mono text-[12.5px] text-muted-foreground">{c.entityId.slice(0, 8)}</span>
                 <span className="min-w-0 flex-1 truncate text-muted-foreground dark:text-muted-foreground">{c.summary}</span>
               </li>
             ))}
@@ -75,7 +75,7 @@ export function EventDetail({
       ) : null}
       {isSuper ? (
         <div className="mt-3">
-          <p className="text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground">Internal note</p>
+          <p className="text-[12.5px] font-semibold text-muted-foreground dark:text-muted-foreground">Internal note</p>
           <div className="mt-1 flex flex-col gap-2 sm:flex-row">
             <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add an internal note…" className="h-9 flex-1 bg-background " aria-label="Internal note" />
             <Button className="h-9 bg-paper-3 text-paper hover:bg-paper-3" onClick={() => { onAction(event.id, "note", note); toast("Note saved", "success"); }}>Save</Button>

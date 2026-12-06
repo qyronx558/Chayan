@@ -15,7 +15,7 @@ export function Donut({ title, subtitle, slices }: { title: string; subtitle?: s
       {empty ? (
         <div className="flex h-[260px] flex-col items-center justify-center gap-2 text-center">
           <Inbox className="h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-          <p className="text-sm font-medium text-muted-foreground">No data in this period</p>
+          <p className="text-sm font-semibold text-muted-foreground">No data in this period</p>
         </div>
       ) : (
         <div className="h-[260px] w-full" role="img" aria-label={`${title} donut chart, total ${total}`}>

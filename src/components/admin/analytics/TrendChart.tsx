@@ -55,7 +55,7 @@ export function TrendChart({ series, title, subtitle }: { series: MetricSeries[]
           type="button"
           onClick={() => setShowPrev((v) => !v)}
           aria-pressed={showPrev}
-          className="flex items-center gap-1.5 rounded-full border border-rule px-2 py-0.5 font-medium text-muted-foreground  dark:text-muted-foreground"
+          className="flex items-center gap-1.5 rounded-full border border-rule px-2 py-0.5 font-semibold text-muted-foreground  dark:text-muted-foreground"
         >
           <span className="inline-block h-0 w-3 border-t-2 border-dashed border-rule-2" /> Previous period
         </button>
@@ -63,7 +63,7 @@ export function TrendChart({ series, title, subtitle }: { series: MetricSeries[]
       {empty ? (
         <div className="flex h-[280px] flex-col items-center justify-center gap-2 text-center">
           <Inbox className="h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-          <p className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">No activity in this period</p>
+          <p className="text-sm font-semibold text-muted-foreground dark:text-muted-foreground">No activity in this period</p>
           <p className="text-xs text-muted-foreground">Try a longer range.</p>
         </div>
       ) : (

@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { privateJobSchema, type PrivateJobInput } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -229,7 +229,7 @@ export function PrivateJobFormDialog({ row, open, onOpenChange, lookups, onSaved
                             Back to select existing company
                           </Button>
                           {form.formState.errors.companyId?.message && (
-                            <p className="mt-1 text-xs font-medium text-brick">{form.formState.errors.companyId.message}</p>
+                            <p className="mt-1 text-xs font-semibold text-brick">{form.formState.errors.companyId.message}</p>
                           )}
                         </>
                       ) : (
@@ -397,7 +397,7 @@ export function PrivateJobFormDialog({ row, open, onOpenChange, lookups, onSaved
             {wizardStep === 3 && (
               <FormSection title="Review & publish" description="Confirm before saving.">
                 <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                  <div><dt className="text-xs text-muted-foreground">Title</dt><dd className="font-medium">{watched.title || "-"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Title</dt><dd className="font-semibold">{watched.title || "-"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Company</dt><dd>{newCompanyMode ? watched.companyName || "New company" : companies.find((c) => c.id === watched.companyId)?.name || "-"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Type</dt><dd>{watched.type}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Last date</dt><dd>{watched.lastDate ? formatDate(watched.lastDate) : "-"}</dd></div>

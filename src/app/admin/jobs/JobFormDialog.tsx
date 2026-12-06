@@ -6,7 +6,7 @@ import { api, fetcher } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { jobSchema, type JobInput } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -432,7 +432,7 @@ export function JobFormDialog({ row, open, onOpenChange, lookups, onSaved }: For
             {wizardStep === 3 && (
               <FormSection title="Review & publish" description="Confirm the summary below, then create or update. Nothing is changed until you submit.">
                 <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                  <div><dt className="text-xs text-muted-foreground">Title</dt><dd className="font-medium">{watched.title || "-"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Title</dt><dd className="font-semibold">{watched.title || "-"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Slug</dt><dd className="font-mono text-xs">{watched.slug || "-"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Status</dt><dd><Badge className={getStatusColor(watched.status || "ACTIVE")}>{watched.status}</Badge></dd></div>
                   <div><dt className="text-xs text-muted-foreground">Who can apply</dt><dd>{jobLocationLabel({

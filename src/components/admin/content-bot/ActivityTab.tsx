@@ -8,7 +8,7 @@ import { ExternalLink } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -52,7 +52,7 @@ export function ActivityTab() {
               <li key={r.id} className="py-2.5 text-sm">
                 <details>
                   <summary className="flex cursor-pointer flex-wrap items-center gap-3">
-                    <span className="font-medium text-foreground">{r.source.replace(/^ingest:/, "")}</span>
+                    <span className="font-semibold text-foreground">{r.source.replace(/^ingest:/, "")}</span>
                     <span className="text-muted-foreground">{formatDistanceToNow(new Date(r.startedAt), { addSuffix: true })}</span>
                     <span className="text-foreground">{r.imported} posted</span>
                     {r.errors > 0 && <span className="text-brick">{r.errors} errors</span>}
@@ -103,7 +103,7 @@ export function ActivityTab() {
                       <TableRow key={it.id}>
                         <TableCell>
                           <Badge variant="secondary" className={cn("border-0", STATUS_STYLE[it.status])}>{it.status.toLowerCase()}</Badge>
-                          {it.autoApproved && <span className="ml-1 text-[11px] text-muted-foreground">auto</span>}
+                          {it.autoApproved && <span className="ml-1 text-[12.5px] text-muted-foreground">auto</span>}
                         </TableCell>
                         <TableCell className="max-w-[340px]">
                           <a href={it.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-sm text-foreground hover:text-brick">

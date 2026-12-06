@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Loader2, Sparkles } from "lucide-react"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -106,7 +106,7 @@ export function AddSourceDialog({ open, onOpenChange }: { open: boolean; onOpenC
           />
           <label className="flex items-center justify-between gap-3 rounded-xl border border-rule px-3 py-2.5 text-sm">
             <span>
-              <span className="font-medium">India &amp; remote only</span>
+              <span className="font-semibold">India &amp; remote only</span>
               <span className="block text-xs text-muted-foreground">Skip openings located outside India.</span>
             </span>
             <Switch checked={indiaOnly} onCheckedChange={setIndiaOnly} />

@@ -9,7 +9,7 @@ import { api, fetcher } from "@/lib/api";
 import { isSuperAdmin } from "@/lib/roles";
 import { ADMIN_PAGE_SIZES, type Density } from "@/lib/admin/usePageSize";
 import { formatDate, cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -256,7 +256,7 @@ export default function AdminUsers() {
                   className="bg-background pl-8 pr-10 dark:bg-background/[0.03]"
                   aria-label="Search users"
                 />
-                <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-rule bg-paper-2 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground sm:block  dark:bg-background/[0.05]">
+                <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-rule bg-paper-2 px-1.5 py-0.5 text-[12.5px] font-semibold text-muted-foreground sm:block  dark:bg-background/[0.05]">
                   /
                 </kbd>
               </div>
@@ -320,12 +320,12 @@ export default function AdminUsers() {
                         <TableCell className={cn(density === "compact" && "py-2")}>
                           <span className="flex items-center gap-2.5">
                             <Avatar className="h-8 w-8 shrink-0 border border-rule ">
-                              <AvatarFallback className="bg-paper-3 text-[11px] font-bold text-paper dark:bg-paper-3">
+                              <AvatarFallback className="bg-paper-3 text-[12.5px] font-bold text-paper dark:bg-paper-3">
                                 {initials(u.name, u.email)}
                               </AvatarFallback>
                             </Avatar>
                             <span className="min-w-0">
-                              <span className="block max-w-[200px] truncate text-[13.5px] font-semibold text-foreground dark:text-paper">
+                              <span className="block max-w-[200px] truncate text-[15px] font-semibold text-foreground dark:text-paper">
                                 {u.name || "Unnamed"}
                               </span>
                               <span className="block max-w-[200px] truncate text-xs text-muted-foreground" title={u.email}>
@@ -344,7 +344,7 @@ export default function AdminUsers() {
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <span className="cursor-default">
-                                <span className="block text-[13px] font-semibold tabular-nums text-foreground dark:text-muted-foreground">
+                                <span className="block text-[14.5px] font-semibold tabular-nums text-foreground dark:text-muted-foreground">
                                   {uploads} upload{uploads === 1 ? "" : "s"}
                                 </span>
                                 <span className="block text-xs tabular-nums text-muted-foreground" title={formatDate(u.createdAt)}>

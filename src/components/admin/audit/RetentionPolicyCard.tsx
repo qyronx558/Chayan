@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -25,7 +25,7 @@ export function RetentionPolicyCard({
     <DataCard title="Retention policy" subtitle="How long audit events are kept">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block min-w-0">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">Keep logs for</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Keep logs for</span>
           <Select value={keep} onValueChange={setKeep}>
             <SelectTrigger className="h-9 w-full" aria-label="Retention period">
               <SelectValue />
@@ -51,14 +51,14 @@ export function RetentionPolicyCard({
       <div className="mt-3 space-y-2.5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground dark:text-paper">Archive before deleting</p>
+            <p className="text-sm font-semibold text-foreground dark:text-paper">Archive before deleting</p>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground">Keep a compressed CSV.GZ copy first.</p>
           </div>
           <Switch checked={archive} onCheckedChange={setArchive} aria-label="Archive before deleting" className="shrink-0 data-[state=checked]:bg-paper-3" />
         </div>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground dark:text-paper">Legal hold</p>
+            <p className="text-sm font-semibold text-foreground dark:text-paper">Legal hold</p>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground">Blocks all deletion while on.</p>
           </div>
           <Switch checked={hold} onCheckedChange={setHold} aria-label="Legal hold" className="shrink-0 data-[state=checked]:bg-paper-3" />
@@ -93,14 +93,14 @@ export function ScheduleCard({
     <DataCard title="Scheduled export" subtitle="Weekly off-site copy of the audit trail">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground dark:text-paper">Weekly export</p>
+          <p className="text-sm font-semibold text-foreground dark:text-paper">Weekly export</p>
           <p className="text-xs text-muted-foreground dark:text-muted-foreground">Runs every Monday at 02:00 UTC.</p>
         </div>
         <Switch checked={enabled} onCheckedChange={setEnabled} aria-label="Weekly export" className="shrink-0 data-[state=checked]:bg-paper-3" />
       </div>
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block min-w-0">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">Format</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Format</span>
           <Select value={format} onValueChange={(v) => setFormat(v === "JSON" ? "JSON" : "CSV")}>
             <SelectTrigger className="h-9 w-full" aria-label="Export format"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -110,7 +110,7 @@ export function ScheduleCard({
           </Select>
         </label>
         <label className="block min-w-0">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">Recipients</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Recipients</span>
           <Input value={recipients} onChange={(e) => setRecipients(e.target.value)} placeholder="a@x.in, b@x.in" className="h-9" aria-label="Export recipients" />
         </label>
       </div>

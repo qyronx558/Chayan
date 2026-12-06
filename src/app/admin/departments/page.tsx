@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { departmentSchema, type DepartmentInput } from "@/lib/validations"
 import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -154,7 +154,7 @@ export default function AdminDepartments() {
                   const allowed = canManage(dept)
                   return (
                     <TableRow key={dept.id}>
-                      <TableCell className="font-medium">{dept.name}</TableCell>
+                      <TableCell className="font-semibold">{dept.name}</TableCell>
                       <TableCell className="text-muted-foreground">{dept.slug}</TableCell>
                       <TableCell className="tabular-nums text-muted-foreground">{usageOf(dept)}</TableCell>
                       <TableCell>

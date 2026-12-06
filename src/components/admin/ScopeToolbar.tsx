@@ -58,7 +58,7 @@ export function ScopeToolbar({
         </SelectContent>
       </Select>
       <label
-        className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-rule bg-background px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-rule hover:text-brick dark:border-ink dark:bg-ink dark:text-muted-foreground"
+        className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-rule bg-background px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-rule hover:text-brick dark:border-ink dark:bg-ink dark:text-muted-foreground"
         title="Show only admin uploads awaiting review (hides super-admin uploads)"
       >
         <Checkbox checked={queueOnly} onCheckedChange={(v) => onQueueOnlyChange(v === true)} />

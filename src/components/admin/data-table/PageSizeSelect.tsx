@@ -19,7 +19,7 @@ interface PageSizeSelectProps {
 export function PageSizeSelect({ value, options, onChange, label = "Rows" }: PageSizeSelectProps) {
   return (
     <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground dark:text-muted-foreground">
-      <span className="hidden font-medium sm:inline">{label}</span>
+      <span className="hidden font-semibold sm:inline">{label}</span>
       <Select value={String(value)} onValueChange={(v) => onChange(parseInt(v, 10))}>
         <SelectTrigger className="h-8 w-[76px] text-xs" aria-label={`${label} per page`}>
           <SelectValue />
@@ -32,7 +32,7 @@ export function PageSizeSelect({ value, options, onChange, label = "Rows" }: Pag
           ))}
         </SelectContent>
       </Select>
-      <span className="hidden font-medium md:inline">/ page</span>
+      <span className="hidden font-semibold md:inline">/ page</span>
     </label>
   );
 }

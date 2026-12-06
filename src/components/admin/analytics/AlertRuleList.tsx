@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -62,7 +62,7 @@ export function AlertRuleList({ rules, onToggle, onCreate, onDelete }: {
           <DialogContent>
             <DialogHeader><DialogTitle>New alert rule</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <label className="block text-xs font-medium">Metric
+              <label className="block text-xs font-semibold">Metric
                 <Select value={metric} onValueChange={setMetric}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -70,10 +70,10 @@ export function AlertRuleList({ rules, onToggle, onCreate, onDelete }: {
                   </SelectContent>
                 </Select>
               </label>
-              <label className="block text-xs font-medium">Threshold
+              <label className="block text-xs font-semibold">Threshold
                 <Input className="mt-1" inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
               </label>
-              <label className="block text-xs font-medium">Channel
+              <label className="block text-xs font-semibold">Channel
                 <Select value={channel} onValueChange={(v) => setChannel(v as "Email" | "Telegram")}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -109,11 +109,11 @@ export function AlertRuleList({ rules, onToggle, onCreate, onDelete }: {
                 aria-label={`Toggle ${r.metric} rule`}
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{METRICS.find((m) => m.value === r.metric)?.label ?? r.metric}</p>
+                <p className="truncate text-sm font-semibold">{METRICS.find((m) => m.value === r.metric)?.label ?? r.metric}</p>
                 <p className="text-xs tabular-nums text-muted-foreground">Threshold {r.threshold}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                {r.channels.map((c) => <Badge key={c} variant="secondary" className="text-[11px]">{c}</Badge>)}
+                {r.channels.map((c) => <Badge key={c} variant="secondary" className="text-[12.5px]">{c}</Badge>)}
                 <Button size="sm" variant="ghost" onClick={() => onDelete(r.id)} aria-label={`Delete ${r.metric} rule`}>Remove</Button>
               </div>
             </li>

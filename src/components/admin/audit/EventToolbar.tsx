@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Search, ListFilter } from "lucide-react";
 import { DisplayPopover, FilterPanel } from "./FilterPanel";
@@ -27,7 +27,7 @@ function FiltersLabel({ activeCount }: { activeCount: number }) {
       <ListFilter className="mr-1.5 h-4 w-4" />
       <span className="leading-none">Filters</span>
       {activeCount > 0 ? (
-        <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[11px] font-bold leading-none text-paper">
+        <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[12.5px] font-bold leading-none text-paper">
           {activeCount}
         </span>
       ) : null}

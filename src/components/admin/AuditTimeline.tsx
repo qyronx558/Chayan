@@ -68,7 +68,7 @@ export function AuditTimeline({ entity, entityId, limit = 20, title = "Activity"
           <li key={l.id} className="text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge className={color(l.action)}>{l.action}</Badge>
-              <span className="font-medium">{l.entity}</span>
+              <span className="font-semibold">{l.entity}</span>
               <span className="text-muted-foreground">{formatDate(l.createdAt)}</span>
             </div>
             <p className="mt-0.5 text-muted-foreground dark:text-muted-foreground">

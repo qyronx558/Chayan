@@ -47,10 +47,10 @@ export function EventRow({
           </p>
         </div>
         <div className="flex w-40 shrink-0 items-center gap-2">
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper-3 text-[11px] font-bold leading-none text-paper" aria-hidden>
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper-3 text-[12.5px] font-bold leading-none text-paper" aria-hidden>
             {initials(event.actor?.name, event.actor?.email)}
           </span>
-          <span className="truncate text-xs font-medium text-muted-foreground dark:text-muted-foreground">{event.actor?.name || event.actor?.email || "System"}</span>
+          <span className="truncate text-xs font-semibold text-muted-foreground dark:text-muted-foreground">{event.actor?.name || event.actor?.email || "System"}</span>
         </div>
         <span
           className="w-24 shrink-0 text-right text-xs tabular-nums text-muted-foreground dark:text-muted-foreground"
@@ -74,7 +74,7 @@ export function EventRow({
       >
         <span className="flex items-center gap-2">
           <ActionBadge action={event.action} count={groupedCount} />
-          <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">{timeAgo(event.createdAt)}</span>
+          <span className="ml-auto text-[12.5px] tabular-nums text-muted-foreground">{timeAgo(event.createdAt)}</span>
         </span>
         <span className="mt-1.5 block truncate text-sm text-foreground dark:text-paper">{event.summary}</span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -88,7 +88,7 @@ export function EventRow({
 export function DaySeparator({ label }: { label: string }) {
   return (
     <div className="sticky top-0 z-[2] border-b border-rule bg-paper-2/95 px-3 py-1  ">
-      <span className="text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground">{label}</span>
+      <span className="text-[12.5px] font-semibold text-muted-foreground dark:text-muted-foreground">{label}</span>
     </div>
   );
 }

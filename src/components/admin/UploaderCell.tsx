@@ -29,7 +29,7 @@ export function UploaderCell({ name, email, id, role, compact = false }: Uploade
             variant="secondary"
             title={role === "SUPER_ADMIN" ? "Uploaded by Super Admin" : "Uploaded by Admin"}
             className={cn(
-              "border-0 px-1.5 py-0 text-[10px] font-bold ",
+              "border-0 px-1.5 py-0 text-[11.5px] font-bold ",
               isSuper ? "bg-paper-3 text-brick" : "bg-paper-3/80 text-muted-foreground"
             )}
           >

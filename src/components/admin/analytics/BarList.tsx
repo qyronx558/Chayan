@@ -20,14 +20,14 @@ export function BarList({ title, subtitle, rows, maxRows = 12 }: { title: string
       {sorted.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
           <Inbox className="h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-          <p className="text-sm font-medium text-muted-foreground">No data in this period</p>
+          <p className="text-sm font-semibold text-muted-foreground">No data in this period</p>
         </div>
       ) : (
         <ul className="space-y-2.5" aria-label={title}>
           {sorted.map((r) => (
             <li key={r.id}>
               <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground dark:text-muted-foreground">
+                <span className="flex min-w-0 items-center gap-1.5 font-semibold text-foreground dark:text-muted-foreground">
                   <span className="truncate">{r.label}</span>
                   {r.warn ? (
                     <Tooltip>

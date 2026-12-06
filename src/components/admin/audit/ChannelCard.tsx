@@ -1,6 +1,6 @@
 "use client";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import type { AuditChannelView } from "./types";
 
 export function ChannelCard({ channels, onToggle }: { channels: AuditChannelView[]; onToggle: (type: string, connect: boolean) => void }) {

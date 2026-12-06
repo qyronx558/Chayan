@@ -1,6 +1,6 @@
 "use client"
 import { useSession, signOut } from "next-auth/react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -60,7 +60,7 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
 
         {/* Breadcrumb + title */}
         <div className="min-w-0">
-          <nav className="flex min-w-0 items-center gap-1 text-[11.5px] font-medium text-muted-foreground dark:text-muted-foreground" aria-label="Breadcrumb">
+          <nav className="flex min-w-0 items-center gap-1 text-[13px] font-semibold text-muted-foreground dark:text-muted-foreground" aria-label="Breadcrumb">
             <Link href="/admin/dashboard" className="flex shrink-0 items-center gap-1 transition-colors hover:text-brick">
               <Home className="h-3 w-3" />
               <span className="hidden sm:inline">Admin</span>
@@ -88,7 +88,7 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
               </span>
             )}
           </nav>
-          <p className="hidden truncate text-[11.5px] text-muted-foreground sm:block dark:text-muted-foreground">
+          <p className="hidden truncate text-[13px] text-muted-foreground sm:block dark:text-muted-foreground">
             ChayanJobs Admin Console - publish & manage content
           </p>
         </div>
@@ -102,11 +102,11 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search jobs, results…  (↵)"
-            className="h-9 rounded-xl border-rule bg-paper-2 pl-9 text-[13px]  focus-visible:ring-rule  dark:bg-background/[0.04]"
+            className="h-9 rounded-xl border-rule bg-paper-2 pl-9 text-[14.5px]  focus-visible:ring-rule  dark:bg-background/[0.04]"
           />
         </form>
 
-        <Badge className="hidden h-6 items-center gap-1.5 rounded-full border border-rule bg-paper-3 px-2.5 text-[10.5px] font-bold text-foreground hover:bg-paper-3 lg:inline-flex dark:border-rule dark:bg-paper-3 dark:text-foreground">
+        <Badge className="hidden h-6 items-center gap-1.5 rounded-full border border-rule bg-paper-3 px-2.5 text-[12px] font-bold text-foreground hover:bg-paper-3 lg:inline-flex dark:border-rule dark:bg-paper-3 dark:text-foreground">
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-paper-3 opacity-60" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-paper-3" />
@@ -137,21 +137,21 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
                 </AvatarFallback>
               </Avatar>
               <span className="hidden text-left leading-tight xl:block">
-                <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground dark:text-paper">
+                <span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-foreground dark:text-paper">
                   <span className="max-w-[120px] truncate">{session?.user?.name || "Admin"}</span>
                   {session?.user?.role && (
-                    <Badge className="h-4 bg-paper-3 px-1 text-[9px] font-bold text-paper hover:bg-paper-3">
+                    <Badge className="h-4 bg-paper-3 px-1 text-[10.5px] font-bold text-paper hover:bg-paper-3">
                       {session.user.role === "SUPER_ADMIN" ? "Super" : "Admin"}
                     </Badge>
                   )}
                 </span>
-                <span className="block max-w-[150px] truncate text-[11px] text-muted-foreground">{session?.user?.email}</span>
+                <span className="block max-w-[150px] truncate text-[12.5px] text-muted-foreground">{session?.user?.email}</span>
               </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60 rounded-2xl p-1.5">
             <DropdownMenuLabel className="px-2.5 py-2">
-              <p className="truncate text-[13px] font-semibold">{session?.user?.name || "Admin"}</p>
+              <p className="truncate text-[14.5px] font-semibold">{session?.user?.name || "Admin"}</p>
               <p className="truncate text-xs font-normal text-muted-foreground">{session?.user?.email}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -26,7 +26,7 @@ export function FilterPanel({
     <div className="rounded-lg border border-rule bg-paper-2 p-3  dark:bg-background/[0.02]">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block min-w-0">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">Action</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Action</span>
           <Select value={filters.action || "all"} onValueChange={(v) => onChange({ ...filters, action: v === "all" ? "" : v })}>
             <SelectTrigger className="h-9 w-full bg-background " aria-label="Filter by action">
               <SelectValue placeholder="All actions" />
@@ -40,7 +40,7 @@ export function FilterPanel({
           </Select>
         </label>
         <label className="block min-w-0">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">Entity</span>
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Entity</span>
           <Select value={filters.entity || "all"} onValueChange={(v) => onChange({ ...filters, entity: v === "all" ? "" : v })}>
             <SelectTrigger className="h-9 w-full bg-background " aria-label="Filter by entity">
               <SelectValue placeholder="All sections" />
@@ -55,7 +55,7 @@ export function FilterPanel({
         </label>
         {showActor ? (
           <label className="block min-w-0">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">Actor</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Actor</span>
             <Input
               value={filters.actor}
               onChange={(e) => onChange({ ...filters, actor: e.target.value })}
@@ -67,11 +67,11 @@ export function FilterPanel({
         ) : null}
         <div className="grid grid-cols-2 gap-2">
           <label className="block min-w-0">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">From</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">From</span>
             <Input type="date" value={filters.from} onChange={(e) => onChange({ ...filters, from: e.target.value })} className="h-9 bg-background " aria-label="From date" />
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground dark:text-muted-foreground">To</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground dark:text-muted-foreground">To</span>
             <Input type="date" value={filters.to} onChange={(e) => onChange({ ...filters, to: e.target.value })} className="h-9 bg-background " aria-label="To date" />
           </label>
         </div>
@@ -126,7 +126,7 @@ export function DisplayPopover({
               key={d}
               onClick={() => onDensity(d)}
               aria-pressed={density === d}
-              className={`inline-flex h-9 items-center justify-center rounded-md text-sm font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule ${
+              className={`inline-flex h-9 items-center justify-center rounded-md text-sm font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule ${
                 density === d ? "bg-paper-3 text-paper" : "text-muted-foreground hover:bg-paper-3 dark:text-muted-foreground dark:hover:bg-background/5"
               }`}
             >

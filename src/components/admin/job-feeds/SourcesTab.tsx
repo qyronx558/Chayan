@@ -6,7 +6,7 @@ import { formatDistanceToNow } from "date-fns"
 import { BookOpen, ExternalLink, ImageIcon, Loader2, Play, Plus, Radar, Search, Sparkles, Trash2 } from "lucide-react"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -147,7 +147,7 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
                   setPicked(new Set())
                 }}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium",
+                  "rounded-full border px-3 py-1 text-xs font-semibold",
                   view === v.key ? "border-foreground bg-foreground text-background" : "border-rule text-muted-foreground hover:bg-muted"
                 )}
               >
@@ -171,7 +171,7 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
       <Card className={T_CARD}>
         {rows.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="font-medium">No sources yet</p>
+            <p className="font-semibold">No sources yet</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
               Start with the catalog of well-known employers, or add any company&apos;s careers page - Gemini reads it when there is
               no job board.
@@ -203,7 +203,7 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
                       <Checkbox checked={picked.has(f.id)} onCheckedChange={(v) => pick(f.id, v === true)} aria-label={`Select ${f.company.name}`} />
                     </TableCell>
                     <TableCell className="min-w-[180px]">
-                      <div className="font-medium">{f.company.name}</div>
+                      <div className="font-semibold">{f.company.name}</div>
                       <a
                         href={f.boardUrl}
                         target="_blank"
@@ -220,7 +220,7 @@ export function SourcesTab({ rows, missingLogos = 0 }: { rows: FeedRow[]; missin
                         <span className={cn("h-2 w-2 shrink-0 rounded-full", f.lastStatus ? STATUS_DOT[f.lastStatus] : "bg-muted-foreground/40")} />
                         {f.lastRunAt ? formatDistanceToNow(new Date(f.lastRunAt), { addSuffix: true }) : "Never"}
                         {f.lastStats?.method && (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{METHOD_LABEL[f.lastStats.method] ?? f.lastStats.method}</span>
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-[12.5px] text-muted-foreground">{METHOD_LABEL[f.lastStats.method] ?? f.lastStats.method}</span>
                         )}
                       </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">{statsLine(f.lastStats)}</p>

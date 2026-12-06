@@ -131,9 +131,9 @@ export function ReviewDecisions({ limit = 12 }: { limit?: number }) {
                   {auditLabel(g.action)}
                   {g.count > 1 ? ` ×${g.count}` : ""}
                 </Badge>
-                <span className="text-[13px] font-medium text-foreground dark:text-muted-foreground">{g.entity}</span>
+                <span className="text-[14.5px] font-semibold text-foreground dark:text-muted-foreground">{g.entity}</span>
                 {g.summary ? (
-                  <span className="min-w-0 truncate text-[13px] text-muted-foreground dark:text-muted-foreground" title={g.summary}>
+                  <span className="min-w-0 truncate text-[14.5px] text-muted-foreground dark:text-muted-foreground" title={g.summary}>
                     {g.summary.slice(0, 120)}
                   </span>
                 ) : (
@@ -156,7 +156,7 @@ export function ReviewDecisions({ limit = 12 }: { limit?: number }) {
       <div className="border-t border-rule pt-2.5 ">
         <Link
           href="/admin/logs"
-          className="text-[13px] font-semibold text-brick hover:text-brick dark:text-brick dark:hover:text-brick"
+          className="text-[14.5px] font-semibold text-brick hover:text-brick dark:text-brick dark:hover:text-brick"
         >
           View full audit trail →
         </Link>
@@ -185,7 +185,7 @@ export function CompactAuditList({ entity, limit = 8 }: { entity?: string; limit
               {auditLabel(g.action)}
               {g.count > 1 ? ` ×${g.count}` : ""}
             </Badge>
-            <span className="truncate text-[13px] text-muted-foreground dark:text-muted-foreground" title={g.summary ?? ""}>
+            <span className="truncate text-[14.5px] text-muted-foreground dark:text-muted-foreground" title={g.summary ?? ""}>
               {g.entity} · {g.summary ? g.summary.slice(0, 100) : g.sampleEntityId.slice(0, 8)}
             </span>
           </span>

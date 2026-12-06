@@ -1,6 +1,6 @@
 "use client";
 import { DataCard } from "@/components/admin/dashboard/DataCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AuditInsights } from "./types";
 import type { AuditFilters } from "./types";
@@ -67,7 +67,7 @@ export function InsightsPanel({
                 key={d}
                 onClick={() => onDays(d)}
                 aria-pressed={days === d}
-                className={`inline-flex h-[30px] items-center rounded-md px-2.5 text-xs font-medium leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule ${days === d ? "bg-paper-3 text-paper" : "text-muted-foreground hover:bg-paper-3 dark:text-muted-foreground dark:hover:bg-background/5"}`}
+                className={`inline-flex h-[30px] items-center rounded-md px-2.5 text-xs font-semibold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule ${days === d ? "bg-paper-3 text-paper" : "text-muted-foreground hover:bg-paper-3 dark:text-muted-foreground dark:hover:bg-background/5"}`}
               >
                 {d}d
               </button>
@@ -82,13 +82,13 @@ export function InsightsPanel({
                 className={`w-full rounded-t ${d.anomaly ? "bg-paper-2" : "bg-paper-3"}`}
                 style={{ height: `${Math.max(3, Math.round((d.count / maxDay) * 130))}px` }}
               />
-              <div className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-rule bg-background px-2 py-1 text-[11px] tabular-nums  group-hover:block  ">
+              <div className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-rule bg-background px-2 py-1 text-[12.5px] tabular-nums  group-hover:block  ">
                 {d.date.slice(5)} · {d.count}
               </div>
             </div>
           ))}
         </div>
-        <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-muted-foreground">
+        <div className="mt-1.5 flex justify-between text-[12.5px] tabular-nums text-muted-foreground">
           <span>{data.daily[0]?.date.slice(5)}</span>
           <span>{data.daily[data.daily.length - 1]?.date.slice(5)}</span>
         </div>
@@ -102,7 +102,7 @@ export function InsightsPanel({
         <ul className="mt-2.5 space-y-1.5">
           {data.byAction.slice(0, 8).map((a) => (
             <li key={a.action} className="flex items-center gap-2 text-xs">
-              <span className="w-28 shrink-0 truncate font-medium text-muted-foreground dark:text-muted-foreground">{a.action}</span>
+              <span className="w-28 shrink-0 truncate font-semibold text-muted-foreground dark:text-muted-foreground">{a.action}</span>
               <span className="flex-1" />
               <span className="tabular-nums text-muted-foreground dark:text-muted-foreground">{a.count.toLocaleString("en-IN")} · {a.pct}%</span>
             </li>
@@ -114,7 +114,7 @@ export function InsightsPanel({
           <ul className="space-y-1.5">
             {data.topActors.slice(0, 6).map((a) => (
               <li key={a.actorId} className="flex items-center gap-2 text-xs">
-                <span className="min-w-0 flex-1 truncate font-medium text-foreground dark:text-muted-foreground">{a.name}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-foreground dark:text-muted-foreground">{a.name}</span>
                 <span className="shrink-0 tabular-nums text-muted-foreground dark:text-muted-foreground">{a.count.toLocaleString("en-IN")}</span>
               </li>
             ))}
@@ -125,7 +125,7 @@ export function InsightsPanel({
           <ul className="space-y-1.5">
             {data.bySection.slice(0, 6).map((s) => (
               <li key={s.entityType} className="flex items-center gap-2 text-xs">
-                <span className="min-w-0 flex-1 truncate font-medium text-foreground dark:text-muted-foreground">{s.entityType}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-foreground dark:text-muted-foreground">{s.entityType}</span>
                 <span className="shrink-0 tabular-nums text-muted-foreground dark:text-muted-foreground">{s.count.toLocaleString("en-IN")} · {s.pct}%</span>
               </li>
             ))}

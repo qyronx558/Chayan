@@ -6,7 +6,7 @@ import { ChevronsUpDown } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { allCountries, canonicalCity, countryName, toCountryCode } from "@/lib/private-jobs/geo"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { RelationPicker } from "./picker/RelationPicker"
 import type { PickerItem } from "./picker/picker-utils"
 

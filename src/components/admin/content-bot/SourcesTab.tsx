@@ -7,7 +7,7 @@ import { ExternalLink, Loader2, Pencil, Plus, Search, Trash2, Eye } from "lucide
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -71,7 +71,7 @@ function PreviewList({ data }: { data: PreviewResponse }) {
             <li key={it.url} className="grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] sm:grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-3 px-3 py-2.5">
               <span
                 className={cn(
-                  "mt-0.5 inline-flex w-fit max-w-full items-center rounded-md px-2 py-0.5 text-[11px] font-semibold",
+                  "mt-0.5 inline-flex w-fit max-w-full items-center rounded-md px-2 py-0.5 text-[12.5px] font-semibold",
                   it.triage.relevant ? "bg-paper-3 text-foreground" : "bg-paper-2 text-muted-foreground",
                 )}
                 title={it.triage.reason}
@@ -195,15 +195,15 @@ function SourceDialog({ editing, states, onClose }: { editing: SourceRow | null;
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Name *</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Name *</label>
             <Input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Maharashtra Public Service Commission" />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Listing page URL *</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Listing page URL *</label>
             <Input value={f.url} onChange={(e) => set("url", e.target.value)} placeholder="https://mpsc.gov.in/adv_notification/8" spellCheck={false} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Level *</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Level *</label>
             <Select value={f.level} onValueChange={(v) => set("level", v as SourceForm["level"])}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -214,7 +214,7 @@ function SourceDialog({ editing, states, onClose }: { editing: SourceRow | null;
             </Select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Page type</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Page type</label>
             <Select value={f.adapter} onValueChange={(v) => set("adapter", v as SourceForm["adapter"])}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -225,7 +225,7 @@ function SourceDialog({ editing, states, onClose }: { editing: SourceRow | null;
           </div>
           {f.level !== "CENTRAL" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">State * (exact name)</label>
+              <label className="mb-1 block text-xs font-semibold text-muted-foreground">State * (exact name)</label>
               <Input value={f.state} onChange={(e) => set("state", e.target.value)} list="content-bot-states" placeholder="Maharashtra" />
               <datalist id="content-bot-states">
                 {states.map((s) => <option key={s} value={s} />)}
@@ -234,25 +234,25 @@ function SourceDialog({ editing, states, onClose }: { editing: SourceRow | null;
           )}
           {f.level === "DISTRICT" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">District * (exact name)</label>
+              <label className="mb-1 block text-xs font-semibold text-muted-foreground">District * (exact name)</label>
               <Input value={f.district} onChange={(e) => set("district", e.target.value)} placeholder="Jaipur" />
             </div>
           )}
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Department (used when a notice names none)</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Department (used when a notice names none)</label>
             <Input value={f.department} onChange={(e) => set("department", e.target.value)} placeholder="Maharashtra Public Service Commission" />
           </div>
           {f.adapter === "html-links" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">Link pattern (regex)</label>
+              <label className="mb-1 block text-xs font-semibold text-muted-foreground">Link pattern (regex)</label>
               <Input value={f.include} onChange={(e) => set("include", e.target.value)} placeholder="[.]pdf" spellCheck={false} />
-              <p className="mt-1 text-[11px] text-muted-foreground">Only links matching this are read. [.]pdf = PDF files only.</p>
+              <p className="mt-1 text-[12.5px] text-muted-foreground">Only links matching this are read. [.]pdf = PDF files only.</p>
             </div>
           )}
           <div className={f.adapter === "html-links" ? "" : "sm:col-span-2"}>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Allowed extra hosts</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Allowed extra hosts</label>
             <Input value={f.allowHosts} onChange={(e) => set("allowHosts", e.target.value)} placeholder="ibps.in, cdn.digialm.com" spellCheck={false} />
-            <p className="mt-1 text-[11px] text-muted-foreground">Only if the board officially uses a non-.gov.in domain.</p>
+            <p className="mt-1 text-[12.5px] text-muted-foreground">Only if the board officially uses a non-.gov.in domain.</p>
           </div>
         </div>
 
@@ -392,7 +392,7 @@ export function SourcesTab() {
 
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-paper-2 px-4 py-2 text-sm">
-          <span className="font-medium text-foreground">{selected.size} selected</span>
+          <span className="font-semibold text-foreground">{selected.size} selected</span>
           <Button type="button" size="sm" variant="secondary" disabled={toggle.isPending} onClick={() => toggle.mutate({ ids: [...selected], enabled: true })}>Switch on</Button>
           <Button type="button" size="sm" variant="secondary" disabled={toggle.isPending} onClick={() => toggle.mutate({ ids: [...selected], enabled: false })}>Switch off</Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear</Button>
@@ -441,15 +441,15 @@ export function SourcesTab() {
                         </TableCell>
                         <TableCell className="max-w-[320px]">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate font-medium text-foreground" title={r.name}>{r.name}</span>
-                            {r.custom && <Badge variant="outline" className="shrink-0 text-[10px]">custom</Badge>}
+                            <span className="truncate font-semibold text-foreground" title={r.name}>{r.name}</span>
+                            {r.custom && <Badge variant="outline" className="shrink-0 text-[11.5px]">custom</Badge>}
                           </div>
                           <a href={r.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 truncate text-xs text-muted-foreground hover:text-brick">
                             <span className="truncate">{r.id}</span> <ExternalLink className="h-3 w-3 shrink-0" />
                           </a>
                         </TableCell>
                         <TableCell className="text-sm">
-                          <span className="font-medium text-foreground">{LEVEL_LABEL[r.level]}</span>
+                          <span className="font-semibold text-foreground">{LEVEL_LABEL[r.level]}</span>
                           <span className="block text-xs text-muted-foreground">{[r.district, r.state].filter(Boolean).join(", ") || "All India"}</span>
                         </TableCell>
                         <TableCell className="text-right tabular-nums text-foreground">{r.stats.posted}</TableCell>
@@ -513,7 +513,7 @@ export function SourcesTab() {
             <DialogTitle className="text-lg leading-snug [overflow-wrap:anywhere]">{previewOf?.row.name}</DialogTitle>
             {previewOf && (
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                <Badge variant="outline" className="shrink-0 text-[10px]">{LEVEL_LABEL[previewOf.row.level]}</Badge>
+                <Badge variant="outline" className="shrink-0 text-[11.5px]">{LEVEL_LABEL[previewOf.row.level]}</Badge>
                 <span className="shrink-0">{[previewOf.row.district, previewOf.row.state].filter(Boolean).join(", ") || "All India"}</span>
                 <a href={previewOf.row.url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 max-w-full items-center gap-1 hover:text-brick">
                   <span className="truncate">{previewOf.row.url.replace(/^https?:\/\//, "")}</span>

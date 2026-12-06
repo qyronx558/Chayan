@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { notificationSchema, type NotificationInput } from "@/lib/validations"
 import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/admin/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
@@ -174,10 +174,10 @@ export default function AdminNotifications() {
                 {notifications.map((n) => (
                   <TableRow key={n.id}>
                     <TableCell className="max-w-[280px]">
-                      <div className="flex items-center gap-1.5 font-medium">
+                      <div className="flex items-center gap-1.5 font-semibold">
                         <span className="truncate">{n.title}</span>
                         {n.isTrending && (
-                          <Badge variant="outline" className="shrink-0 gap-1 text-[10px] text-brick">
+                          <Badge variant="outline" className="shrink-0 gap-1 text-[11.5px] text-brick">
                             <TrendingUp className="h-3 w-3" /> Trending
                           </Badge>
                         )}
@@ -186,7 +186,7 @@ export default function AdminNotifications() {
                     <TableCell className="text-muted-foreground">{n.category.name}</TableCell>
                     <TableCell>
                       {n.type ? (
-                        <Badge variant="secondary" className="text-[10px]">{n.type.replace(/_/g, " ")}</Badge>
+                        <Badge variant="secondary" className="text-[11.5px]">{n.type.replace(/_/g, " ")}</Badge>
                       ) : (
                         <span className="text-muted-foreground">-</span>
                       )}
@@ -318,7 +318,7 @@ export default function AdminNotifications() {
               <FormField control={form.control} name="isTrending" render={({ field }) => (
                 <FormItem className="flex items-center justify-between rounded-lg border p-3">
                   <div>
-                    <Label htmlFor="isTrending" className="text-sm font-medium">Trending</Label>
+                    <Label htmlFor="isTrending" className="text-sm font-semibold">Trending</Label>
                     <p className="text-xs text-muted-foreground">Show in the trending notifications section</p>
                   </div>
                   <FormControl>

@@ -10,7 +10,7 @@ export function AdminIdBadge({ id, className = "" }: { id?: string | null; class
   if (!id) return <span className="text-muted-foreground">-</span>
   return (
     <span className={`inline-flex items-center gap-1 ${className}`}>
-      <Badge variant="outline" className="font-mono text-[11px]" title={id}>
+      <Badge variant="outline" className="font-mono text-[12.5px]" title={id}>
         {shortAdminId(id)}
       </Badge>
       <button

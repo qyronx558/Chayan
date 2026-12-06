@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { admitCardSchema, type AdmitCardInput } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -215,7 +215,7 @@ export function AdmitCardFormDialog({ row, open, onOpenChange, lookups, onSaved 
             {wizardStep === 2 && (
               <FormSection title="Review & publish" description="Confirm before saving.">
                 <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                  <div><dt className="text-xs text-muted-foreground">Title</dt><dd className="font-medium">{watched.title || "-"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Title</dt><dd className="font-semibold">{watched.title || "-"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Status</dt><dd><Badge variant={watched.status === "PUBLISHED" ? "default" : "secondary"}>{watched.status || "Draft"}</Badge></dd></div>
                   <div><dt className="text-xs text-muted-foreground">Exam date</dt><dd>{watched.examDate ? formatDate(watched.examDate) : "-"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Download</dt><dd className="truncate text-brick">{watched.downloadUrl || "-"}</dd></div>

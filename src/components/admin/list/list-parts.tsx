@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -73,7 +73,7 @@ export function StatusTabs({
             aria-selected={isActive}
             onClick={() => onChange(t.key)}
             className={cn(
-              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors",
+              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[14.5px] font-semibold transition-colors",
               isActive
                 ? "border-rule bg-paper-3 text-paper  dark:border-rule dark:bg-paper-3"
                 : "border-rule bg-background text-muted-foreground hover:border-rule hover:text-brick  dark:bg-background/[0.03] dark:text-muted-foreground dark:hover:text-brick"
@@ -82,7 +82,7 @@ export function StatusTabs({
             {t.label}
             <span
               className={cn(
-                "rounded-full px-1.5 py-px text-[11px] font-bold tabular-nums",
+                "rounded-full px-1.5 py-px text-[12.5px] font-bold tabular-nums",
                 isActive ? "bg-background/25 text-paper" : "bg-paper-3 text-muted-foreground dark:bg-background/10 dark:text-muted-foreground"
               )}
             >
@@ -142,7 +142,7 @@ export function ListToolbar({
           className="bg-background pl-8 pr-10 dark:bg-background/[0.03]"
           aria-label="Search"
         />
-        <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-rule bg-paper-2 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground sm:block  dark:bg-background/[0.05]">
+        <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-rule bg-paper-2 px-1.5 py-0.5 text-[12.5px] font-semibold text-muted-foreground sm:block  dark:bg-background/[0.05]">
           /
         </kbd>
       </div>
@@ -151,7 +151,7 @@ export function ListToolbar({
           <Button type="button" variant="outline" size="sm" className="relative">
             <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" /> Filters
             {activeFilterCount > 0 && (
-              <span className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[11px] font-bold text-paper dark:bg-paper-3">
+              <span className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-paper-3 px-1 text-[12.5px] font-bold text-paper dark:bg-paper-3">
                 {activeFilterCount}
               </span>
             )}
@@ -247,7 +247,7 @@ export function BulkBar({
   if (count === 0) return null;
   return (
     <div className="fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-rule bg-background/95 px-3 py-2.5   ">
-      <span className="mr-1 text-[13px] font-semibold tabular-nums text-foreground dark:text-muted-foreground">
+      <span className="mr-1 text-[14.5px] font-semibold tabular-nums text-foreground dark:text-muted-foreground">
         {count} selected
       </span>
       {!isSuper && (
@@ -415,7 +415,7 @@ export function ActiveFilterPills({
           </button>
         </Badge>
       ))}
-      <button type="button" onClick={onClear} className="text-xs font-medium text-muted-foreground hover:text-muted-foreground dark:hover:text-muted-foreground">
+      <button type="button" onClick={onClear} className="text-xs font-semibold text-muted-foreground hover:text-muted-foreground dark:hover:text-muted-foreground">
         Clear all
       </button>
     </div>

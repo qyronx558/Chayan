@@ -29,7 +29,7 @@ export function PipelineBar({ pipeline }: { pipeline: PipelineDatum }) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
         <Inbox className="h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-        <p className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">No content yet</p>
+        <p className="text-sm font-semibold text-muted-foreground dark:text-muted-foreground">No content yet</p>
         <p className="text-xs text-muted-foreground dark:text-muted-foreground">Uploads will build this pipeline.</p>
       </div>
     )
@@ -65,25 +65,25 @@ export function PipelineBar({ pipeline }: { pipeline: PipelineDatum }) {
       </ul>
       <div className="mt-4 grid grid-cols-3 gap-2 border-t border-rule pt-3 ">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium text-muted-foreground">Avg review</p>
+          <p className="text-[12.5px] font-semibold text-muted-foreground">Avg review</p>
           <p className="truncate text-sm font-semibold tabular-nums text-foreground dark:text-paper">
             {formatReviewTime(pipeline.avgReviewHours)}
           </p>
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-medium text-muted-foreground">Approval</p>
+          <p className="text-[12.5px] font-semibold text-muted-foreground">Approval</p>
           <p className="truncate text-sm font-semibold tabular-nums text-foreground dark:text-paper">
             {pipeline.approvalRate === null ? "-" : `${pipeline.approvalRate}%`}
           </p>
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-medium text-muted-foreground">Oldest wait</p>
+          <p className="text-[12.5px] font-semibold text-muted-foreground">Oldest wait</p>
           {pipeline.oldestPending ? (
             <>
               <p className="truncate text-sm font-semibold text-foreground dark:text-paper">
                 {pipeline.oldestPending.title}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-[12.5px] text-muted-foreground">
                 {pipeline.oldestPending.module} · {timeAgo(pipeline.oldestPending.createdAt)}
               </p>
             </>

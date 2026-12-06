@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/admin/button";
 import { X } from "lucide-react";
 import type { AuditFilters } from "./types";
 
@@ -15,7 +15,7 @@ export function ActiveFilterTokens({ filters, onChange }: { filters: AuditFilter
       {tokens.map((t) => (
         <span
           key={t.key}
-          className="inline-flex h-[26px] items-center gap-1 rounded-full border border-rule bg-background pl-2.5 pr-1 text-xs font-medium leading-none text-foreground  dark:bg-background/5 dark:text-muted-foreground"
+          className="inline-flex h-[26px] items-center gap-1 rounded-full border border-rule bg-background pl-2.5 pr-1 text-xs font-semibold leading-none text-foreground  dark:bg-background/5 dark:text-muted-foreground"
         >
           <span className="leading-none">{t.label}</span>
           <button
