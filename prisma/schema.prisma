@@ -1830,6 +1830,8 @@ model SeoPage {
   tldr            String?
   /// [{ q, a }] rendered as an FAQ block + FAQPage JSON-LD.
   faq             Json?
+  /// [{ path, title }] internal links rendered as a "Related" block (SEO autopilot links agent).
+  relatedLinks    Json?
   // Audit snapshot
   seoScore        Int       @default(0)
   aiScore         Int       @default(0)
@@ -1972,4 +1974,202 @@ model SeoRedirect {
 
   @@index([active])
   @@index([hits])
+}
+
+// ── SEO autopilot (AI agents that draft, verify and apply SEO fixes; docs/seo-autopilot.md) ──
+
+/// Autopilot settings (single row "default"). Super admins only.
+model SeoAgentSettings {
+  id                 String    @id @default("default")
+  /// Master switch. Off = every run exits before doing anything.
+  enabled            Boolean   @default(false)
+  /// Run as part of the 6-hourly feeds workflow.
+  scheduleEnabled    Boolean   @default(true)
+  /// { [agentId]: "off" | "propose" | "autopilot" }
+  modes              Json?
+  /// Content types the agents may touch.
+  entityTypes        String[]  @default([])
+  maxTasksPerRun     Int       @default(40)
+  maxLlmCallsPerRun  Int       @default(30)
+  maxAppliesPerDay   Int       @default(25)
+  /// Hard monthly stop, in rupees.
+  monthlyBudgetInr   Float     @default(500)
+  /// Gemini price, rupees per million tokens.
+  priceInPerMInr     Float     @default(8.5)
+  priceOutPerMInr    Float     @default(34)
+  minPriority        Float     @default(0)
+  cooldownDays       Int       @default(30)
+  rejectCooldownDays Int       @default(30)
+  measureDays        Int       @default(28)
+  autoRevert         Boolean   @default(false)
+  /// "all" | "body" | "off": which drafts get the second-pass Gemini critic.
+  criticMode         String    @default("all")
+  draftModel         String?
+  criticModel        String?
+  groqFallback       Boolean   @default(false)
+  batchMode          Boolean   @default(false)
+  shards             Int       @default(1)
+  /// { impressions, views, quickWin, ai, velocity }
+  weights            Json?
+  /// { minDecided, minApprovalRate, revertWindowDays }
+  eligibility        Json?
+  /// Extra banned phrases (on top of the built-in policy list).
+  bannedPhrases      String[]  @default([])
+  maxKeywordDensity  Float     @default(0.035)
+  lastOutcomeAt      DateTime?
+  updatedById        String?
+  updatedAt          DateTime  @updatedAt
+}
+
+/// One unit of work: a page + an agent. openKey is set while the task is open, so a page never has two open tasks for the same agent.
+model SeoAgentTask {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  agent       String
+  priority    Float    @default(0)
+  /// QUEUED | RUNNING | BATCHED | PROPOSED | APPLIED | REJECTED | BLOCKED | FAILED | SKIPPED | STALE | REVERTED
+  status      String   @default("QUEUED")
+  openKey     String?  @unique
+  reasons     String[] @default([])
+  pinned      Boolean  @default(false)
+  /// manual | triage
+  source      String   @default("triage")
+  attempts    Int      @default(0)
+  error       String?
+  runId       String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  proposals SeoAgentProposal[]
+
+  @@index([status, pinned, priority])
+  @@index([entityType, entityId])
+  @@index([agent, status])
+}
+
+/// What an agent wants to change, with every check it ran. Nothing reaches the site without passing the checks.
+model SeoAgentProposal {
+  id            String       @id @default(cuid())
+  taskId        String
+  task          SeoAgentTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  agent         String
+  entityType    String
+  entityId      String
+  path          String
+  title         String
+  /// PENDING | APPLIED | REJECTED | BLOCKED | STALE | REVERTED | FAILED
+  status        String       @default("PENDING")
+  before        Json
+  after         Json
+  fields        String[]     @default([])
+  seoBefore     Int          @default(0)
+  seoAfter      Int          @default(0)
+  aiBefore      Int          @default(0)
+  aiAfter       Int          @default(0)
+  /// [{ id, label, status: pass | warn | fail, detail }]
+  checks        Json
+  critic        Json?
+  /// low | medium | high
+  risk          String       @default("low")
+  /// Hash of the page's source when drafted; apply refuses if the page changed since.
+  sourceHash    String?
+  model         String?
+  promptVersion String?
+  tokensIn      Int          @default(0)
+  tokensOut     Int          @default(0)
+  costMicros    Int          @default(0)
+  decidedById   String?
+  decidedAt     DateTime?
+  rejectReason  String?
+  autoApplied   Boolean      @default(false)
+  appliedAt     DateTime?
+  revertedAt    DateTime?
+  revertedById  String?
+  /// Metrics at apply time / after measureDays.
+  baseline      Json?
+  outcome       Json?
+  /// improved | neutral | regressed
+  outcomeLabel  String?
+  outcomeAt     DateTime?
+  runId         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([status, createdAt])
+  @@index([agent, status])
+  @@index([appliedAt])
+  @@index([entityType, entityId])
+}
+
+/// One autopilot run (scheduled, manual, inline or dry).
+model SeoAgentRun {
+  id          String    @id @default(cuid())
+  /// schedule | manual | inline | dry
+  trigger     String
+  shard       String?
+  githubRunId String?
+  status      String    @default("running")
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  triaged     Int       @default(0)
+  claimed     Int       @default(0)
+  proposed    Int       @default(0)
+  blocked     Int       @default(0)
+  applied     Int       @default(0)
+  failed      Int       @default(0)
+  llmCalls    Int       @default(0)
+  tokensIn    Int       @default(0)
+  tokensOut   Int       @default(0)
+  costMicros  Int       @default(0)
+  /// [{ at, step, message }]
+  steps       Json?
+  error       String?
+
+  @@index([startedAt])
+}
+
+/// Gemini Batch API jobs (large backfills at about half the price). Submitted in one run, collected in a later one.
+model SeoAgentBatchJob {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  agent       String
+  /// [{ key, taskIds }]
+  chunks      Json
+  taskIds     String[]  @default([])
+  status      String    @default("SUBMITTED")
+  submittedAt DateTime  @default(now())
+  collectedAt DateTime?
+  error       String?
+}
+
+/// Saved filter views in the autopilot workspace, per user.
+model SeoAgentView {
+  id        String   @id @default(cuid())
+  userId    String
+  scope     String   @default("inbox")
+  name      String
+  filters   Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, scope])
+}
+
+/// Before/after of body text changed by the autopilot (or a human through it), so every change can be reverted.
+model ContentRevision {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  field       String
+  before      String?
+  after       String?
+  /// AGENT | HUMAN
+  source      String   @default("AGENT")
+  proposalId  String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([proposalId])
 }

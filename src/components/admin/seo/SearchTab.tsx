@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, Loader2, RefreshCw } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ago, BarList, type DeskTab, Empty, ErrorNote, Figure, FigureStrip, n, NUM, PathLink, pct, PositionTrack, Section, SEO_KEY, SubHead, Tag, TD, TH, useSeoAction } from "./shared"
 import { TrafficChart } from "./TrafficChart"
@@ -61,8 +61,8 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
       <Section title="Google search">
         <div className="grid gap-8 py-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
-            <p className="font-display text-[26px] font-bold leading-tight text-foreground">See what Google sees</p>
-            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+            <p className="font-display text-[27px] font-bold leading-tight text-foreground">See what Google sees</p>
+            <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
               Connect Search Console to bring clicks, queries, positions and index status for every page onto the desk. It syncs once a day and costs nothing.
             </p>
             <Button className="mt-5" onClick={() => onNavigate("settings")}>
@@ -71,8 +71,8 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
           </div>
           <ol className="space-y-3 border-l-2 border-foreground pl-5">
             {["Create a service account in Google Cloud and download its key", "Paste the key in Settings → Connections", "Add the account's email as a user in Search Console", "Press Test and pick your property"].map((step, i) => (
-              <li key={step} className="flex gap-3 text-[14px] text-foreground">
-                <span className="font-display text-[18px] font-bold leading-none text-muted-foreground">{i + 1}</span>
+              <li key={step} className="flex gap-3 text-[15px] text-foreground">
+                <span className="font-display text-[19px] font-bold leading-none text-muted-foreground">{i + 1}</span>
                 {step}
               </li>
             ))}
@@ -121,10 +121,10 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
             </div>
             {s.appearance.length > 0 && (
               <div className="border-t border-rule px-4 py-3 sm:px-5">
-                <p className="mb-2 font-mono text-[12px] text-muted-foreground">Rich results won</p>
+                <p className="mb-2 font-mono text-[13.5px] text-muted-foreground">Rich results won</p>
                 <ul className="flex flex-wrap gap-2">
                   {s.appearance.map((a) => (
-                    <li key={a.type} className="border border-rule px-2.5 py-1 font-mono text-[12px]">
+                    <li key={a.type} className="border border-rule px-2.5 py-1 font-mono text-[13.5px]">
                       <span className="text-foreground">{a.type.replace(/_/g, " ").toLowerCase()}</span>
                       <span className="text-muted-foreground">
                         {" "}
@@ -146,7 +146,7 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-[14px]">
+            <table className="w-full min-w-[560px] border-collapse text-[15px]">
               <thead>
                 <tr>
                   <th className={TH}>Query and page</th>
@@ -159,8 +159,8 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
                 {d.quickWins.map((w) => (
                   <tr key={w.id} className="hover:bg-paper-2/50">
                     <td className={cn(TD, "max-w-[20rem]")}>
-                      <p className="truncate font-medium text-foreground">{w.query}</p>
-                      <PathLink path={w.page} className="font-mono text-[11.5px] text-muted-foreground" />
+                      <p className="truncate font-semibold text-foreground">{w.query}</p>
+                      <PathLink path={w.page} className="font-mono text-[13px] text-muted-foreground" />
                     </td>
                     <td className={TD}>
                       <PositionTrack position={w.position} />
@@ -181,7 +181,7 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
             <Empty>No queries yet.</Empty>
           </div>
         ) : (
-          <table className="w-full border-collapse text-[14px]">
+          <table className="w-full border-collapse text-[15px]">
             <thead>
               <tr>
                 <th className={TH}>Query</th>
@@ -212,14 +212,14 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
             {d.cannibalization.slice(0, 12).map((c) => (
               <li key={c.query} className="py-3">
                 <p className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-medium text-foreground">{c.query}</span>
-                  <span className="font-mono text-[11.5px] text-muted-foreground">
+                  <span className="font-semibold text-foreground">{c.query}</span>
+                  <span className="font-mono text-[13px] text-muted-foreground">
                     {c.pages} pages · {n(c.impressions)} impr.
                   </span>
                 </p>
                 <ul className="mt-1.5 space-y-1 border-l-2 border-rule pl-3">
                   {c.rows.map((r) => (
-                    <li key={r.page} className="flex items-center justify-between gap-3 font-mono text-[12px]">
+                    <li key={r.page} className="flex items-center justify-between gap-3 font-mono text-[13.5px]">
                       <PathLink path={r.page} className="min-w-0 text-muted-foreground" />
                       <PositionTrack position={r.position} />
                     </li>
@@ -244,7 +244,7 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
                   {d.notIndexed.map((p) => (
                     <li key={p.path}>
                       <button type="button" onClick={() => onOpen(p.entityType, p.entityId)} className="flex w-full items-center justify-between gap-3 px-1 py-2 text-left hover:bg-paper-2/60">
-                        <span className="min-w-0 truncate text-[14px] text-foreground">{p.title}</span>
+                        <span className="min-w-0 truncate text-[15px] text-foreground">{p.title}</span>
                         <Tag tone="accent" className="max-w-[10rem] truncate">
                           {p.indexStatus}
                         </Tag>
@@ -265,7 +265,7 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-[14px]">
+            <table className="w-full min-w-[720px] border-collapse text-[15px]">
               <thead>
                 <tr>
                   <th className={TH}>Page type</th>
@@ -279,17 +279,17 @@ export function SearchTab({ onOpen, onNavigate }: { onOpen: (type: string, id: s
               <tbody>
                 {templates.map((t) => (
                   <tr key={t}>
-                    <td className={cn(TD, "font-mono text-[12.5px] font-medium")}>{t}</td>
+                    <td className={cn(TD, "font-mono text-[14px] font-semibold")}>{t}</td>
                     {METRICS.map(([m]) => {
                       const v = d.vitals.find((x) => x.template === t && x.metric === m)
-                      if (!v) return <td key={m} className={cn(TD, "font-mono text-[12px] text-muted-foreground")}>-</td>
+                      if (!v) return <td key={m} className={cn(TD, "font-mono text-[13.5px] text-muted-foreground")}>-</td>
                       const good = v.p75 <= GOOD[m]
                       return (
                         <td key={m} className={TD} title={`${n(v.samples)} samples · good is ${fmtVital(m, GOOD[m])} or less`}>
-                          <span className="flex items-center gap-2 font-mono text-[12.5px] tabular-nums">
+                          <span className="flex items-center gap-2 font-mono text-[14px] tabular-nums">
                             <span aria-hidden className={cn("h-2 w-2", good ? "bg-foreground" : "bg-brick")} />
                             <span className={cn("font-semibold", !good && "text-brick")}>{fmtVital(m, v.p75)}</span>
-                            <span className="text-[11px] text-muted-foreground">{good ? "good" : "slow"}</span>
+                            <span className="text-[12.5px] text-muted-foreground">{good ? "good" : "slow"}</span>
                           </span>
                         </td>
                       )

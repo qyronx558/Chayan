@@ -29,6 +29,15 @@ export function faqList(v: unknown): FaqItem[] {
     .filter((x) => x.q.trim() && x.a.trim())
 }
 
+/** Stored related links, keeping only well-formed site paths. */
+export function linkList(v: unknown): { path: string; title: string }[] {
+  if (!Array.isArray(v)) return []
+  return v.filter(
+    (x): x is { path: string; title: string } =>
+      !!x && typeof x === "object" && typeof (x as { path?: unknown }).path === "string" && (x as { path: string }).path.startsWith("/") && !(x as { path: string }).path.startsWith("//") && typeof (x as { title?: unknown }).title === "string"
+  )
+}
+
 function yearOf(title: string, d: Date): string {
   return title.match(/\b(20\d\d)\b/)?.[1] ?? String(d.getFullYear())
 }

@@ -2,7 +2,7 @@ import { cache } from "react"
 import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { faqList } from "./entities"
+import { faqList, linkList } from "./entities"
 import type { FaqItem, SeoEntityType } from "./types"
 
 /**
@@ -19,16 +19,17 @@ export interface PageSeo {
   ogImage: string | null
   tldr: string | null
   faq: FaqItem[]
+  relatedLinks: { path: string; title: string }[]
 }
 
 export const getPageSeo = cache(async (entityType: SeoEntityType, entityId: string): Promise<PageSeo | null> => {
   try {
     const row = await prisma.seoPage.findUnique({
       where: { entityType_entityId: { entityType, entityId } },
-      select: { metaTitle: true, metaDescription: true, canonical: true, noindex: true, ogImage: true, tldr: true, faq: true, overriddenAt: true },
+      select: { metaTitle: true, metaDescription: true, canonical: true, noindex: true, ogImage: true, tldr: true, faq: true, relatedLinks: true, overriddenAt: true },
     })
     if (!row || !row.overriddenAt) return null
-    return { ...row, faq: faqList(row.faq) }
+    return { ...row, faq: faqList(row.faq), relatedLinks: linkList(row.relatedLinks) }
   } catch {
     return null
   }

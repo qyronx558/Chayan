@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { getPageSeo } from "@/lib/seo/public"
 import { safeJsonLd } from "@/lib/utils"
 import type { SeoEntityType } from "@/lib/seo/types"
@@ -19,10 +20,30 @@ export async function SeoSummary({ entityType, entityId, className = "mb-6" }: {
   )
 }
 
-/** FAQ block + FAQPage structured data. */
+/** "Related" internal links (written by the SEO autopilot's links agent, or a super admin). */
+function SeoRelated({ links }: { links: { path: string; title: string }[] }) {
+  if (!links.length) return null
+  return (
+    <nav aria-label="Related pages" className="mt-8">
+      <h2 className="mb-3 text-lg font-semibold">Related</h2>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {links.map((l) => (
+          <li key={l.path}>
+            <Link href={l.path} className="block rounded-lg border border-border px-3 py-2 text-sm leading-snug text-foreground transition-colors hover:border-foreground/40 hover:bg-muted/40">
+              {l.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+/** FAQ block + FAQPage structured data, followed by the page's related links. */
 export async function SeoFaq({ entityType, entityId, jsonLd = true, className = "mt-10" }: { entityType: SeoEntityType; entityId: string; jsonLd?: boolean; className?: string }) {
   const seo = await getPageSeo(entityType, entityId)
-  if (!seo?.faq.length) return null
+  if (!seo) return null
+  if (!seo.faq.length) return seo.relatedLinks.length ? <div className={className}><SeoRelated links={seo.relatedLinks} /></div> : null
   const ld = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -40,6 +61,7 @@ export async function SeoFaq({ entityType, entityId, jsonLd = true, className = 
           </details>
         ))}
       </div>
+      <SeoRelated links={seo.relatedLinks} />
     </section>
   )
 }

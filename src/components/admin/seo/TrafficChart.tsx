@@ -33,9 +33,9 @@ function LedgerTooltip({ active, payload, label }: { active?: boolean; payload?:
   if (!active || !payload?.length) return null
   return (
     <div className="min-w-[10rem] border border-foreground bg-background px-3 py-2 shadow-[3px_3px_0_0_var(--color-rule)]">
-      <p className="mb-1 border-b border-rule pb-1 font-mono text-[11.5px] font-semibold text-foreground">{fmtDay(String(label))}</p>
+      <p className="mb-1 border-b border-rule pb-1 font-mono text-[13px] font-semibold text-foreground">{fmtDay(String(label))}</p>
       {payload.map((p) => (
-        <p key={String(p.dataKey)} className="flex items-center justify-between gap-4 py-0.5 font-mono text-[12px]">
+        <p key={String(p.dataKey)} className="flex items-center justify-between gap-4 py-0.5 font-mono text-[13.5px]">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <span aria-hidden className="h-[2px] w-3" style={{ background: p.color }} />
             {p.name}
@@ -56,7 +56,7 @@ export function TrafficChart({ data, series, height = 240 }: { data: Record<stri
       {series.length > 1 && (
         <figcaption className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
           {series.map((s) => (
-            <span key={s.key} className="flex items-center gap-1.5 font-mono text-[12px]">
+            <span key={s.key} className="flex items-center gap-1.5 font-mono text-[13.5px]">
               <span aria-hidden className="h-[3px] w-4" style={{ background: color(s) }} />
               <span className="text-foreground">{s.label}</span>
               <span className="tabular-nums text-muted-foreground">{n(totals[s.key])}</span>

@@ -2,16 +2,19 @@
 
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRight, Loader2, Megaphone, Plus, RotateCcw, Save, Sparkles, Trash2, TriangleAlert, X } from "lucide-react"
+import { ArrowUpRight, Bot, Loader2, Megaphone, Plus, RotateCcw, Save, Sparkles, Trash2, TriangleAlert, X } from "lucide-react"
 import { api, fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
+import { AGENT_BY_ID, AGENTS } from "@/lib/seo-agent/registry"
+import type { AgentId } from "@/lib/seo-agent/types"
+import type { ProposalRow } from "./autopilot/data"
 import { AREA_LABEL, ago, ErrorNote, Figure, FigureStrip, issueLabel, n, Notice, NUM, Score, SEO_KEY, Severity, SubHead, Tag, TD, TH, typeLabel, useSeoAction } from "./shared"
 
 interface Faq {
@@ -74,7 +77,7 @@ function LengthMeter({ value, min, max, cap }: { value: string; min: number; max
         <span className="absolute inset-y-0 bg-paper-3" style={{ left: `${(min / cap) * 100}%`, width: `${((max - min) / cap) * 100}%` }} />
         <span className={cn("absolute inset-y-0 left-0", off ? "bg-brick" : "bg-foreground")} style={{ width: `${Math.min(100, (len / cap) * 100)}%` }} />
       </div>
-      <span className={cn("shrink-0 font-mono text-[11.5px] tabular-nums", off ? "text-brick" : "text-muted-foreground")}>
+      <span className={cn("shrink-0 font-mono text-[13px] tabular-nums", off ? "text-brick" : "text-muted-foreground")}>
         {len} / {min}–{max}
       </span>
     </div>
@@ -84,8 +87,8 @@ function LengthMeter({ value, min, max, cap }: { value: string; min: number; max
 function FieldLabel({ children, hint, htmlFor }: { children: React.ReactNode; hint?: string; htmlFor?: string }) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
-      <span className="text-[14px] font-medium text-foreground">{children}</span>
-      {hint && <span className="font-mono text-[11.5px] text-muted-foreground">{hint}</span>}
+      <span className="text-[15px] font-semibold text-foreground">{children}</span>
+      {hint && <span className="font-mono text-[13px] text-muted-foreground">{hint}</span>}
     </label>
   )
 }
@@ -95,8 +98,8 @@ function Block({ n: num, title, aside, children }: { n: string; title: string; a
   return (
     <section className="border-t-2 border-foreground pt-3">
       <header className="mb-4 flex items-baseline justify-between gap-3">
-        <h3 className="flex items-baseline gap-2.5 font-display text-[18px] font-semibold text-foreground">
-          <span className="font-mono text-[12px] font-medium tabular-nums text-muted-foreground">{num}</span>
+        <h3 className="flex items-baseline gap-2.5 font-display text-[19px] font-bold text-foreground">
+          <span className="font-mono text-[13.5px] font-semibold tabular-nums text-muted-foreground">{num}</span>
           {title}
         </h3>
         {aside}
@@ -184,13 +187,13 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
           {form.noindex && <Tag tone="accent">hidden from search</Tag>}
           {data.overrides && <Tag>edited</Tag>}
         </div>
-        <SheetTitle className="mt-2 line-clamp-2 pr-10 font-display text-[22px] font-bold leading-tight text-foreground sm:text-[24px]">{d.title}</SheetTitle>
+        <SheetTitle className="mt-2 line-clamp-2 pr-10 font-display text-[23px] font-bold leading-tight text-foreground sm:text-[25px]">{d.title}</SheetTitle>
         <SheetDescription asChild>
           <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a href={d.path} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 truncate font-mono text-[12px] text-muted-foreground hover:text-brick">
+            <a href={d.path} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 truncate font-mono text-[13.5px] text-muted-foreground hover:text-brick">
               {d.path} <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
             </a>
-            <span className="flex items-center gap-4 font-mono text-[11.5px] text-muted-foreground">
+            <span className="flex items-center gap-4 font-mono text-[13px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 SEO <Score value={data.audit.seoScore} label="SEO" />
               </span>
@@ -213,16 +216,16 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                 <Figure label="Google" value={m.gscPosition ? Number(m.gscPosition).toFixed(1) : "-"} note={`${n(Number(m.gscClicks))} clicks · position`} />
               </FigureStrip>
               {m.indexStatus && (
-                <p className="border-t border-rule px-4 py-2 font-mono text-[11.5px] text-muted-foreground sm:px-5">
+                <p className="border-t border-rule px-4 py-2 font-mono text-[13px] text-muted-foreground sm:px-5">
                   Google index: <span className="text-foreground">{String(m.indexStatus)}</span> · checked {ago(m.indexCheckedAt as string)}
                 </p>
               )}
             </div>
           )}
 
-          <Block n="01" title="Checklist" aside={<span className="font-mono text-[12px] text-muted-foreground">{data.audit.issues.length ? `${data.audit.issues.length} to fix` : "all clear"}</span>}>
+          <Block n="01" title="Checklist" aside={<span className="font-mono text-[13.5px] text-muted-foreground">{data.audit.issues.length ? `${data.audit.issues.length} to fix` : "all clear"}</span>}>
             {byArea.length === 0 ? (
-              <p className="text-[14px] text-muted-foreground">Nothing to fix on this page.</p>
+              <p className="text-[15px] text-muted-foreground">Nothing to fix on this page.</p>
             ) : (
               <div className="space-y-4">
                 {byArea.map((g) => (
@@ -233,8 +236,8 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                         <li key={i.rule} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
                           <Severity s={i.severity} />
                           <div>
-                            <p className="text-[14px] font-medium leading-snug text-foreground">{issueLabel(i.rule)}</p>
-                            <p className="text-[13px] leading-snug text-muted-foreground">{i.message}</p>
+                            <p className="text-[15px] font-semibold leading-snug text-foreground">{issueLabel(i.rule)}</p>
+                            <p className="text-[14.5px] leading-snug text-muted-foreground">{i.message}</p>
                           </div>
                         </li>
                       ))}
@@ -248,7 +251,7 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
           {suggestion && (
             <section className="border-2 border-foreground">
               <header className="flex items-center justify-between gap-3 border-b border-foreground bg-foreground px-4 py-2 text-background">
-                <span className="flex items-center gap-2 font-mono text-[12.5px] font-semibold">
+                <span className="flex items-center gap-2 font-mono text-[14px] font-semibold">
                   <Sparkles className="h-4 w-4" aria-hidden /> AI draft · not saved
                 </span>
                 <button type="button" aria-label="Discard draft" onClick={() => setSuggestion(null)} className="inline-flex h-7 w-7 items-center justify-center hover:bg-background/15">
@@ -261,7 +264,7 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                     Check these numbers before using the draft. They are not on the page: <span className="font-mono font-semibold">{suggestion.ungrounded.join(", ")}</span>
                   </Notice>
                 )}
-                <dl className="divide-y divide-rule text-[14px]">
+                <dl className="divide-y divide-rule text-[15px]">
                   {[
                     ["Title", suggestion.metaTitle],
                     ["Description", suggestion.metaDescription],
@@ -269,17 +272,17 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                     ["Quick answer", suggestion.tldr],
                   ].map(([k, v]) => (
                     <div key={k} className="grid gap-1 py-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-3">
-                      <dt className="font-mono text-[12px] text-muted-foreground">{k}</dt>
+                      <dt className="font-mono text-[13.5px] text-muted-foreground">{k}</dt>
                       <dd className="text-foreground">{v || <span className="text-muted-foreground">-</span>}</dd>
                     </div>
                   ))}
                   {suggestion.faq.length > 0 && (
                     <div className="grid gap-1 py-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-3">
-                      <dt className="font-mono text-[12px] text-muted-foreground">FAQ</dt>
+                      <dt className="font-mono text-[13.5px] text-muted-foreground">FAQ</dt>
                       <dd className="space-y-1.5">
                         {suggestion.faq.map((f, i) => (
                           <p key={i}>
-                            <span className="font-medium">{f.q}</span> <span className="text-muted-foreground">{f.a}</span>
+                            <span className="font-semibold">{f.q}</span> <span className="text-muted-foreground">{f.a}</span>
                           </p>
                         ))}
                       </dd>
@@ -302,7 +305,7 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
             n="02"
             title="Search listing"
             aside={
-              <Button size="sm" variant="ghost" onClick={suggest} disabled={suggesting} className="h-8">
+              <Button size="sm" variant="ghost" onClick={suggest} disabled={suggesting} className="h-9">
                 {suggesting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1.5 h-4 w-4" />}
                 {suggesting ? "Drafting…" : "Draft with AI"}
               </Button>
@@ -313,54 +316,54 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                 <FieldLabel htmlFor="seo-title" hint="leave empty to keep the page's own">
                   Title
                 </FieldLabel>
-                <Input id="seo-title" value={form.metaTitle} placeholder={d.metaTitle} onChange={(e) => setForm({ ...form, metaTitle: e.target.value })} maxLength={120} className="h-10 text-[14.5px]" />
+                <Input id="seo-title" value={form.metaTitle} placeholder={d.metaTitle} onChange={(e) => setForm({ ...form, metaTitle: e.target.value })} maxLength={120} className="h-10 text-[15.5px]" />
                 <LengthMeter value={form.metaTitle} min={35} max={65} cap={90} />
               </div>
               <div>
                 <FieldLabel htmlFor="seo-desc" hint={d.autoDescription ? "the page's own is auto-written" : undefined}>
                   Description
                 </FieldLabel>
-                <Textarea id="seo-desc" rows={3} value={form.metaDescription} placeholder={d.metaDescription} onChange={(e) => setForm({ ...form, metaDescription: e.target.value })} maxLength={320} className="text-[14.5px]" />
+                <Textarea id="seo-desc" rows={3} value={form.metaDescription} placeholder={d.metaDescription} onChange={(e) => setForm({ ...form, metaDescription: e.target.value })} maxLength={320} className="text-[15.5px]" />
                 <LengthMeter value={form.metaDescription} min={120} max={160} cap={200} />
               </div>
               <div>
                 <FieldLabel htmlFor="seo-kw" hint="the one search this page should win">
                   Focus keyword
                 </FieldLabel>
-                <Input id="seo-kw" value={form.focusKeyword} placeholder="ssc cgl 2026 notification" onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })} maxLength={120} className="h-10 font-mono text-[13.5px]" />
+                <Input id="seo-kw" value={form.focusKeyword} placeholder="ssc cgl 2026 notification" onChange={(e) => setForm({ ...form, focusKeyword: e.target.value })} maxLength={120} className="h-10 font-mono text-[15px]" />
               </div>
             </div>
           </Block>
 
-          <Block n="03" title="Answer content" aside={<span className="font-mono text-[11.5px] text-muted-foreground">shown on the page</span>}>
+          <Block n="03" title="Answer content" aside={<span className="font-mono text-[13px] text-muted-foreground">shown on the page</span>}>
             <div className="space-y-5">
               <div>
                 <FieldLabel htmlFor="seo-tldr" hint="what AI engines quote">
                   Quick answer
                 </FieldLabel>
-                <Textarea id="seo-tldr" rows={3} value={form.tldr} onChange={(e) => setForm({ ...form, tldr: e.target.value })} maxLength={1000} placeholder="Two sentences: who can apply, how many posts, the last date and where." className="text-[14.5px]" />
+                <Textarea id="seo-tldr" rows={3} value={form.tldr} onChange={(e) => setForm({ ...form, tldr: e.target.value })} maxLength={1000} placeholder="Two sentences: who can apply, how many posts, the last date and where." className="text-[15.5px]" />
                 <LengthMeter value={form.tldr} min={80} max={320} cap={400} />
               </div>
 
               <div>
                 <div className="mb-2 flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-medium text-foreground">
-                    Questions and answers <span className="font-mono text-[11.5px] font-normal text-muted-foreground">{form.faq.length}/12 · adds FAQ rich results</span>
+                  <span className="text-[15px] font-semibold text-foreground">
+                    Questions and answers <span className="font-mono text-[13px] font-normal text-muted-foreground">{form.faq.length}/12 · adds FAQ rich results</span>
                   </span>
-                  <Button type="button" size="sm" variant="ghost" className="h-8" disabled={form.faq.length >= 12} onClick={() => setForm({ ...form, faq: [...form.faq, { q: "", a: "" }] })}>
+                  <Button type="button" size="sm" variant="ghost" className="h-9" disabled={form.faq.length >= 12} onClick={() => setForm({ ...form, faq: [...form.faq, { q: "", a: "" }] })}>
                     <Plus className="mr-1 h-4 w-4" /> Add question
                   </Button>
                 </div>
                 {form.faq.length === 0 ? (
-                  <p className="border border-dashed border-rule px-4 py-4 text-center text-[13.5px] text-muted-foreground">No questions yet. Two or three real questions readers ask is plenty.</p>
+                  <p className="border border-dashed border-rule px-4 py-4 text-center text-[15px] text-muted-foreground">No questions yet. Two or three real questions readers ask is plenty.</p>
                 ) : (
                   <ol className="space-y-3">
                     {form.faq.map((f, i) => (
                       <li key={i} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-2 border-l-2 border-rule pl-3">
-                        <span className="pt-2 font-display text-[16px] font-bold text-muted-foreground">{i + 1}</span>
+                        <span className="pt-2 font-display text-[17px] font-bold text-muted-foreground">{i + 1}</span>
                         <div className="space-y-1.5">
-                          <Input value={f.q} placeholder="Question" aria-label={`Question ${i + 1}`} className="h-9 font-medium" onChange={(e) => setForm({ ...form, faq: form.faq.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} />
-                          <Textarea rows={2} value={f.a} placeholder="Answer, using facts from the page only" aria-label={`Answer ${i + 1}`} className="text-[14px]" onChange={(e) => setForm({ ...form, faq: form.faq.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)) })} />
+                          <Input value={f.q} placeholder="Question" aria-label={`Question ${i + 1}`} className="h-9 font-semibold" onChange={(e) => setForm({ ...form, faq: form.faq.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} />
+                          <Textarea rows={2} value={f.a} placeholder="Answer, using facts from the page only" aria-label={`Answer ${i + 1}`} className="text-[15px]" onChange={(e) => setForm({ ...form, faq: form.faq.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)) })} />
                         </div>
                         <button type="button" aria-label={`Remove question ${i + 1}`} onClick={() => setForm({ ...form, faq: form.faq.filter((_, j) => j !== i) })} className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground hover:bg-paper-2 hover:text-brick">
                           <Trash2 className="h-4 w-4" />
@@ -377,8 +380,8 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
             <div className="space-y-5">
               <div className="flex items-start justify-between gap-6">
                 <div>
-                  <p className="text-[14px] font-medium text-foreground">Hide from search engines</p>
-                  <p className="text-[13px] text-muted-foreground">Adds noindex and removes the page from every sitemap. Visitors can still open it.</p>
+                  <p className="text-[15px] font-semibold text-foreground">Hide from search engines</p>
+                  <p className="text-[14.5px] text-muted-foreground">Adds noindex and removes the page from every sitemap. Visitors can still open it.</p>
                 </div>
                 <Switch checked={form.noindex} onCheckedChange={(v) => setForm({ ...form, noindex: v })} aria-label="Hide from search engines" />
               </div>
@@ -386,20 +389,20 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                 <FieldLabel htmlFor="seo-canonical" hint="only when this page duplicates another">
                   Canonical URL
                 </FieldLabel>
-                <Input id="seo-canonical" value={form.canonical} placeholder="https://…" onChange={(e) => setForm({ ...form, canonical: e.target.value })} className="h-10 font-mono text-[13px]" />
+                <Input id="seo-canonical" value={form.canonical} placeholder="https://…" onChange={(e) => setForm({ ...form, canonical: e.target.value })} className="h-10 font-mono text-[14.5px]" />
               </div>
               <div>
                 <FieldLabel htmlFor="seo-og" hint="1200 × 630 works everywhere">
                   Social image URL
                 </FieldLabel>
-                <Input id="seo-og" value={form.ogImage} placeholder="https://…" onChange={(e) => setForm({ ...form, ogImage: e.target.value })} className="h-10 font-mono text-[13px]" />
+                <Input id="seo-og" value={form.ogImage} placeholder="https://…" onChange={(e) => setForm({ ...form, ogImage: e.target.value })} className="h-10 font-mono text-[14.5px]" />
               </div>
             </div>
           </Block>
 
           {data.queries.length > 0 && (
-            <Block n="05" title="What people searched" aside={<span className="font-mono text-[11.5px] text-muted-foreground">Google, 28 days</span>}>
-              <table className="w-full border-collapse text-[14px]">
+            <Block n="05" title="What people searched" aside={<span className="font-mono text-[13px] text-muted-foreground">Google, 28 days</span>}>
+              <table className="w-full border-collapse text-[15px]">
                 <thead>
                   <tr>
                     <th className={cn(TH, "!pl-0")}>Query</th>
@@ -429,14 +432,14 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                   <li key={h.id} className="relative">
                     <span aria-hidden className={cn("absolute -left-[1.6rem] top-1.5 h-2 w-2", i === 0 ? "bg-foreground" : "border border-muted-foreground bg-background")} />
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[14px] text-foreground">
+                      <p className="text-[15px] text-foreground">
                         <span className="first-letter:uppercase">{h.action.replace("SEO_", "").toLowerCase().replace(/_/g, " ")}</span>
-                        <span className="font-mono text-[11.5px] text-muted-foreground">
+                        <span className="font-mono text-[13px] text-muted-foreground">
                           {" "}
                           · {h.by} · {ago(h.at)}
                         </span>
                       </p>
-                      <Button size="sm" variant="ghost" className="h-8" disabled={revert.isPending} onClick={() => revert.mutate({ logId: h.id })} title="Restore the state before this change">
+                      <Button size="sm" variant="ghost" className="h-9" disabled={revert.isPending} onClick={() => revert.mutate({ logId: h.id })} title="Restore the state before this change">
                         <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Revert
                       </Button>
                     </div>
@@ -453,16 +456,16 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
             <SubHead aside="live">In Google</SubHead>
             <div className="border border-rule bg-white p-4 text-left dark:bg-paper-2" style={{ fontFamily: "arial, sans-serif" }}>
               <div className="flex items-center gap-2">
-                <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f1f3f4] text-[11px] font-bold text-[#202124] dark:bg-paper-3 dark:text-foreground">C</span>
+                <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f1f3f4] text-[12.5px] font-bold text-[#202124] dark:bg-paper-3 dark:text-foreground">C</span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block text-[13px] text-[#202124] dark:text-foreground">ChayanJobs</span>
-                  <span className="block truncate text-[11.5px] text-[#4d5156] dark:text-muted-foreground">
+                  <span className="block text-[14.5px] text-[#202124] dark:text-foreground">ChayanJobs</span>
+                  <span className="block truncate text-[13px] text-[#4d5156] dark:text-muted-foreground">
                     {SITE}{crumbs.length ? ` › ${crumbs.join(" › ")}` : ""}
                   </span>
                 </span>
               </div>
-              <p className="mt-1.5 line-clamp-2 text-[18px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{previewTitle}</p>
-              <p className="mt-1 line-clamp-3 text-[13.5px] leading-snug text-[#4d5156] dark:text-muted-foreground">{previewDesc || "Google will pick text from the page."}</p>
+              <p className="mt-1.5 line-clamp-2 text-[19px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{previewTitle}</p>
+              <p className="mt-1 line-clamp-3 text-[15px] leading-snug text-[#4d5156] dark:text-muted-foreground">{previewDesc || "Google will pick text from the page."}</p>
             </div>
           </div>
 
@@ -470,14 +473,14 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
             <SubHead aside="quick answer">In an AI answer</SubHead>
             <div className="border border-rule bg-background p-4">
               {answer ? (
-                <p className="text-[14px] leading-relaxed text-foreground">
+                <p className="text-[15px] leading-relaxed text-foreground">
                   {answer.length > 260 ? `${answer.slice(0, 259)}…` : answer}
-                  <sup className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center bg-foreground px-1 font-mono text-[10px] text-background">1</sup>
+                  <sup className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center bg-foreground px-1 font-mono text-[11.5px] text-background">1</sup>
                 </p>
               ) : (
-                <p className="text-[13.5px] text-muted-foreground">Write a quick answer to give AI engines a sentence worth quoting.</p>
+                <p className="text-[15px] text-muted-foreground">Write a quick answer to give AI engines a sentence worth quoting.</p>
               )}
-              <p className="mt-3 border-t border-rule pt-2 font-mono text-[11px] text-muted-foreground">
+              <p className="mt-3 border-t border-rule pt-2 font-mono text-[12.5px] text-muted-foreground">
                 <span className="text-foreground">1</span> {SITE}{d.path}
               </p>
             </div>
@@ -491,15 +494,17 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
                 <img src={form.ogImage} alt="" className="aspect-[1.91/1] w-full object-cover" />
               ) : (
                 <div className="flex aspect-[1.91/1] w-full items-end bg-foreground p-4">
-                  <p className="line-clamp-3 font-display text-[17px] font-bold leading-tight text-background">{d.title}</p>
+                  <p className="line-clamp-3 font-display text-[18px] font-bold leading-tight text-background">{d.title}</p>
                 </div>
               )}
               <div className="border-t border-rule px-3 py-2">
-                <p className="font-mono text-[10.5px] uppercase text-muted-foreground">{SITE}</p>
-                <p className="line-clamp-1 text-[13.5px] font-medium text-foreground">{previewTitle}</p>
+                <p className="font-mono text-[12px] uppercase text-muted-foreground">{SITE}</p>
+                <p className="line-clamp-1 text-[15px] font-semibold text-foreground">{previewTitle}</p>
               </div>
             </div>
           </div>
+
+          <AutopilotPanel type={type} id={id} />
 
           <div className="border-t-2 border-foreground pt-3">
             <Button variant="outline" size="sm" className="w-full" disabled={promote.isPending} onClick={() => promote.mutate({ entityType: type, entityId: id, feature: true, pin: false, days: 3 })}>
@@ -511,7 +516,7 @@ function Form({ data, type, id }: { data: DetailResponse; type: string; id: stri
 
       {/* Save bar */}
       <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t-2 border-foreground bg-background px-5 py-3 sm:px-7">
-        <span className="font-mono text-[12px] text-muted-foreground" aria-live="polite">
+        <span className="font-mono text-[13.5px] text-muted-foreground" aria-live="polite">
           {dirty ? <span className="text-brick">● Unsaved changes</span> : data.overrides ? "Edits are live on the page" : "Showing the page's own values"}
         </span>
         <span className="flex gap-2">
@@ -565,5 +570,46 @@ export function PageEditor({ target, onClose }: { target: { type: string; id: st
         )}
       </SheetContent>
     </Sheet>
+  )
+}
+
+/** What the autopilot has drafted or changed on this page, with a shortcut to queue it. */
+function AutopilotPanel({ type, id }: { type: string; id: string }) {
+  const q = useQuery({
+    queryKey: [...SEO_KEY, "autopilot", "page", type, id],
+    queryFn: () => fetcher<{ items: ProposalRow[] }>(`/api/admin/seo/agent/proposals?status=PENDING,BLOCKED,APPLIED,REJECTED,REVERTED,STALE&entity=${encodeURIComponent(`${type}:${id}`)}&limit=10`),
+  })
+  const queue = useSeoAction<{ items: { entityType: string; entityId: string }[]; agents: AgentId[] }, { queued: number }>("post", "/api/admin/seo/agent/tasks", (r) => (r.queued ? "Queued: drafts will wait in Autopilot → Review." : "Already queued, or no agent works on this type."))
+  const items = q.data?.items ?? []
+  const agents = AGENTS.filter((a) => a.types.includes(type as never) && a.id !== "body").map((a) => a.id)
+  return (
+    <div>
+      <SubHead aside={items.length ? `${items.length}` : undefined}>
+        <span className="inline-flex items-center gap-1.5">
+          <Bot className="h-3.5 w-3.5" aria-hidden /> Autopilot
+        </span>
+      </SubHead>
+      {items.length > 0 ? (
+        <ul className="divide-y divide-rule border-b border-rule">
+          {items.map((p) => (
+            <li key={p.id}>
+              <a href={`/admin/seo?tab=autopilot&ap=${p.status === "APPLIED" || p.status === "REVERTED" ? "history" : "inbox"}&status=${p.status}&open=${p.id}`} className="flex items-center justify-between gap-2 py-2 text-[14.5px] hover:text-brick">
+                <span className="min-w-0 truncate">{AGENT_BY_ID[p.agent]?.label ?? p.agent}</span>
+                <span className="shrink-0 font-mono text-[12.5px] text-muted-foreground">
+                  {p.status.toLowerCase()} · {ago(p.createdAt)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[14px] text-muted-foreground">{q.isLoading ? "Loading…" : "No agent has worked on this page yet."}</p>
+      )}
+      {agents.length > 0 && (
+        <Button variant="outline" size="sm" className="mt-2 w-full" disabled={queue.isPending} onClick={() => queue.mutate({ items: [{ entityType: type, entityId: id }], agents })}>
+          <Bot className="mr-1.5 h-4 w-4" /> Let the agents draft fixes
+        </Button>
+      )}
+    </div>
   )
 }

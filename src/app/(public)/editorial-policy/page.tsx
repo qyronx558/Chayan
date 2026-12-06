@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function EditorialPolicyPage() {
   return (
-    <LegalPaper kind="editorial" title="Editorial Policy" updated="Last updated: July 15, 2026">
+    <LegalPaper kind="editorial" title="Editorial Policy" updated="Last updated: December 6, 2026">
 
       <Clause title="Our Mission">
         <p>
@@ -45,6 +45,19 @@ export default function EditorialPolicyPage() {
           <li>Dates, deadlines, and eligibility criteria are verified with original notifications</li>
           <li>We clearly distinguish between factual information and editorial commentary</li>
           <li>Sponsored or promotional content, if any, will be clearly labeled as such</li>
+        </ul>
+      </Clause>
+
+      <Clause title="Use of AI Tools">
+        <p>
+          We use AI tools to help our editors with presentation: clearer search titles and summaries, short answers,
+          FAQs, related links and readable structure. These tools never write or change the facts of a notice.
+        </p>
+        <ul>
+          <li>Dates, fees, vacancies, eligibility, and official links come only from the original notification and are never edited by AI</li>
+          <li>Every AI-assisted change is checked automatically against the page&apos;s own facts and our content standards before it is used</li>
+          <li>Changes to article text are always reviewed and approved by a member of our editorial team</li>
+          <li>Every change is logged and can be reversed</li>
         </ul>
       </Clause>
 

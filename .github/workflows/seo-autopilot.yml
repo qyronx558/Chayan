@@ -1,0 +1,91 @@
+name: seo-autopilot
+
+# On-demand SEO autopilot runs, started from Admin → SEO → Autopilot ("Run now").
+# Scheduled runs happen inside private-job-feeds.yml (same Neon wake window), so this
+# workflow has no cron of its own. Shards split the queue by page so big backfills
+# finish in one window; FOR UPDATE SKIP LOCKED keeps shards from taking the same task.
+#
+# Secrets (Production environment): DATABASE_URL, APP_URL, CRON_SECRET, GEMINI_API_KEY (optional),
+# GROQ_API_KEY (optional), TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID (optional).
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Draft and verify only, write nothing"
+        type: string
+        default: "false"
+      max_tasks:
+        description: "Pages per shard (empty = the panel's per-run cap)"
+        type: string
+        default: ""
+      shards:
+        description: "Parallel shards (empty = the panel's setting, 1-16)"
+        type: string
+        default: ""
+
+concurrency:
+  group: seo-autopilot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.repository == 'qyronx558/Chayan'
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.m.outputs.shards }}
+    steps:
+      - id: m
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          n=${SHARDS:-1}
+          case "$n" in ''|*[!0-9]*) n=1 ;; esac
+          [ "$n" -lt 1 ] && n=1
+          [ "$n" -gt 16 ] && n=16
+          echo "shards=$(seq -s, 1 "$n" | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: Production
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      - name: Autopilot (shard ${{ matrix.shard }})
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MAX_TASKS: ${{ inputs.max_tasks }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::DATABASE_URL is not set"; exit 1; fi
+          args=""
+          [ "$DRY_RUN" = "true" ] && args="$args --dry"
+          case "$MAX_TASKS" in ''|*[!0-9]*) ;; *) args="$args --max-tasks $MAX_TASKS" ;; esac
+          [ "$SHARDS" -gt 1 ] && args="$args --shard $SHARD/$SHARDS"
+          npx tsx scripts/seo-agent/run.ts $args

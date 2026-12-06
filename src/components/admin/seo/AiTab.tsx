@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Check, Loader2, Minus, Play, TriangleAlert } from "lucide-react"
 import { fetcher } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "./autopilot/ui"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { ago, BarList, type DeskTab, Empty, ErrorNote, Figure, FigureStrip, n, Notice, PathLink, pct, Score, Section, SEO_KEY, Segmented, StatusMark, SubHead, Tag, TD, TH, typeLabel, useSeoAction } from "./shared"
@@ -79,7 +79,7 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
           <Figure label="From AI answers" value={n(ai)} note={total ? `${pct(ai / total, 1)} of all visits` : "no visits yet"} />
           <Figure label="From search" value={n(search)} note={total ? `${pct(search / total, 1)} of all visits` : "no visits yet"} />
           <Figure label="AI for every 100 search" value={search ? Math.round((ai / search) * 100) : "-"} note="Rises as answer engines grow" />
-          <Figure label="Top AI engine" value={<span className="text-[24px]">{d.traffic.engines[0]?.engine ?? "-"}</span>} note={d.traffic.engines[0] ? `${n(d.traffic.engines[0].visits)} visits` : "none yet"} />
+          <Figure label="Top AI engine" value={<span className="text-[25px]">{d.traffic.engines[0]?.engine ?? "-"}</span>} note={d.traffic.engines[0] ? `${n(d.traffic.engines[0].visits)} visits` : "none yet"} />
         </FigureStrip>
         <div className="grid gap-6 px-4 py-5 sm:px-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <TrafficChart
@@ -94,16 +94,16 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
           <div className="space-y-5">
             <div>
               <SubHead>By engine</SubHead>
-              {d.traffic.engines.length === 0 ? <p className="font-mono text-[12px] text-muted-foreground">No AI referrals yet.</p> : <BarList items={d.traffic.engines} value={(e) => e.visits} label={(e) => e.engine} />}
+              {d.traffic.engines.length === 0 ? <p className="font-mono text-[13.5px] text-muted-foreground">No AI referrals yet.</p> : <BarList items={d.traffic.engines} value={(e) => e.visits} label={(e) => e.engine} />}
             </div>
             <div>
               <SubHead>Pages they land on</SubHead>
               {d.traffic.aiPages.length === 0 ? (
-                <p className="font-mono text-[12px] text-muted-foreground">None yet.</p>
+                <p className="font-mono text-[13.5px] text-muted-foreground">None yet.</p>
               ) : (
                 <ul className="divide-y divide-rule">
                   {d.traffic.aiPages.slice(0, 6).map((p) => (
-                    <li key={p.path} className="flex items-baseline justify-between gap-3 py-1.5 font-mono text-[12px]">
+                    <li key={p.path} className="flex items-baseline justify-between gap-3 py-1.5 font-mono text-[13.5px]">
                       <PathLink path={p.path} className="min-w-0 text-foreground" />
                       <span className="shrink-0 tabular-nums text-muted-foreground">{n(p.visits)}</span>
                     </li>
@@ -129,14 +129,14 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
       >
         <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1.5">
           {d.engines.map((e) => (
-            <li key={e.id} className="flex items-center gap-1.5 font-mono text-[12px]">
+            <li key={e.id} className="flex items-center gap-1.5 font-mono text-[13.5px]">
               <StatusMark on={e.enabled} label={e.enabled ? "connected" : "not connected"} />
               <span className={e.enabled ? "text-foreground" : "text-muted-foreground"}>{e.label}</span>
             </li>
           ))}
           {!anyEngine && (
             <li>
-              <button type="button" onClick={() => onNavigate("settings")} className="font-mono text-[12px] font-medium text-brick underline underline-offset-4">
+              <button type="button" onClick={() => onNavigate("settings")} className="font-mono text-[13.5px] font-semibold text-brick underline underline-offset-4">
                 Connect an engine
               </button>
             </li>
@@ -151,9 +151,9 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
           <>
             <div className="grid gap-5 sm:grid-cols-[11rem_minmax(0,1fr)]">
               <div>
-                <p className="font-mono text-[12px] text-muted-foreground">Cited, last 30 days</p>
+                <p className="font-mono text-[13.5px] text-muted-foreground">Cited, last 30 days</p>
                 <p className="mt-1 font-display text-[44px] font-bold leading-none tabular-nums text-foreground">{pct(d.shareOfVoice.ourShare)}</p>
-                <p className="mt-1.5 font-mono text-[11.5px] text-muted-foreground">
+                <p className="mt-1.5 font-mono text-[13px] text-muted-foreground">
                   {n(d.shareOfVoice.checks)} answers · {n(d.keywords.length)} keywords
                 </p>
               </div>
@@ -171,14 +171,14 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
                       {r.error ? <TriangleAlert className="h-4 w-4 text-brick" /> : r.cited ? <Check className="h-4 w-4 text-foreground" /> : <Minus className="h-4 w-4 text-muted-foreground" />}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-[14px] text-foreground">{r.keyword}</p>
+                      <p className="truncate text-[15px] text-foreground">{r.keyword}</p>
                       {r.error ? (
-                        <p className="truncate font-mono text-[11.5px] text-brick">{r.error}</p>
+                        <p className="truncate font-mono text-[13px] text-brick">{r.error}</p>
                       ) : (
-                        r.sources.length > 0 && <p className="truncate font-mono text-[11.5px] text-muted-foreground">Cited: {r.sources.slice(0, 5).join(", ")}</p>
+                        r.sources.length > 0 && <p className="truncate font-mono text-[13px] text-muted-foreground">Cited: {r.sources.slice(0, 5).join(", ")}</p>
                       )}
                     </div>
-                    <div className="text-right font-mono text-[11.5px]">
+                    <div className="text-right font-mono text-[13px]">
                       <p className={cn("font-semibold", r.cited ? "text-foreground" : "text-muted-foreground")}>{r.error ? "Failed" : r.cited ? `Cited #${r.position}` : "Not cited"}</p>
                       <p className="text-muted-foreground">
                         {r.engine} · {ago(r.createdAt)}
@@ -217,7 +217,7 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
         <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
           {d.readiness.map((r) => (
             <div key={r.type} className="min-w-0">
-              <p className="truncate font-mono text-[11.5px] text-muted-foreground">{typeLabel(r.type)}</p>
+              <p className="truncate font-mono text-[13px] text-muted-foreground">{typeLabel(r.type)}</p>
               <Score value={r.avgAi} label={`${typeLabel(r.type)} AI readiness`} wide />
             </div>
           ))}
@@ -230,8 +230,8 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
               <li key={p.path}>
                 <button type="button" onClick={() => onOpen(p.entityType, p.entityId)} className="flex w-full items-center justify-between gap-3 px-1 py-2.5 text-left hover:bg-paper-2/60">
                   <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-medium text-foreground">{p.title}</span>
-                    <span className="font-mono text-[11.5px] text-muted-foreground">
+                    <span className="block truncate text-[15px] font-semibold text-foreground">{p.title}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground">
                       {typeLabel(p.entityType)} · {n(p.views7d)} views
                     </span>
                   </span>
@@ -251,7 +251,7 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
             </Notice>
           </div>
         )}
-        <table className="w-full border-collapse text-[14px]">
+        <table className="w-full border-collapse text-[15px]">
           <thead>
             <tr>
               <th className={TH}>Crawler</th>
@@ -263,11 +263,11 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
               <tr key={c.name}>
                 <td className={TD}>
                   <p className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{c.name}</span>
-                    <span className="font-mono text-[11.5px] text-muted-foreground">{c.owner}</span>
+                    <span className="font-semibold text-foreground">{c.name}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground">{c.owner}</span>
                     {ANSWER_BOTS.test(c.name) && <Tag title="Fetches pages to answer a live question">answers</Tag>}
                   </p>
-                  <p className="font-mono text-[11.5px] text-muted-foreground">{c.purpose}</p>
+                  <p className="font-mono text-[13px] text-muted-foreground">{c.purpose}</p>
                 </td>
                 <td className={cn(TD, "text-right")}>
                   <Switch checked={c.allowed} disabled={saveBots.isPending} aria-label={`Allow ${c.name}`} onCheckedChange={(v) => saveBots.mutate({ aiBots: { ...bots, [c.name]: v } })} />
@@ -276,7 +276,7 @@ export function AiTab({ onOpen, onNavigate }: { onOpen: (type: string, id: strin
             ))}
           </tbody>
         </table>
-        <p className="px-4 py-3 font-mono text-[11.5px] leading-relaxed text-muted-foreground sm:px-5">
+        <p className="px-4 py-3 font-mono text-[13px] leading-relaxed text-muted-foreground sm:px-5">
           Also published for AI assistants:{" "}
           <a className="text-foreground underline underline-offset-4 hover:text-brick" href="/llms.txt" target="_blank" rel="noreferrer">
             /llms.txt
