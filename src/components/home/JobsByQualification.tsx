@@ -9,6 +9,8 @@ import { daysLeft } from "@/components/home/HomeJobRow"
 import { handFont } from "@/components/home/fonts"
 import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
 
+const LOAD_ERROR = "Could not load this section. Please try again."
+
 interface JobItem {
  id: string
  title: string
@@ -66,7 +68,7 @@ export function JobsByQualification({ className }: { className?: string }) {
     setLoading(true)
     setError("")
     const res = await fetch(withDataVersion("/api/jobs?limit=50", dataVersion))
-    const json = await res.json()
+    const json = await res.json().catch(() => ({ success: false }))
     if (!json.success) throw new Error(json.error || "Failed to fetch jobs")
     const mapped: JobItem[] = json.data.map((j: any) => ({
      id: j.id,
@@ -82,7 +84,8 @@ export function JobsByQualification({ className }: { className?: string }) {
     }))
     setJobs(mapped)
    } catch (err) {
-    setError(err instanceof Error ? err.message : "Something went wrong")
+    console.error(err)
+    setError(LOAD_ERROR)
    } finally {
     setLoading(false)
    }

@@ -6,6 +6,7 @@ import { profileUpdateSchema } from "@/lib/profile-schemas"
 import { isSchemaMismatchError } from "@/lib/prisma-errors"
 import { hash } from "bcryptjs"
 import { clientIp, ipRules, rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
+import { toErrorResponse } from "@/lib/errors"
 
 const db = prisma as unknown as {
   user: {
@@ -43,10 +44,7 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json({ success: true, data: user }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Registration failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Registration failed")
   }
 }
 
@@ -90,10 +88,7 @@ export async function GET(request: NextRequest) {
     ])
     return NextResponse.json({ success: true, data: users, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch users" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch users")
   }
 }
 
@@ -175,9 +170,6 @@ export async function PUT(request: NextRequest) {
     } catch { /* ignore */ }
     return NextResponse.json({ success: true, data: user })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update profile" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update profile")
   }
 }

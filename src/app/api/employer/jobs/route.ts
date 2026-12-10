@@ -9,6 +9,7 @@ import { computeTrustScore } from "@/lib/private-jobs-trust"
 import { dedupeHash } from "@/lib/private-jobs/normalize"
 import { slugify } from "@/lib/utils"
 import { revalidatePublicContent } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 async function myVerifiedCompanyIds(userId: string) {
   const members = await prisma.companyMember.findMany({
@@ -36,7 +37,7 @@ export async function GET() {
     })
     return NextResponse.json({ success: true, data: jobs })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }
 
@@ -95,6 +96,6 @@ export async function POST(request: NextRequest) {
     revalidatePublicContent("private-job", job.slug, { companySlug: job.company.slug })
     return NextResponse.json({ success: true, data: job }, { status: 201 })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

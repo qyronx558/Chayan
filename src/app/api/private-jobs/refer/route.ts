@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { jobReferralSchema } from "@/lib/validations"
 import { normalizeExternalUrl } from "@/lib/apply-room"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET() {
   try {
@@ -18,7 +19,7 @@ export async function GET() {
     })
     return NextResponse.json({ success: true, data: items })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }
 
@@ -48,6 +49,6 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json({ success: true, data: item }, { status: 201 })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

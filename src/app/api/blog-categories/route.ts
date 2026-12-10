@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET() {
   try {
@@ -10,9 +10,6 @@ export async function GET() {
 
     return publicApiResponse({ success: true, data: categories }, "blog")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch blog categories" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch blog categories")
   }
 }

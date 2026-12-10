@@ -8,6 +8,7 @@ import {
   NotHtmlError,
 } from "@/lib/proxy"
 import { buildDocProxyUrl } from "@/lib/apply-room"
+import { errorStatus, publicErrorMessage } from "@/lib/errors"
 
 export const runtime = "nodejs"
 export const maxDuration = 30
@@ -60,15 +61,8 @@ export async function GET(req: NextRequest) {
     if (err instanceof NotHtmlError && err.isPdf) {
       return NextResponse.redirect(new URL(buildDocProxyUrl(err.finalUrl), req.nextUrl.origin), 307)
     }
-    const message = err instanceof Error ? err.message : "Preview failed"
-    const status =
-      message === "Blocked address" || message === "Invalid URL"
-        ? 400
-        : message === "Page too large to preview"
-          ? 413
-          : message === "Preview supports web pages only"
-            ? 415
-            : 502
+    const message = publicErrorMessage(err, "Could not load the official site", "proxy route")
+    const status = errorStatus(err, 502)
     return new NextResponse(frameErrorHtml(message, target.toString()), { status, headers: FRAME_ERROR_HEADERS })
   }
 }

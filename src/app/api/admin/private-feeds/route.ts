@@ -9,6 +9,7 @@ import { findOrCreateCompany } from "@/lib/companies"
 import { boardTokenFrom, fetchFeed, FeedError } from "@/lib/private-jobs/feeds"
 import { feedPublicUrl, isIndiaPosting } from "@/lib/private-jobs/feed-sync"
 import { careerPageKey, readCareerPage, safeCareerUrl } from "@/lib/private-jobs/career-page"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest) {
     }
   } catch (e) {
     const status = e instanceof FeedError && e.status && e.status < 500 ? 400 : 502
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Could not reach the source" }, { status })
+    return NextResponse.json({ success: false, error: publicErrorMessage(e, "Could not reach the source") }, { status })
   }
 
   try {

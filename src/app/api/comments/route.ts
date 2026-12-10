@@ -12,6 +12,7 @@ import {
   moderateContent,
   verifyCaptcha,
 } from "@/lib/discussion"
+import { toErrorResponse } from "@/lib/errors"
 
 const PAGE_SIZE = 10
 const REPLIES_PAGE_SIZE = 5
@@ -243,13 +244,7 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to load discussion",
-      },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load discussion")
   }
 }
 
@@ -449,12 +444,6 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     )
   } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to post comment",
-      },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to post comment")
   }
 }

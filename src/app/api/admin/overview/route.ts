@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * Super-admin overview: every ADMIN/SUPER_ADMIN with per-type content counts
@@ -100,9 +101,6 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data: { admins: perAdmin, pendingQueue } })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch overview" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch overview")
   }
 }

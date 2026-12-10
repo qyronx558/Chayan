@@ -13,6 +13,7 @@ import { sourceFingerprint } from "./hash"
 import { AGENT_BY_ID, HTML_FIELDS } from "./registry"
 import { noteChanged } from "./revalidate"
 import type { AgentId, ChangeSet } from "./types"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * Applying and reverting proposals. Deterministic code only: the model never
@@ -117,7 +118,7 @@ export async function applyProposal(proposalId: string, opts: { actorId?: string
     }
     if (change.seo && Object.keys(change.seo).length) {
       const parsed = overridePatchSchema.safeParse(change.seo)
-      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Invalid SEO change")
+      if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? "Invalid SEO change", 400)
       await savePageOverride(p.entityType, p.entityId, parsed.data, actorId ?? undefined, opts.auto ? "SEO_AGENT_AUTO" : "SEO_AGENT_APPLY")
     } else {
       // Body-only change: re-audit the page and ping IndexNow.
@@ -154,7 +155,7 @@ export async function applyProposal(proposalId: string, opts: { actorId?: string
 export async function rejectProposal(proposalId: string, actorId: string | null, reason?: string | null) {
   const p = await prisma.seoAgentProposal.findUnique({ where: { id: proposalId }, select: { id: true, taskId: true, status: true } })
   if (!p) throw Object.assign(new Error("Proposal not found"), { code: "P2025" })
-  if (p.status !== "PENDING" && p.status !== "BLOCKED") throw new Error(`This proposal is ${p.status.toLowerCase()}`)
+  if (p.status !== "PENDING" && p.status !== "BLOCKED") throw new UserFacingError(`This proposal is ${p.status.toLowerCase()}`, 409)
   const now = new Date()
   await prisma.$transaction([
     prisma.seoAgentProposal.update({ where: { id: p.id }, data: { status: "REJECTED", decidedAt: now, decidedById: actorId, rejectReason: reason?.slice(0, 500) ?? null } }),
@@ -166,8 +167,8 @@ export async function rejectProposal(proposalId: string, actorId: string | null,
 export async function revertProposal(proposalId: string, actorId: string | null, why = "Reverted by a super admin") {
   const p = await prisma.seoAgentProposal.findUnique({ where: { id: proposalId } })
   if (!p) throw Object.assign(new Error("Proposal not found"), { code: "P2025" })
-  if (p.status !== "APPLIED") throw new Error("Only applied changes can be reverted")
-  if (!isSeoEntityType(p.entityType)) throw new Error("Unknown content type")
+  if (p.status !== "APPLIED") throw new UserFacingError("Only applied changes can be reverted", 409)
+  if (!isSeoEntityType(p.entityType)) throw new UserFacingError("Unknown content type", 400)
   const before = p.before as unknown as ProposalBefore
   const after = p.after as unknown as ChangeSet
   if (after.content && before.content) {
@@ -177,7 +178,7 @@ export async function revertProposal(proposalId: string, actorId: string | null,
   if (after.seo) {
     const restore = Object.fromEntries(Object.keys(after.seo).map((k) => [k, (before.seo as Record<string, unknown> | undefined)?.[k] ?? (k === "noindex" ? false : null)]))
     const parsed = overridePatchSchema.safeParse(restore)
-    if (!parsed.success) throw new Error("The stored before-state is no longer valid")
+    if (!parsed.success) throw new UserFacingError("The stored before-state is no longer valid", 409)
     const r = await savePageOverride(p.entityType, p.entityId, parsed.data, actorId ?? undefined, "SEO_AGENT_REVERT")
     noteChanged(p.entityType, r.doc.slug)
   }

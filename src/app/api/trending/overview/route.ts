@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 import { getTrendingOverview } from "@/lib/trending/rank"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 
@@ -16,9 +17,6 @@ export async function GET(request: NextRequest) {
     const result = await getTrendingOverview(limitPerModule)
     return publicApiResponse({ success: true, data: result }, "search")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load trending overview" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load trending overview")
   }
 }

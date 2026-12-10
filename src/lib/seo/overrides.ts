@@ -9,6 +9,7 @@ import { pingIndexNow } from "./indexnow"
 import { getSeoSettings } from "./settings"
 import { SEO_CONTENT_KIND, type SeoEntityType } from "./types"
 import { seoAudit } from "./api"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /** Per-page SEO overrides: save, reset, revert. Each change re-audits the page, revalidates it and pings IndexNow. */
 
@@ -109,11 +110,11 @@ export async function resetPageOverride(type: SeoEntityType, id: string, userId?
 /** Restores the "before" state recorded in an activity-log entry. */
 export async function revertChange(logId: string, userId?: string) {
   const log = await prisma.log.findUnique({ where: { id: logId } })
-  if (!log || log.entity !== "SeoPage" || !log.details) throw new Error("This change cannot be reverted")
+  if (!log || log.entity !== "SeoPage" || !log.details) throw new UserFacingError("This change cannot be reverted", 409)
   const [type, id] = log.entityId.split(":") as [SeoEntityType, string]
   const details = JSON.parse(log.details) as { before?: Partial<OverrideRow> }
   const parsed = overridePatchSchema.safeParse({ ...pickOverrides(null), ...(details.before ?? {}) })
-  if (!parsed.success) throw new Error("Stored change is not valid any more")
+  if (!parsed.success) throw new UserFacingError("Stored change is not valid any more", 409)
   return savePageOverride(type, id, parsed.data, userId, "SEO_REVERT")
 }
 

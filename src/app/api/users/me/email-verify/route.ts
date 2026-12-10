@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { randomBytes } from "crypto"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
+import { toErrorResponse } from "@/lib/errors"
 
 const db = prisma as unknown as {
   user: {
@@ -42,7 +43,7 @@ export async function POST() {
     // The token proves inbox ownership, so it only ever travels by email.
     return NextResponse.json({ success: true, data: { sent: true } })
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to send verification email" }, { status: 500 })
+    return toErrorResponse(error, "Failed to send verification email")
   }
 }
 
@@ -70,6 +71,6 @@ export async function PUT(request: NextRequest) {
     } catch { /* ignore */ }
     return NextResponse.json({ success: true, data: { verified: true } })
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to verify email" }, { status: 500 })
+    return toErrorResponse(error, "Failed to verify email")
   }
 }

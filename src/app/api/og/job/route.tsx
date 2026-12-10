@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { publicErrorMessage } from "@/lib/errors";
 
 export const runtime = "edge";
 
@@ -240,7 +241,7 @@ export async function GET(req: Request) {
       }
     );
   } catch (err) {
-    return new Response(`Poster generation failed: ${err instanceof Error ? err.message : "unknown error"}`, {
+    return new Response(`Poster generation failed: ${publicErrorMessage(err, "unknown error")}`, {
       status: 500,
       headers: { "Content-Type": "text/plain" },
     });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/roles";
 import { countOlderThan, getRetentionState, purgeOlderThan } from "@/lib/audit";
+import { publicErrorMessage } from "@/lib/errors";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
@@ -37,6 +38,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, data });
   } catch (err) {
     const status = (err as Error & { status?: number }).status ?? 500;
-    return NextResponse.json({ success: false, error: err instanceof Error ? err.message : "Purge failed" }, { status });
+    return NextResponse.json({ success: false, error: publicErrorMessage(err, "Purge failed") }, { status });
   }
 }

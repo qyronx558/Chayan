@@ -8,6 +8,7 @@ import { loadOne } from "@/lib/seo/entities"
 import { resetPageOverride, savePageOverride } from "@/lib/seo/overrides"
 import { getSeoSettings } from "@/lib/seo/settings"
 import { SEO_ENTITY_TYPES } from "@/lib/seo/types"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
           await savePageOverride(it.entityType, it.entityId, { metaTitle: s.metaTitle || null, metaDescription: s.metaDescription || null, focusKeyword: s.focusKeyword || null, tldr: s.tldr || null, faq: s.faq.length ? s.faq : null }, g.user.id, "SEO_AI_FILL")
           done++
         } catch (e) {
-          errors.push(e instanceof Error ? e.message : String(e))
+          errors.push(publicErrorMessage(e, "Could not update this item"))
         }
       }
       return NextResponse.json({ success: true, done, errors })
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
         else await savePageOverride(it.entityType, it.entityId, { noindex: action === "noindex" }, g.user.id, action === "noindex" ? "SEO_NOINDEX" : "SEO_INDEX")
         done++
       } catch (e) {
-        errors.push(e instanceof Error ? e.message : String(e))
+        errors.push(publicErrorMessage(e, "Could not update this item"))
       }
     }
     return NextResponse.json({ success: true, done, errors })

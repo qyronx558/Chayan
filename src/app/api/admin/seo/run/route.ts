@@ -3,6 +3,7 @@ import { z } from "zod"
 import { badRequest, readJson, seoAudit, seoError, seoGuard } from "@/lib/seo/api"
 import { runSeoTasks } from "@/lib/seo/jobs"
 import { sendWeeklyReport } from "@/lib/seo/report"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
       try {
         results.report = { ok: true, ms: 0, result: await sendWeeklyReport(true) }
       } catch (e) {
-        results.report = { ok: false, ms: 0, error: e instanceof Error ? e.message : String(e) }
+        results.report = { ok: false, ms: 0, error: publicErrorMessage(e, "Report failed") }
       }
       results.report.ms = Date.now() - started
     }

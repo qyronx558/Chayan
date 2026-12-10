@@ -17,6 +17,7 @@ import { rankCandidateList, type AnyItem } from "@/lib/trending/rank"
 import { buildJobLocationWhere, findDistrictIdByName, validateJobLocation } from "@/lib/locations-server"
 import { buildDateRange, dateInDays, parseNumber, parsePostedWithin, postedSince } from "@/lib/listing-filters"
 import { decodeCursor, keysetAfter, KEYSET_ORDER, pageWithCursor } from "@/lib/keyset"
+import { toErrorResponse, publicErrorMessage } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
       ;({ isAdminScope } = await applyContentScope(where, searchParams))
     } catch (e) {
       return NextResponse.json(
-        { success: false, error: e instanceof Error ? e.message : "Forbidden" },
+        { success: false, error: publicErrorMessage(e, "Forbidden") },
         { status: scopeErrorStatus(e) }
       )
     }
@@ -363,9 +364,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)
     if (friendly) return friendly
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create job")
   }
 }

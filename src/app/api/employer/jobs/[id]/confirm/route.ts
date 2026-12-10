@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { COIN_RULES } from "@/lib/employer-earnings"
 import { writeAuditLog } from "@/lib/moderation"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * Employer-confirmed interview / hire (500 coins each, once per rewarded job).
@@ -58,6 +59,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await writeAuditLog({ action: kind, entity: "PrivateJob", entityId: job.id, userId: session.user.id, details: `${kind} confirmed, ${coins} coins pending review` }).catch(() => {})
     return NextResponse.json({ success: true, data: row, message: `${coins} coins submitted for review` }, { status: 201 })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

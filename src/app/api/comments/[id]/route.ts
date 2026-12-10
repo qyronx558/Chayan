@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isAdmin } from "@/lib/roles"
 import { canEdit, moderateContent } from "@/lib/discussion"
+import { toErrorResponse } from "@/lib/errors"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -50,10 +51,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
     return NextResponse.json({ success: true, data: updated })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to edit comment" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to edit comment")
   }
 }
 
@@ -97,9 +95,6 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete comment" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete comment")
   }
 }

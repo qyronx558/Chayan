@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isSuperAdmin } from "@/lib/roles";
+import { toErrorResponse } from "@/lib/errors";
 
 const delegates = ["job", "result", "admitCard", "answerKey", "admission", "syllabus"] as const;
 
@@ -56,9 +57,6 @@ export async function GET(request: NextRequest) {
       meta: { range: rangeRaw, days, modules: MIX_KEYS.length, employees: rows.length, totalUploads: totals, pending },
     });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load team performance" },
-      { status: 500 }
-    );
+    return toErrorResponse(error, "Failed to load team performance");
   }
 }

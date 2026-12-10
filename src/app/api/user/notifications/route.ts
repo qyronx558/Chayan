@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -42,9 +43,6 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch notifications" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch notifications")
   }
 }

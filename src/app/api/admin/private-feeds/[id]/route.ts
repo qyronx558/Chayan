@@ -5,6 +5,7 @@ import { requireSuperAdmin } from "@/lib/location-api"
 import { writeAuditLog } from "@/lib/moderation"
 import { revalidatePublicContent } from "@/lib/cache"
 import { syncFeed } from "@/lib/private-jobs/feed-sync"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ success: true, data: result })
   } catch (e) {
     const status = (e as { status?: number })?.status === 404 ? 404 : 500
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Sync failed" }, { status })
+    return NextResponse.json({ success: false, error: publicErrorMessage(e, "Sync failed") }, { status })
   }
 }
 

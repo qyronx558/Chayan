@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { v2 as cloudinary } from "cloudinary"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -66,9 +67,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, url: result.secure_url, publicId: result.public_id })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Upload failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Upload failed")
   }
 }

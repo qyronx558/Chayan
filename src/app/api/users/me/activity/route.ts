@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toErrorResponse } from "@/lib/errors"
 
 type AnyClient = Record<string, {
   findMany: (a: unknown) => Promise<Array<Record<string, unknown>>>
@@ -47,6 +48,6 @@ export async function GET() {
       },
     })
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to load activity" }, { status: 500 })
+    return toErrorResponse(error, "Failed to load activity")
   }
 }

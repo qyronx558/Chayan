@@ -14,6 +14,7 @@ import type {
   RetentionState,
 } from "@/components/admin/audit/types";
 import { isSensitiveAction } from "@/components/admin/audit/types";
+import { UserFacingError } from "@/lib/user-facing-error";
 
 type AnyClient = Record<string, unknown> & {
   auditEvent?: {
@@ -738,9 +739,7 @@ export async function countOlderThan(days: number): Promise<number> {
 export async function purgeOlderThan(input: { days: number; actorId: string; actorEmail: string | null; actorRole: string | null; archive: boolean }): Promise<{ deleted: number; archived: boolean }> {
   const policy = await getRetentionState();
   if (policy.legalHold) {
-    const err = new Error("Purge blocked: legal hold is on");
-    (err as Error & { status?: number }).status = 409;
-    throw err;
+    throw new UserFacingError("Purge blocked: legal hold is on", 409);
   }
   const cutoff = new Date(Date.now() - input.days * 86400000);
   const toDelete = await countOlderThan(input.days);

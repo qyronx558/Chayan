@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePublicContent } from "@/lib/cache"
 import { getScopeFor } from "@/lib/revalidate-content"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 export const MODERATION_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const
 export type ModerationStatus = (typeof MODERATION_STATUSES)[number]
@@ -117,13 +118,11 @@ export async function reviewContent(args: {
     findUnique: (a: unknown) => Promise<{ slug?: string } | null>
     update: (a: unknown) => Promise<{ slug?: string }>
   }>)[meta.delegate]
-  if (!delegate) throw new Error(`Unsupported entity: ${args.entity}`)
+  if (!delegate) throw new UserFacingError(`Unsupported entity: ${args.entity}`, 400)
 
   const existing = await delegate.findUnique({ where: { id: args.id } })
   if (!existing) {
-    const err = new Error(`${meta.label} not found`)
-    ;(err as Error & { status?: number }).status = 404
-    throw err
+    throw new UserFacingError(`${meta.label} not found`, 404)
   }
 
   const moderation: ModerationStatus = args.action === "APPROVE" ? "APPROVED" : "REJECTED"

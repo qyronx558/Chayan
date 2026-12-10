@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { SEO_ENTITY_TYPES, type SeoEntityType } from "@/lib/seo/types"
 import { AGENTS } from "./registry"
 import { AGENT_IDS, AGENT_MODES, type AgentId, type AgentMode, type EligibilityRules, type PriorityWeights } from "./types"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * Autopilot settings: one row ("default"). Precedence is row → built-in default.
@@ -173,8 +174,8 @@ export async function saveAgentSettings(patch: AgentSettingsPatch, userId?: stri
     const modes = { ...current.modes, ...patch.modes }
     for (const a of AGENTS) {
       if (modes[a.id] !== "autopilot" || current.modes[a.id] === "autopilot") continue
-      if (!a.autopilotAllowed) throw new Error(`${a.label} always needs approval: autopilot is not available for it`)
-      if (eligibleAgents && !eligibleAgents.has(a.id)) throw new Error(`${a.label} has not earned autopilot yet: keep approving its proposals first`)
+      if (!a.autopilotAllowed) throw new UserFacingError(`${a.label} always needs approval: autopilot is not available for it`, 400)
+      if (eligibleAgents && !eligibleAgents.has(a.id)) throw new UserFacingError(`${a.label} has not earned autopilot yet: keep approving its proposals first`, 400)
     }
     data.modes = normalizeModes(modes)
   }

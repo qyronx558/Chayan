@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAnalytics } from "@/lib/analytics/service";
+import { toErrorResponse } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,6 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json({ success: true, evaluated: rules.length, fired });
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Alert run failed" }, { status: 500 });
+    return toErrorResponse(e, "Alert run failed");
   }
 }

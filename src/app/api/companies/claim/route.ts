@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { companyClaimSchema } from "@/lib/validations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,6 +33,6 @@ export async function POST(request: NextRequest) {
       message: "Claim noted. Complete inbox OTP verification to unlock posting - string match alone is not trusted.",
     })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

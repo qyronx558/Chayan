@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toErrorResponse } from "@/lib/errors"
 
 type AnyClient = Record<string, {
   findMany: (a: unknown) => Promise<Array<Record<string, unknown>>>
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json({ success: true, data: list })
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to load sessions" }, { status: 500 })
+    return toErrorResponse(error, "Failed to load sessions")
   }
 }
 
@@ -91,6 +92,6 @@ export async function DELETE(request: NextRequest) {
     } catch { /* ignore */ }
     return NextResponse.json({ success: true, data: { id } })
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to sign out session" }, { status: 500 })
+    return toErrorResponse(error, "Failed to sign out session")
   }
 }

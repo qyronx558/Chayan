@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { moduleDb } from "@/lib/admin/dashboard-server"
 import { MODULE_CATALOG, type FeedbackItem } from "@/components/admin/dashboard/types"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET() {
   try {
@@ -47,9 +48,6 @@ export async function GET() {
       }))
     return NextResponse.json({ success: true, data: items })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load feedback" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load feedback")
   }
 }

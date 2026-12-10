@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { notificationSchema } from "@/lib/validations"
 import { Prisma } from "@prisma/client"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(
   request: NextRequest,
@@ -22,10 +23,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: notification })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch notification" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch notification")
   }
 }
 
@@ -73,10 +71,7 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: notification })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update notification" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update notification")
   }
 }
 
@@ -103,9 +98,6 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete notification" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete notification")
   }
 }

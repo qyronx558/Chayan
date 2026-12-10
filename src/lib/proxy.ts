@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import { normalizeExternalUrl } from "@/lib/apply-room"
 import { fetchWithRepairedChain, isIncompleteChainError } from "@/lib/tls-chain"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 const MAX_BYTES = 5 * 1024 * 1024
 const FETCH_TIMEOUT_MS = 12000
@@ -24,9 +25,9 @@ export function browserHeaders(accept: string): Record<string, string> {
 }
 
 /** Thrown when /api/proxy is asked for a URL that is not a web page. */
-export class NotHtmlError extends Error {
+export class NotHtmlError extends UserFacingError {
   constructor(public readonly isPdf: boolean, public readonly finalUrl: string) {
-    super("Preview supports web pages only")
+    super("Preview supports web pages only", 415)
   }
 }
 
@@ -86,9 +87,9 @@ function isBlockedHostname(hostname: string): boolean {
  * Fails closed: a host that cannot be resolved is not fetched.
  */
 export async function assertPublicTarget(url: URL): Promise<void> {
-  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Blocked address")
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new UserFacingError("Blocked address", 400)
   if (isBlockedHostname(url.hostname)) {
-    throw new Error("Blocked address")
+    throw new UserFacingError("Blocked address", 400)
   }
   const host = url.hostname.replace(/^\[|\]$/g, "")
   if (isIP(host)) return
@@ -96,11 +97,11 @@ export async function assertPublicTarget(url: URL): Promise<void> {
   try {
     records = await lookup(host, { all: true })
   } catch {
-    throw new Error("Could not resolve the official site")
+    throw new UserFacingError("Could not resolve the official site", 502)
   }
-  if (records.length === 0) throw new Error("Could not resolve the official site")
+  if (records.length === 0) throw new UserFacingError("Could not resolve the official site", 502)
   for (const r of records) {
-    if (isPrivateIp(r.address)) throw new Error("Blocked address")
+    if (isPrivateIp(r.address)) throw new UserFacingError("Blocked address", 400)
   }
 }
 
@@ -130,7 +131,7 @@ export async function safeFetch(
 ): Promise<{ res: Response; finalUrl: string }> {
   let current = new URL(url.toString())
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (current.username || current.password) throw new Error("Blocked address")
+    if (current.username || current.password) throw new UserFacingError("Blocked address", 400)
     await assertPublicTarget(current)
     const hopUrl = current
     let viaRepair = false
@@ -168,22 +169,22 @@ export async function safeFetch(
       try {
         next = new URL(location, current)
       } catch {
-        throw new Error("Official site sent an invalid redirect")
+        throw new UserFacingError("Official site sent an invalid redirect", 502)
       }
-      if (next.protocol !== "http:" && next.protocol !== "https:") throw new Error("Blocked address")
+      if (next.protocol !== "http:" && next.protocol !== "https:") throw new UserFacingError("Blocked address", 400)
       current = next
       continue
     }
     return { res, finalUrl: current.toString() }
   }
-  throw new Error("Official site redirected too many times")
+  throw new UserFacingError("Official site redirected too many times", 502)
 }
 
 export function validateProxyTarget(raw: string | null | undefined): URL {
   const normalized = normalizeExternalUrl(raw)
-  if (!normalized) throw new Error("Invalid URL")
+  if (!normalized) throw new UserFacingError("Invalid URL", 400)
   const url = new URL(normalized)
-  if (url.username || url.password) throw new Error("Invalid URL")
+  if (url.username || url.password) throw new UserFacingError("Invalid URL", 400)
   return url
 }
 
@@ -326,7 +327,7 @@ async function readCapped(res: Response, max: number, tooLarge: string): Promise
     total += value.byteLength
     if (total > max) {
       await reader.cancel().catch(() => {})
-      throw new Error(tooLarge)
+      throw new UserFacingError(tooLarge, 413)
     }
     chunks.push(value)
   }
@@ -368,7 +369,7 @@ export async function fetchOfficialHtml(url: URL): Promise<{ html: string; final
 
     if (!res.ok) {
       await res.body?.cancel().catch(() => {})
-      throw new Error(`Official site responded ${res.status}`)
+      throw new UserFacingError(`Official site responded ${res.status}`, 502)
     }
 
     const contentType = res.headers.get("content-type") || ""
@@ -383,7 +384,7 @@ export async function fetchOfficialHtml(url: URL): Promise<{ html: string; final
     const bytes = await readCapped(res, MAX_BYTES, "Page too large to preview")
     return { html: decodeHtml(bytes, contentType), finalUrl }
   } catch (err) {
-    if (controller.signal.aborted) throw new Error("Official site took too long to respond")
+    if (controller.signal.aborted) throw new UserFacingError("Official site took too long to respond", 502)
     throw err
   } finally {
     clearTimeout(timeout)

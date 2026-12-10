@@ -3,6 +3,7 @@ import { normForMatch } from "@/lib/ingest/grounding"
 import { DESCRIPTION_MAX, TITLE_MAX } from "./templates"
 import type { FaqItem, SeoDoc } from "./types"
 import { cred } from "./credentials"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * Gemini helpers for the SEO panel (REST, same key and model setting as the content bot).
@@ -38,7 +39,7 @@ export interface GeminiReply {
 
 export async function callGemini(c: GeminiCall, fetchFn: typeof fetch = fetch): Promise<GeminiReply> {
   const key = cred("GEMINI_API_KEY")
-  if (!key) throw new Error("GEMINI_API_KEY is not set")
+  if (!key) throw new UserFacingError("GEMINI_API_KEY is not set", 503)
   const model = c.model ?? seoModel()
   const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
@@ -56,7 +57,7 @@ export async function callGemini(c: GeminiCall, fetchFn: typeof fetch = fetch): 
       },
     }),
   })
-  if (res.status === 429) throw new Error("Gemini rate limit reached - try again in a minute")
+  if (res.status === 429) throw new UserFacingError("Gemini rate limit reached - try again in a minute", 429)
   if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`)
   const json = (await res.json()) as {
     candidates?: {

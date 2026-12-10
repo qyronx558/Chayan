@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { privateApplicationSchema } from "@/lib/validations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
       counts,
     })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }
 
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json({ success: true, data: app })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }
 
@@ -99,6 +100,6 @@ export async function DELETE(request: NextRequest) {
     await prisma.privateApplication.deleteMany({ where: { userId: session.user.id, privateJobId } })
     return NextResponse.json({ success: true, data: null })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

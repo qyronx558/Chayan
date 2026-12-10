@@ -10,6 +10,7 @@ import { requireAction } from "@/lib/admin/access"
 import { validateJobLocation } from "@/lib/locations-server"
 import { normalizeOptionalId, normalizeRequiredId, findMissingRelation, missingRelationResponse, prismaRelationErrorResponse } from "@/lib/relations"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(
   request: NextRequest,
@@ -28,10 +29,7 @@ export async function GET(
 
     return publicApiResponse({ success: true, data: job }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch job")
   }
 }
 
@@ -169,10 +167,7 @@ export async function PUT(
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)
     if (friendly) return friendly
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update job")
   }
 }
 
@@ -225,9 +220,6 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete job")
   }
 }

@@ -5,6 +5,7 @@ import { isAdmin, isSuperAdmin } from "@/lib/roles";
 import { REVIEWABLE_META, staffAudit, type ReviewableEntity } from "@/lib/moderation";
 import { can } from "@/lib/admin/access";
 import { revalidatePublicContent } from "@/lib/cache";
+import { toErrorResponse } from "@/lib/errors";
 
 const MODULES = Object.keys(REVIEWABLE_META) as ReviewableEntity[];
 
@@ -193,9 +194,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Bulk action failed" },
-      { status: 500 }
-    );
+    return toErrorResponse(error, "Bulk action failed");
   }
 }

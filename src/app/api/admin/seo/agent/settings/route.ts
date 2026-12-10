@@ -43,7 +43,6 @@ export async function PATCH(req: NextRequest) {
     })
     return NextResponse.json({ success: true, settings })
   } catch (e) {
-    if (e instanceof Error && /autopilot|approval/.test(e.message)) return badRequest(e.message)
     return seoError(e, "Could not save settings")
   }
 }

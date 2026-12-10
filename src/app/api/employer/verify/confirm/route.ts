@@ -6,6 +6,7 @@ import { verifyOtpHash, maskEmail, OTP_MAX_ATTEMPTS } from "@/lib/company-otp"
 import { COIN_RULES } from "@/lib/employer-earnings"
 import { slugify } from "@/lib/utils"
 import { writeAuditLog } from "@/lib/moderation"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * Step 2 of inbox-proof verification: code belongs to this user+company+email,
@@ -152,6 +153,6 @@ export async function POST(request: NextRequest) {
         : `Verified ${company?.name || "company"} - enrolled in coin rewards pilot`,
     })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

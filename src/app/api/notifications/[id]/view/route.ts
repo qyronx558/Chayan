@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -16,9 +17,6 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to record view" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to record view")
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { cacheControl } from "@/lib/cache"
 import { runSearch } from "@/lib/search-engine"
 import { SEARCH_KINDS, type SearchKind, type SearchSort } from "@/lib/search-types"
+import { toErrorResponse } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 
@@ -25,9 +26,6 @@ export async function GET(req: NextRequest) {
       headers: { "Cache-Control": cacheControl("search") },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Search failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Search failed")
   }
 }

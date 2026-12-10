@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * GET ?country=IN → cities with openings in that country, busiest first
@@ -20,6 +21,6 @@ export async function GET(request: NextRequest) {
       GROUP BY "city" ORDER BY COUNT(*) DESC, "city" ASC LIMIT 500`
     return publicApiResponse({ success: true, data: rows.map((r) => ({ name: r.v, count: Number(r.n) })) }, "private")
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to fetch cities" }, { status: 500 })
+    return toErrorResponse(error, "Failed to fetch cities")
   }
 }

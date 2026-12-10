@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getTrending } from "@/lib/trending/rank"
 import { TRENDING_MODULES, type TrendingModule } from "@/lib/trending/config"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 
@@ -29,9 +30,6 @@ export async function GET(request: NextRequest) {
     const result = await getTrending(moduleParam, limit)
     return publicApiResponse({ success: true, module: moduleParam, ...result }, "search")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load trending" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load trending")
   }
 }

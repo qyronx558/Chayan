@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isSchemaMismatchError } from "@/lib/prisma-errors"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 const db = prisma as unknown as Record<string, never> & {
   user: {
@@ -165,10 +166,7 @@ export async function GET() {
     }
     return NextResponse.json({ success: true, data })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch profile" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch profile")
   }
 }
 
@@ -202,9 +200,6 @@ export async function DELETE(request: Request) {
     await (prisma.user.delete({ where: { id: session.user.id } }) as Promise<unknown>).catch(() => undefined)
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete account" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete account")
   }
 }

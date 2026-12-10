@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/roles"
 import { notifyUsers, existingNotificationHrefs } from "@/lib/notifications"
 import { sendNotificationSMS } from "@/lib/sms"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -44,10 +45,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch notifications" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch notifications")
   }
 }
 
@@ -89,9 +87,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: notification }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create notification" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create notification")
   }
 }

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { companySchema } from "@/lib/validations"
 import { isAdmin } from "@/lib/roles"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,10 +18,7 @@ export async function GET(request: NextRequest) {
     })
     return publicApiResponse({ success: true, data: companies }, "private")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch companies" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch companies")
   }
 }
 
@@ -40,9 +38,6 @@ export async function POST(request: NextRequest) {
     const company = await prisma.company.create({ data: validation.data })
     return NextResponse.json({ success: true, data: company }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create company" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create company")
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { v2 as cloudinary } from "cloudinary"
+import { toErrorResponse } from "@/lib/errors"
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -48,9 +49,6 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json({ success: true, url: result.secure_url })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Banner upload failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Banner upload failed")
   }
 }

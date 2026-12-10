@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { CACHE_TAGS, publicApiResponse, revalidateTags } from "@/lib/cache"
 import { categorySchema } from "@/lib/validations"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(
   request: NextRequest,
@@ -24,10 +25,7 @@ export async function GET(
 
     return publicApiResponse({ success: true, data: category }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch category" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch category")
   }
 }
 
@@ -67,10 +65,7 @@ export async function PUT(
     revalidateTags([CACHE_TAGS.taxonomy])
     return NextResponse.json({ success: true, data: category })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update category" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update category")
   }
 }
 
@@ -98,9 +93,6 @@ export async function DELETE(
     revalidateTags([CACHE_TAGS.taxonomy])
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete category" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete category")
   }
 }

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { parseResumeBuffer } from "@/lib/resume-parser"
 import { extractLocations } from "@/lib/skills"
+import { toErrorResponse } from "@/lib/errors"
 
 const ALLOWED = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
 const MAX_SIZE = 5 * 1024 * 1024
@@ -67,10 +68,7 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to process resume" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to process resume")
   }
 }
 
@@ -99,10 +97,7 @@ export async function GET() {
       },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch resume" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch resume")
   }
 }
 
@@ -120,9 +115,6 @@ export async function DELETE() {
     await audit(session.user.id, session.user.role, `Resume removed (${existing.fileName})`)
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to remove resume" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to remove resume")
   }
 }

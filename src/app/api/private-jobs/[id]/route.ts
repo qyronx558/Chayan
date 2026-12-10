@@ -15,6 +15,7 @@ import { dedupeHash } from "@/lib/private-jobs/normalize"
 import { canViewContent } from "@/lib/public-visibility"
 import { normalizeOptionalId, findMissingRelation, missingRelationResponse, prismaRelationErrorResponse } from "@/lib/relations"
 import { noStoreResponse, publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -32,10 +33,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
     return job.moderation === "APPROVED" ? publicApiResponse({ success: true, data: job }, "private") : noStoreResponse({ success: true, data: job })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch private job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch private job")
   }
 }
 
@@ -129,10 +127,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)
     if (friendly) return friendly
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update private job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update private job")
   }
 }
 
@@ -165,9 +160,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete private job" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete private job")
   }
 }
