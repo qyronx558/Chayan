@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { toErrorResponse } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,6 @@ export async function GET(req: NextRequest) {
     await store.webVitalEvent.deleteMany({ where: { createdAt: { lt: cutoff } } }).catch(() => null);
     return NextResponse.json({ success: true, date: prev.toISOString(), views: events.length });
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Rollup failed" }, { status: 500 });
+    return toErrorResponse(e, "Rollup failed");
   }
 }

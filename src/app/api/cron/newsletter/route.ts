@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { runNewsletterDigest } from "@/lib/newsletter-digest"
+import { toErrorResponse } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 
@@ -34,9 +35,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, ...result })
   } catch (error) {
     console.error("[newsletter-cron] failed:", error)
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Digest failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Digest failed")
   }
 }

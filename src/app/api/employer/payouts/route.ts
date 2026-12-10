@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { maskUpi, COIN_RULES, coinsToPaise } from "@/lib/employer-earnings"
+import { toErrorResponse } from "@/lib/errors"
 
 const accountSchema = z.object({
   upiId: z.string().trim().min(3).max(100).regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, "Enter a valid UPI ID (name@bank)"),
@@ -30,7 +31,7 @@ export async function GET() {
       },
     })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }
 
@@ -48,7 +49,7 @@ export async function PUT(request: NextRequest) {
     })
     return NextResponse.json({ success: true, data: { upiMasked: maskUpi(account.upiId) } })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }
 
@@ -87,6 +88,6 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json({ success: true, data: { id: req.id } }, { status: 201 })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

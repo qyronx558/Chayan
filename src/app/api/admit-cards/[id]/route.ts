@@ -8,6 +8,7 @@ import { staffAudit } from "@/lib/moderation"
 import { publicApiResponse, revalidatePublicContent } from "@/lib/cache"
 import { requireAction } from "@/lib/admin/access"
 import { normalizeOptionalId, normalizeRequiredId, normalizeOptionalText, findMissingRelation, missingRelationResponse, prismaRelationErrorResponse } from "@/lib/relations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(
   request: NextRequest,
@@ -26,10 +27,7 @@ export async function GET(
 
     return publicApiResponse({ success: true, data: admitCard }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch admit card" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch admit card")
   }
 }
 
@@ -112,10 +110,7 @@ export async function PUT(
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)
     if (friendly) return friendly
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update admit card" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update admit card")
   }
 }
 
@@ -160,9 +155,6 @@ export async function DELETE(
     revalidatePublicContent("admit-card", existing.slug)
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete admit card" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete admit card")
   }
 }

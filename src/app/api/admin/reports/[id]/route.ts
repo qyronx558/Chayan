@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -13,6 +14,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const item = await prisma.jobReport.update({ where: { id }, data: { status: action as never } })
     return NextResponse.json({ success: true, data: item })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { moduleDb } from "@/lib/admin/dashboard-server"
 import { MODULE_CATALOG, type LibraryPayload } from "@/components/admin/dashboard/types"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET() {
   try {
@@ -40,9 +41,6 @@ export async function GET() {
     }
     return NextResponse.json({ success: true, data })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load library" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load library")
   }
 }

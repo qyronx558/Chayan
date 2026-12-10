@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { toErrorResponse } from "@/lib/errors"
 import { requireSuperAdmin } from "@/lib/location-api"
 import { writeAuditLog } from "@/lib/moderation"
 import { loadSeoCredentials } from "./credentials"
@@ -18,8 +19,7 @@ export function seoError(e: unknown, fallback = "Request failed") {
   if (code === "P2021" || code === "P2022") {
     return NextResponse.json({ success: false, error: "SEO tables are missing - run `npx prisma migrate deploy` first.", migrate: true }, { status: 503 })
   }
-  if (code === "P2025") return NextResponse.json({ success: false, error: "Not found" }, { status: 404 })
-  return NextResponse.json({ success: false, error: e instanceof Error ? e.message : fallback }, { status: 500 })
+  return toErrorResponse(e, fallback)
 }
 
 export function badRequest(message: string) {

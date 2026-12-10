@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { formatDate } from "@/lib/utils"
+import { toErrorResponse } from "@/lib/errors"
 
 interface Option {
   value: string
@@ -113,9 +114,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: options })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch options" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch options")
   }
 }

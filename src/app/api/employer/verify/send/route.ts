@@ -10,6 +10,7 @@ import {
 import { normalizeWebsite } from "@/lib/companies"
 import { sendCompanyVerificationOtp } from "@/lib/email"
 import { writeAuditLog } from "@/lib/moderation"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * Step 1 of inbox-proof verification: validate ownership intent + send OTP.
@@ -115,6 +116,6 @@ export async function POST(request: NextRequest) {
       message: `6-digit code sent to ${maskEmail(workEmail)}`,
     })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

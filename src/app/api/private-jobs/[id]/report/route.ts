@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { jobReportSchema } from "@/lib/validations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -29,6 +30,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await prisma.privateJob.update({ where: { id }, data: { trustScore: { decrement: 5 } } }).catch(() => {})
     return NextResponse.json({ success: true, data: report }, { status: 201 })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

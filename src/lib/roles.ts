@@ -1,3 +1,5 @@
+import { UserFacingError } from "@/lib/user-facing-error"
+
 export type Role = "USER" | "ADMIN" | "SUPER_ADMIN"
 
 export const isSuperAdmin = (role?: string | null): boolean => role === "SUPER_ADMIN"
@@ -34,9 +36,7 @@ export function resolveContentScope(
 ): { createdById?: string } {
   if (scope === "all") {
     if (role !== "SUPER_ADMIN") {
-      const err = new Error("Only super admins can view all content")
-      ;(err as Error & { status?: number }).status = 403
-      throw err
+      throw new UserFacingError("Only super admins can view all content", 403)
     }
     if (createdById) return { createdById }
     return {}

@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { publicApiResponse } from "@/lib/cache"
 import { countryName } from "@/lib/private-jobs/geo"
+import { toErrorResponse } from "@/lib/errors"
 
 /** Facet options for the private-jobs filters. Aggregated in the database, never row by row. */
 const LIVE = Prisma.sql`"status" = 'ACTIVE' AND "moderation" = 'APPROVED'`
@@ -60,9 +60,6 @@ export async function GET() {
       "private"
     )
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch filters" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch filters")
   }
 }

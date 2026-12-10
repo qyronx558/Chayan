@@ -3,6 +3,7 @@ import { revalidatePublicContent } from "@/lib/cache"
 import { pingIndexNow } from "./indexnow"
 import { MODEL } from "./entities"
 import { SEO_CONTENT_KIND, seoPath, type SeoEntityType } from "./types"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * Central content operations: internal-link chain gaps, freshness queue, refresh
@@ -52,7 +53,7 @@ const LINKABLE = { RESULT: "result", ADMIT_CARD: "admitCard", ANSWER_KEY: "answe
 
 export async function linkToJob(kind: keyof typeof LINKABLE, id: string, jobId: string) {
   const job = await prisma.job.findUnique({ where: { id: jobId }, select: { id: true, slug: true } })
-  if (!job) throw new Error("Job not found")
+  if (!job) throw new UserFacingError("Job not found", 404)
   const model = prisma[LINKABLE[kind]] as unknown as { update: (a: unknown) => Promise<{ slug: string }> }
   const row = await model.update({ where: { id }, data: { jobId }, select: { slug: true } })
   revalidatePublicContent(SEO_CONTENT_KIND[kind], row.slug)

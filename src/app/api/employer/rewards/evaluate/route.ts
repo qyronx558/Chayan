@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { evaluateCompanyMilestones } from "@/lib/employer-earnings"
+import { toErrorResponse } from "@/lib/errors"
 
 /** Re-check milestones for the caller's verified companies (idempotent). */
 export async function POST(request: NextRequest) {
@@ -31,6 +32,6 @@ export async function POST(request: NextRequest) {
       message: total > 0 ? `${total} coins submitted for review` : "No new milestones yet",
     })
   } catch (e) {
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Failed" }, { status: 500 })
+    return toErrorResponse(e, "Failed")
   }
 }

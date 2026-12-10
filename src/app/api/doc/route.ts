@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { openOfficialPdf, resolveDocTarget } from "@/lib/doc-proxy"
 import { sanitizeDownloadFilename } from "@/lib/apply-room"
 import { frameErrorHtml, FRAME_ERROR_HEADERS } from "@/lib/proxy"
+import { errorStatus, publicErrorMessage } from "@/lib/errors"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
@@ -45,15 +46,8 @@ export async function GET(req: NextRequest) {
     if (length !== null) headers["Content-Length"] = String(length)
     return new NextResponse(stream, { status: 200, headers })
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Document failed"
-    const status =
-      message === "Blocked address" || message === "Invalid URL"
-        ? 400
-        : message === "Document too large"
-          ? 413
-          : message === "Document is not a PDF" || message === "Empty document"
-            ? 415
-            : 502
+    const message = publicErrorMessage(err, "Could not load the document", "doc route")
+    const status = errorStatus(err, 502)
     return new NextResponse(frameErrorHtml(message, target.toString()), { status, headers: FRAME_ERROR_HEADERS })
   }
 }

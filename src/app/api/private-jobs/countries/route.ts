@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { publicApiResponse } from "@/lib/cache"
 import { allCountries, countryName } from "@/lib/private-jobs/geo"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * GET → every country for pickers: those already used by jobs first (with
@@ -19,6 +19,6 @@ export async function GET() {
     const data = [...iso, ...custom].sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.name.localeCompare(b.name))
     return publicApiResponse({ success: true, data }, "private")
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to fetch countries" }, { status: 500 })
+    return toErrorResponse(error, "Failed to fetch countries")
   }
 }

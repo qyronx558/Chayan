@@ -36,7 +36,7 @@ describe("GET /api/categories", () => {
     })
     const res = await GET()
     expect(res.status).toBe(500)
-    expect(await res.json()).toEqual({ success: false, error: "db down" })
+    expect(await res.json()).toEqual({ success: false, error: "Failed to fetch categories" })
   })
 })
 

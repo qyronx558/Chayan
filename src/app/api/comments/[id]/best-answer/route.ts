@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -50,9 +51,6 @@ export async function POST(_request: NextRequest, { params }: Params) {
 
     return NextResponse.json({ success: true, data: { isBestAnswer: !reply.isBestAnswer } })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to mark best answer" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to mark best answer")
   }
 }

@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio"
 import { htmlToText } from "@/lib/private-jobs/html-text"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * Adapters for companies' official public job-board APIs. These endpoints are
@@ -37,9 +38,10 @@ export interface FeedPosting {
   experienceHint?: string | null
 }
 
-export class FeedError extends Error {
-  constructor(message: string, readonly status?: number) {
-    super(message)
+/** A feed failure with a message written for admins. Status defaults to 502 (upstream problem). */
+export class FeedError extends UserFacingError {
+  constructor(message: string, status = 502) {
+    super(message, status)
     this.name = "FeedError"
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/analytics/guards";
 import { getAnalytics } from "@/lib/analytics/service";
 import { parseRangeKey } from "@/lib/analytics/types";
+import { toErrorResponse } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -33,9 +34,6 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (e) {
-    return NextResponse.json(
-      { success: false, error: e instanceof Error ? e.message : "Export failed" },
-      { status: 500 }
-    );
+    return toErrorResponse(e, "Export failed");
   }
 }

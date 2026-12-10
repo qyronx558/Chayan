@@ -1,6 +1,7 @@
 import { normalizeExternalUrl } from "@/lib/apply-room"
 import { documentSources } from "@/lib/official-mirrors"
 import { validateProxyTarget, safeFetch, browserHeaders } from "@/lib/proxy"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 export const DOC_MAX_BYTES = 40 * 1024 * 1024
 /** Time allowed for the official server to start answering (government servers can be slow). */
@@ -44,7 +45,13 @@ export async function openOfficialPdf(url: URL): Promise<OfficialPdf> {
       if (err instanceof Error && (err.message === "Blocked address" || err.message === "Document too large")) throw err
     }
   }
-  throw lastError instanceof Error ? lastError : new Error("Document failed")
+  throw lastError instanceof Error ? lastError : new UserFacingError("Document failed", 502)
+}
+
+function docFailStatus(message: string): number {
+  if (message === "Document too large") return 413
+  if (message === "Document is not a PDF" || message === "Empty document") return 415
+  return 502
 }
 
 async function openOne(url: URL, headerTimeoutMs: number, startedAt: number): Promise<OfficialPdf> {
@@ -54,7 +61,7 @@ async function openOne(url: URL, headerTimeoutMs: number, startedAt: number): Pr
     clearTimeout(timer)
     await reader?.cancel().catch(() => {})
     controller.abort()
-    throw new Error(message)
+    throw new UserFacingError(message, docFailStatus(message))
   }
 
   let res: Response
@@ -67,7 +74,7 @@ async function openOne(url: URL, headerTimeoutMs: number, startedAt: number): Pr
     }))
   } catch (err) {
     clearTimeout(timer)
-    if (controller.signal.aborted) throw new Error("Official site took too long to respond")
+    if (controller.signal.aborted) throw new UserFacingError("Official site took too long to respond", 502)
     throw err
   }
 
@@ -137,7 +144,7 @@ async function openOne(url: URL, headerTimeoutMs: number, startedAt: number): Pr
           return
         }
         sent += value.byteLength
-        if (sent > DOC_MAX_BYTES) throw new Error("Document too large")
+        if (sent > DOC_MAX_BYTES) throw new UserFacingError("Document too large", 413)
         ctrl.enqueue(value)
       } catch (err) {
         clearTimeout(timer)
@@ -156,6 +163,6 @@ async function openOne(url: URL, headerTimeoutMs: number, startedAt: number): Pr
 
 export function resolveDocTarget(raw: string | null | undefined): URL {
   const normalized = normalizeExternalUrl(raw)
-  if (!normalized) throw new Error("Invalid URL")
+  if (!normalized) throw new UserFacingError("Invalid URL", 400)
   return validateProxyTarget(normalized)
 }

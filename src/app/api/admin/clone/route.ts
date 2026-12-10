@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin, isSuperAdmin } from "@/lib/roles";
 import { REVIEWABLE_META, defaultModerationForRole, writeAuditLog, type ReviewableEntity } from "@/lib/moderation";
 import { revalidatePublicContent } from "@/lib/cache";
+import { toErrorResponse } from "@/lib/errors";
 
 /**
  * Generic clone/duplicate for all reviewable modules.
@@ -77,9 +78,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: created }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Clone failed" },
-      { status: 500 }
-    );
+    return toErrorResponse(error, "Clone failed");
   }
 }

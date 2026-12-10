@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"
 import { handFont } from "@/components/home/fonts"
 import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
 
+const LOAD_ERROR = "Could not load this section. Please try again."
+
 /*
  * Popular exams on a coaching-centre blackboard: green slate in a wooden
  * frame, everything written in chalk, the top three underlined by the
@@ -49,7 +51,7 @@ export function PopularExams({ className }: { className?: string }) {
     setError("")
 
     const examRes = await fetch(withDataVersion("/api/exams?sort=trending", dataVersion))
-    const examJson = await examRes.json()
+    const examJson = await examRes.json().catch(() => ({ success: false }))
 
     if (examJson.success && examJson.data.length > 0) {
      setItems(examJson.data.map((e: ExamItem) => ({ kind: "exam" as const, exam: e })))
@@ -57,7 +59,7 @@ export function PopularExams({ className }: { className?: string }) {
     }
 
     const catRes = await fetch("/api/categories")
-    const catJson = await catRes.json()
+    const catJson = await catRes.json().catch(() => ({ success: false }))
     if (!catJson.success) throw new Error(catJson.error || "Failed to fetch categories")
 
     const cats: CategoryItem[] = catJson.data
@@ -66,7 +68,8 @@ export function PopularExams({ className }: { className?: string }) {
      .sort((a, b) => b._count.job - a._count.job)
     setItems(withJobs.map((c) => ({ kind: "category" as const, category: c })))
    } catch (err) {
-    setError(err instanceof Error ? err.message : "Something went wrong")
+    console.error(err)
+    setError(LOAD_ERROR)
    } finally {
     setLoading(false)
    }

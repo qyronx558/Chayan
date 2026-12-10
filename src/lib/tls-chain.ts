@@ -3,6 +3,7 @@ import tls from "node:tls"
 import zlib from "node:zlib"
 import { Readable } from "node:stream"
 import { X509Certificate } from "node:crypto"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * Many official portals are misconfigured: they send only their own
@@ -125,7 +126,7 @@ export async function fetchWithRepairedChain(
     })
   }
   const intermediates = await pending
-  if (intermediates.length === 0) throw new Error("Official site has an invalid security certificate")
+  if (intermediates.length === 0) throw new UserFacingError("Official site has an invalid security certificate", 502)
 
   const headers: Record<string, string> = { "accept-encoding": "gzip, deflate, br" }
   new Headers(init.headers).forEach((value, name) => {

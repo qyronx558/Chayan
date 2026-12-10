@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
  * API keys for the SEO panel, saved by a super admin in Admin → SEO → Settings instead
@@ -120,7 +121,7 @@ export async function credentialStatus() {
 
 async function readStored(): Promise<Stored> {
   const key = secretKey()
-  if (!key) throw new Error("Set CRON_SECRET on the server first: it is used to encrypt saved keys.")
+  if (!key) throw new UserFacingError("Set CRON_SECRET on the server first: it is used to encrypt saved keys.", 503)
   const row = await prisma.seoSettings.findUnique({ where: { id: "default" }, select: { credentials: true } })
   const stored = row?.credentials as Stored | null
   // Keys encrypted with another secret are unreadable: start over rather than mixing.

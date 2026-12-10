@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { toErrorResponse } from "@/lib/errors"
 import { auth } from "@/lib/auth"
 import { isSuperAdmin } from "@/lib/roles"
 
@@ -38,8 +39,5 @@ export function locationConflictResponse(error: unknown, entity: "State" | "Dist
 }
 
 export function serverError(error: unknown, fallback: string) {
-  return NextResponse.json(
-    { success: false, error: error instanceof Error ? error.message : fallback },
-    { status: 500 }
-  )
+  return toErrorResponse(error, fallback)
 }

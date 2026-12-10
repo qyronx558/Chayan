@@ -3,6 +3,7 @@ import { cacheControl } from "@/lib/cache"
 import { prisma } from "@/lib/prisma"
 import { runSearch } from "@/lib/search-engine"
 import type { SearchHit, SearchKind } from "@/lib/search-types"
+import { toErrorResponse } from "@/lib/errors"
 
 const searchSelect = {
   id: true,
@@ -150,9 +151,6 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Search failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Search failed")
   }
 }

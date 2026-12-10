@@ -14,7 +14,6 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     await revertProposal(id, g.user.id)
     return NextResponse.json({ success: true })
   } catch (e) {
-    if (e instanceof Error && !(e as { code?: string }).code) return NextResponse.json({ success: false, error: e.message }, { status: 400 })
     return seoError(e, "Could not revert")
   }
 }

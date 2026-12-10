@@ -10,6 +10,7 @@ import {
   importTaxonomy,
   type BulkRowError,
 } from "@/lib/bulk-upload/import"
+import { toErrorResponse } from "@/lib/errors"
 
 async function checkSuperAdmin(): Promise<NextResponse | null> {
   const session = await auth()
@@ -90,9 +91,6 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (e) {
-    return NextResponse.json(
-      { success: false, error: e instanceof Error ? e.message : "Bulk import failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(e, "Bulk import failed")
   }
 }

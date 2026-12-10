@@ -5,6 +5,7 @@ import { featuredItemSchema } from "@/lib/validations"
 import { isSuperAdmin } from "@/lib/roles"
 import { z } from "zod"
 import { revalidatePublicContent } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 const patchSchema = z
   .object({
@@ -54,10 +55,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({ success: true, data: item })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update featured item" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update featured item")
   }
 }
 
@@ -74,9 +72,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete featured item" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete featured item")
   }
 }

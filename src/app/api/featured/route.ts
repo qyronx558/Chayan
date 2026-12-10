@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { featuredItemSchema } from "@/lib/validations"
 import { isSuperAdmin } from "@/lib/roles"
 import { publicApiResponse, revalidatePublicContent } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET() {
   try {
@@ -20,10 +21,7 @@ export async function GET() {
     })
     return publicApiResponse({ success: true, data: items }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch featured items" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch featured items")
   }
 }
 
@@ -57,9 +55,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: item }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create featured item" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create featured item")
   }
 }

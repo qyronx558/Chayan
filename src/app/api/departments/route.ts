@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { CACHE_TAGS, publicApiResponse, revalidateTags } from "@/lib/cache"
 import { departmentSchema } from "@/lib/validations"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET() {
   try {
@@ -18,10 +19,7 @@ export async function GET() {
     })
     return publicApiResponse({ success: true, data: departments }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch departments" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch departments")
   }
 }
 
@@ -61,9 +59,6 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       )
     }
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create department" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create department")
   }
 }

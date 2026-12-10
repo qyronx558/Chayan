@@ -8,6 +8,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
 
+const LOAD_ERROR = "Could not load this section. Please try again."
+
 interface JobItem {
  id: string
  title: string
@@ -49,8 +51,8 @@ export function JobsByDepartment({ className }: { className?: string }) {
      fetch("/api/departments"),
      fetch(withDataVersion("/api/jobs?limit=100", dataVersion)),
     ])
-    const deptJson = await deptRes.json()
-    const jobsJson = await jobsRes.json()
+    const deptJson = await deptRes.json().catch(() => ({ success: false }))
+    const jobsJson = await jobsRes.json().catch(() => ({ success: false }))
     if (!deptJson.success) throw new Error(deptJson.error || "Failed to fetch departments")
     if (!jobsJson.success) throw new Error(jobsJson.error || "Failed to fetch jobs")
     setDepartments(deptJson.data)
@@ -69,7 +71,8 @@ export function JobsByDepartment({ className }: { className?: string }) {
     }))
     setJobs(mapped)
    } catch (err) {
-    setError(err instanceof Error ? err.message : "Something went wrong")
+    console.error(err)
+    setError(LOAD_ERROR)
    } finally {
     setLoading(false)
    }

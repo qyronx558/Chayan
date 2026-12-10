@@ -47,15 +47,16 @@ export function Newsletter({
    })
 
    if (!res.ok) {
-    const data = await res.json()
-    throw new Error(data.error || "Subscription failed")
+    const data = await res.json().catch(() => null)
+    throw new Error(typeof data?.error === "string" ? data.error : "Subscription failed. Please try again.")
    }
 
    setSubscribed(true)
    setEmail("")
    toast("Successfully subscribed to newsletter!", "success")
   } catch (err) {
-   const message = err instanceof Error ? err.message : "Something went wrong"
+   // A network failure throws a TypeError ("Failed to fetch"); only show messages we wrote.
+   const message = err instanceof Error && !(err instanceof TypeError) ? err.message : "Could not reach the server. Please try again."
    setError(message)
    toast(message, "destructive")
   } finally {

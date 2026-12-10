@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { profileSchema, roleUpdateSchema } from "@/lib/validations"
 import { writeAuditLog } from "@/lib/moderation"
 import { invalidateAuthState } from "@/lib/auth-state"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(
   request: NextRequest,
@@ -54,10 +55,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: user })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch user" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch user")
   }
 }
 
@@ -170,10 +168,7 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: user })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update user" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update user")
   }
 }
 
@@ -214,9 +209,6 @@ export async function DELETE(
     invalidateAuthState(id)
     return NextResponse.json({ success: true, message: "User deleted" })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete user" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete user")
   }
 }

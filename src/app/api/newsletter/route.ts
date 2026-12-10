@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { sendNewsletterWelcome } from "@/lib/email"
 import { prisma } from "@/lib/prisma"
 import { clientIp, ipRules, rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,9 +36,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, message: "Subscribed successfully!" })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Subscription failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Subscription failed")
   }
 }

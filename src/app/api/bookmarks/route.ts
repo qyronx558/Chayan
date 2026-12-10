@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { bookmarkSchema } from "@/lib/validations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -38,10 +39,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch bookmarks" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch bookmarks")
   }
 }
 
@@ -98,10 +96,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: bookmark }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create bookmark" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create bookmark")
   }
 }
 
@@ -132,9 +127,6 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete bookmark" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete bookmark")
   }
 }

@@ -1,3 +1,5 @@
+import { UserFacingError } from "@/lib/user-facing-error";
+
 export type StaffRole = "ADMIN" | "SUPER_ADMIN";
 
 export type ListModuleKey =
@@ -80,12 +82,10 @@ export function can(role: string | null | undefined, module: ListModuleKey, acti
   return LIST_PERMISSIONS[r][module].includes(action);
 }
 
-export type ForbiddenError = Error & { status: 403 };
+export type ForbiddenError = UserFacingError & { status: 403 };
 
 export function forbidden(message = "Forbidden"): ForbiddenError {
-  const err = new Error(message) as ForbiddenError;
-  err.status = 403;
-  return err;
+  return new UserFacingError(message, 403) as ForbiddenError;
 }
 
 export function requireAction(

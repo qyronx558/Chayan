@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * Live numbers for the private-jobs "Discover" panel: market pulse, counts for
@@ -65,9 +65,6 @@ export async function GET() {
       "private"
     )
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load highlights" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load highlights")
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { v2 as cloudinary } from "cloudinary"
 import { MAX_IMAGE_BYTES } from "@/lib/discussion"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function POST(request: NextRequest) {
   try {
@@ -42,9 +43,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: { url: result.secure_url } })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Image upload failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Image upload failed")
   }
 }

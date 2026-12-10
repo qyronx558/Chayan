@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isSchemaMismatchError } from "@/lib/prisma-errors"
 import { v2 as cloudinary } from "cloudinary"
+import { toErrorResponse } from "@/lib/errors"
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -71,10 +72,7 @@ export async function POST(request: NextRequest) {
     await audit(session.user.id, session.user.role, "Profile photo updated")
     return NextResponse.json({ success: true, url: result.secure_url, publicId: result.public_id })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Avatar upload failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Avatar upload failed")
   }
 }
 
@@ -100,9 +98,6 @@ export async function DELETE() {
     await audit(session.user.id, session.user.role, "Profile photo removed")
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to remove avatar" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to remove avatar")
   }
 }

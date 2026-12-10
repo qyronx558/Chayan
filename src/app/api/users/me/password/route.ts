@@ -6,6 +6,7 @@ import { z } from "zod"
 import { compare, hash } from "bcryptjs"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
 import { invalidateAuthState } from "@/lib/auth-state"
+import { toErrorResponse } from "@/lib/errors"
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -70,9 +71,6 @@ export async function PUT(request: NextRequest) {
     } catch { /* ignore */ }
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to change password" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to change password")
   }
 }

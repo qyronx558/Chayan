@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { toErrorResponse } from "@/lib/errors"
 
 const AUTO_HIDE_THRESHOLD = 3
 
@@ -34,9 +35,6 @@ export async function POST(_request: NextRequest, { params }: Params) {
       data: { reported: true, autoHidden: updated.status === "PENDING_REVIEW" },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to report comment" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to report comment")
   }
 }

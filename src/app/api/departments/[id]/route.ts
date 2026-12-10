@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { CACHE_TAGS, publicApiResponse, revalidateTags } from "@/lib/cache"
 import { departmentSchema } from "@/lib/validations"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(
   request: NextRequest,
@@ -25,10 +26,7 @@ export async function GET(
 
     return publicApiResponse({ success: true, data: department }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch department" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch department")
   }
 }
 
@@ -79,10 +77,7 @@ export async function PUT(
         { status: 409 }
       )
     }
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update department" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update department")
   }
 }
 
@@ -133,9 +128,6 @@ export async function DELETE(
     revalidateTags([CACHE_TAGS.taxonomy])
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete department" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete department")
   }
 }

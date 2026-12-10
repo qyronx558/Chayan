@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { parseBody, requireSecret } from "@/lib/ingest/auth"
 import { ingestBatchSchema } from "@/lib/ingest/schema"
 import { ingestBatch } from "@/lib/ingest/service"
+import { toErrorResponse } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -21,6 +22,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, results })
   } catch (e) {
     console.error("[ingest] batch failed", e)
-    return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Ingest failed" }, { status: 500 })
+    return toErrorResponse(e, "Ingest failed")
   }
 }

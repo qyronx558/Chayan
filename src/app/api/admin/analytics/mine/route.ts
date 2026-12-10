@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getMine } from "@/lib/analytics/service";
 import { cacheHeaders, cached, requireStaff } from "@/lib/analytics/guards";
 import { parseRangeKey } from "@/lib/analytics/types";
+import { toErrorResponse } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +14,6 @@ export async function GET(request: NextRequest) {
     const data = await cached(`analytics:mine:${session.user.id}:${range}`, 60_000, () => getMine(session.user.id, range));
     return NextResponse.json({ success: true, data }, { headers: cacheHeaders() });
   } catch (e) {
-    return NextResponse.json(
-      { success: false, error: e instanceof Error ? e.message : "Failed to load" },
-      { status: 500 }
-    );
+    return toErrorResponse(e, "Failed to load");
   }
 }

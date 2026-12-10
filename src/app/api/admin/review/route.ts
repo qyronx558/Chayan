@@ -8,6 +8,7 @@ import {
   isReviewableEntity,
   reviewContent,
 } from "@/lib/moderation"
+import { toErrorResponse, publicErrorMessage } from "@/lib/errors"
 
 /**
  * Super-admin content verification queue - ADMIN uploads only (never SUPER_ADMIN's own).
@@ -80,10 +81,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch review queue" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch review queue")
   }
 }
 
@@ -120,14 +118,11 @@ export async function POST(request: NextRequest) {
     } catch (e) {
       const status = (e as Error & { status?: number }).status ?? 500
       return NextResponse.json(
-        { success: false, error: e instanceof Error ? e.message : "Review failed" },
+        { success: false, error: publicErrorMessage(e, "Review failed") },
         { status }
       )
     }
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Review failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Review failed")
   }
 }

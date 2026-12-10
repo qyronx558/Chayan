@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { MIGRATION_REQUIRED_MESSAGE, isSchemaMismatchError } from "@/lib/prisma-errors"
 import { randomBytes } from "crypto"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
+import { toErrorResponse } from "@/lib/errors"
 
 const db = prisma as unknown as {
   user: {
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     if (isSchemaMismatchError(error)) {
       return NextResponse.json({ success: false, error: MIGRATION_REQUIRED_MESSAGE }, { status: 503 })
     }
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to request email change" }, { status: 500 })
+    return toErrorResponse(error, "Failed to request email change")
   }
 }
 
@@ -91,6 +92,6 @@ export async function PUT(request: NextRequest) {
     if (isSchemaMismatchError(error)) {
       return NextResponse.json({ success: false, error: MIGRATION_REQUIRED_MESSAGE }, { status: 503 })
     }
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to confirm email change" }, { status: 500 })
+    return toErrorResponse(error, "Failed to confirm email change")
   }
 }

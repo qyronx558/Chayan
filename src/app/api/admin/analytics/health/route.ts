@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/analytics/guards";
 import { getAnalytics } from "@/lib/analytics/service";
 import { parseRangeKey } from "@/lib/analytics/types";
+import { toErrorResponse } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -31,9 +32,6 @@ export async function POST() {
     );
     return NextResponse.json({ success: true, data: payload.monitoring.health });
   } catch (e) {
-    return NextResponse.json(
-      { success: false, error: e instanceof Error ? e.message : "Health run failed" },
-      { status: 500 }
-    );
+    return toErrorResponse(e, "Health run failed");
   }
 }

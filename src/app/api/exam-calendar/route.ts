@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { cacheControl } from "@/lib/cache"
 import { prisma } from "@/lib/prisma"
 import { parseFlexibleDate, monthRange, toMonthKey, humanizeKey } from "@/lib/dates"
+import { toErrorResponse } from "@/lib/errors"
 
 
 
@@ -169,9 +170,6 @@ export async function GET(request: NextRequest) {
       { headers: { "Cache-Control": cacheControl("gov") } }
     )
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch exam calendar" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch exam calendar")
   }
 }

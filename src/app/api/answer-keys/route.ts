@@ -14,6 +14,7 @@ import { normalizeOptionalId, normalizeRequiredId, normalizeOptionalText, findMi
 import { CANDIDATE_POOL_SIZE } from "@/lib/trending/config"
 import { rankCandidateList, type AnyItem } from "@/lib/trending/rank"
 import { parsePostedWithin, postedSince } from "@/lib/listing-filters"
+import { toErrorResponse, publicErrorMessage } from "@/lib/errors"
 
 export async function GET(request: NextRequest) {
   try {
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       ;({ isAdminScope } = await applyContentScope(where, searchParams))
     } catch (e) {
       return NextResponse.json(
-        { success: false, error: e instanceof Error ? e.message : "Forbidden" },
+        { success: false, error: publicErrorMessage(e, "Forbidden") },
         { status: scopeErrorStatus(e) }
       )
     }
@@ -130,10 +131,7 @@ export async function GET(request: NextRequest) {
     }
     return isAdminScope ? NextResponse.json(payload) : publicApiResponse(payload, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch answer keys" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch answer keys")
   }
 }
 
@@ -209,9 +207,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)
     if (friendly) return friendly
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to create answer key" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to create answer key")
   }
 }

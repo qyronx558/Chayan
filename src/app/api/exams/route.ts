@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ENTITY_TYPE, FALLBACK_WINDOW_DAYS, TRENDING_WINDOW_DAYS } from "@/lib/trending/config"
 import { jobViewSums, pageViewCounts, windowStart } from "@/lib/trending/queries"
 import { viewTerm } from "@/lib/trending/score"
 import { publicApiResponse } from "@/lib/cache"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * GET /api/exams[?sort=trending]
@@ -90,9 +91,6 @@ export async function GET(request: NextRequest) {
       trending: { fallback, windowDays },
     }, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch exams" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch exams")
   }
 }

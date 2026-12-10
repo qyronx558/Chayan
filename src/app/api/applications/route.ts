@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { applicationSchema } from "@/lib/validations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function GET(_request: NextRequest) {
   try {
@@ -90,10 +91,7 @@ export async function GET(_request: NextRequest) {
 
     return NextResponse.json({ success: true, data, counts })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch applications" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch applications")
   }
 }
 
@@ -151,10 +149,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: application }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to save application" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to save application")
   }
 }
 
@@ -183,10 +178,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to remove application" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to remove application")
   }
 }
 

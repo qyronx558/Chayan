@@ -9,6 +9,7 @@ import { toSlug } from "@/lib/locations"
 import { publicApiResponse, revalidateLocationPages } from "@/lib/cache"
 import { staffAudit } from "@/lib/moderation"
 import { locationConflictResponse, requireSuperAdmin, serverError } from "@/lib/location-api"
+import { toErrorResponse } from "@/lib/errors"
 
 /**
  * GET /api/states
@@ -66,10 +67,7 @@ export async function GET(request?: NextRequest) {
     const body = { success: true, data }
     return wantAll ? NextResponse.json(body) : publicApiResponse(body, "gov")
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to fetch states" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to fetch states")
   }
 }
 

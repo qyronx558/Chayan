@@ -20,6 +20,7 @@ import {
 } from "@/lib/validations"
 import { Prisma } from "@prisma/client"
 import type { BulkModuleId } from "./modules"
+import { publicErrorMessage } from "@/lib/errors"
 
 export interface BulkRowError {
   row: number
@@ -259,7 +260,7 @@ export async function importTaxonomy(
       imported++
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") skipped++
-      else errors.push({ row: excelRow, message: e instanceof Error ? e.message : "Insert failed." })
+      else errors.push({ row: excelRow, message: publicErrorMessage(e, "Insert failed.") })
     }
   }
   return { imported, skipped, errors }
@@ -365,7 +366,7 @@ export async function importContent(
         skipped++
         report(i, { status: "duplicate" })
       } else {
-        const message = e instanceof Error ? e.message : "Insert failed."
+        const message = publicErrorMessage(e, "Insert failed.")
         errors.push({ row: excelRow, message })
         report(i, { status: "error", message })
       }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isAdmin } from "@/lib/roles"
+import { toErrorResponse } from "@/lib/errors"
 
 async function requireAdmin() {
   const session = await auth()
@@ -31,10 +32,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: flagged })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load flagged comments" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load flagged comments")
   }
 }
 
@@ -109,9 +107,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: "Unknown action" }, { status: 400 })
     }
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Admin action failed" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Admin action failed")
   }
 }

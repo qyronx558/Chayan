@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { badRequest, readJson, seoAudit, seoError, seoGuard } from "@/lib/seo/api"
 import { applyProposal, rejectProposal } from "@/lib/seo-agent/apply"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 120
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
           else errors.push(r.error)
         }
       } catch (e) {
-        errors.push(e instanceof Error ? e.message : String(e))
+        errors.push(publicErrorMessage(e, "Could not update this item"))
       }
     }
     await seoAudit(decision === "approve" ? "SEO_AGENT_BULK_APPROVE" : "SEO_AGENT_BULK_REJECT", "SeoAgentProposal", "bulk", g.user.id, { requested: ids.length, done, errors: errors.slice(0, 10) })

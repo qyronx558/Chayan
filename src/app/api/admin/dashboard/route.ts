@@ -14,6 +14,7 @@ import {
   type RecentJobDatum,
   type TrendPoint,
 } from "@/components/admin/dashboard/types"
+import { toErrorResponse } from "@/lib/errors"
 
 const DAY = 86400000
 
@@ -459,9 +460,6 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json({ success: true, data: payload })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load dashboard" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load dashboard")
   }
 }

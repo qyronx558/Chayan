@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client"
 import { staffAudit } from "@/lib/moderation"
 import { requireAction } from "@/lib/admin/access"
 import { normalizeOptionalId, findMissingRelation, missingRelationResponse, prismaRelationErrorResponse } from "@/lib/relations"
+import { toErrorResponse } from "@/lib/errors"
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
@@ -84,10 +85,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)
     if (friendly) return friendly
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to update blog post" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to update blog post")
   }
 }
 
@@ -121,9 +119,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     revalidatePublicContent("blog", existing.slug)
     return NextResponse.json({ success: true, message: "Blog post deleted" })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to delete blog post" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to delete blog post")
   }
 }

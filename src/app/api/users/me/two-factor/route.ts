@@ -5,6 +5,7 @@ import { MIGRATION_REQUIRED_MESSAGE, isSchemaMismatchError } from "@/lib/prisma-
 import { randomBytes } from "crypto"
 import { base32Encode, verifyTOTP } from "@/lib/totp"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
+import { toErrorResponse } from "@/lib/errors"
 
 const db = prisma as unknown as {
   user: {
@@ -41,7 +42,7 @@ export async function GET() {
     const user = await db.user.findUnique({ where: { id: session.user.id }, select: { twoFactorEnabled: true } })
     return NextResponse.json({ success: true, data: { enabled: (user?.["twoFactorEnabled"] as boolean) === true } })
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to load 2FA status" }, { status: 500 })
+    return toErrorResponse(error, "Failed to load 2FA status")
   }
 }
 
@@ -158,7 +159,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Failed to update 2FA" }, { status: 500 })
+    return toErrorResponse(error, "Failed to update 2FA")
   }
 }
 

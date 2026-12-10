@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isSchemaMismatchError } from "@/lib/prisma-errors"
+import { toErrorResponse } from "@/lib/errors"
 
 const db = prisma as unknown as {
   notificationPreference: {
@@ -35,10 +36,7 @@ export async function GET() {
     }
     return NextResponse.json({ success: true, data: prefs })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load preferences" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to load preferences")
   }
 }
 
@@ -91,9 +89,6 @@ export async function PUT(request: NextRequest) {
     } catch { /* ignore */ }
     return NextResponse.json({ success: true, data: prefs })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to save preferences" },
-      { status: 500 }
-    )
+    return toErrorResponse(error, "Failed to save preferences")
   }
 }
