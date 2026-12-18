@@ -20,12 +20,20 @@ import * as publishing from "./articles/how-content-is-published"
 import * as employer from "./articles/employer-studio"
 import * as faq from "./articles/faq"
 import * as glossary from "./articles/glossary"
+import * as readNotification from "./articles/read-a-notification"
+import * as ageRelaxation from "./articles/age-relaxation-and-reservation"
+import * as documentsChecklist from "./articles/documents-checklist"
+import * as examDay from "./articles/exam-day-checklist"
+import * as afterExam from "./articles/after-the-exam"
+import * as salary from "./articles/government-salary-explained"
+import * as fakeOffers from "./articles/spot-fake-job-offers"
 
 /** Date shown as "Last updated" on every guide. Change it when the docs are revised. */
-export const DOCS_UPDATED = "2026-11-11"
+export const DOCS_UPDATED = "2026-12-18"
 
 export const DOC_GROUPS: { id: DocGroupId; title: string; blurb: string }[] = [
   { id: "start", title: "Start here", blurb: "What ChayanJobs is, how it began, and your first ten minutes." },
+  { id: "guides", title: "Guides for aspirants", blurb: "From reading a notification to your first salary: the rules, the documents and the traps." },
   { id: "find", title: "Find opportunities", blurb: "Jobs, results, admit cards, answer keys, syllabi and search." },
   { id: "apply", title: "Apply with confidence", blurb: "The official-site viewer, your tracker and the free tools." },
   { id: "account", title: "Your account", blurb: "Sign-in, profile, alerts, security and your data." },
@@ -41,6 +49,13 @@ const ARTICLES: DocArticle[] = [
   ourStory,
   quickStart,
   findingYourWay,
+  readNotification,
+  ageRelaxation,
+  documentsChecklist,
+  examDay,
+  afterExam,
+  salary,
+  fakeOffers,
   governmentJobs,
   resultsAdmitCards,
   syllabusCalendar,

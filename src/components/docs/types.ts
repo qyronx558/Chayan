@@ -23,6 +23,7 @@ export interface DocArticle {
 
 export type DocGroupId =
   | "start"
+  | "guides"
   | "find"
   | "apply"
   | "account"
