@@ -1,47 +1,64 @@
-# Neon compute budget (Free plan: 100 CU-hrs / month)
+# Database cost and capacity (Neon)
 
-## How Neon bills compute
+## Load we plan for
 
-`CU-hrs = compute size (CU) × hours awake`
-
-- Any query wakes the compute. It suspends only after **5 idle minutes**, and the Free plan can't change that delay.
-- Every wake therefore costs at least 5 minutes, even for a single query.
-- With autoscaling at `0.25 ↔ 2 CU`, heavy writes push the compute to 2 CU, which costs **8×** the base rate.
-
-At 0.25 CU, 100 CU-hrs is about **400 awake hours a month (about 13 h a day)**. At 2 CU it is only 50 hours.
-
-## Why November 2026 ran out (110 CU-hrs by Nov 25)
-
-1. Autoscaling went up to 2 CU during ingest and feed upserts.
-2. There were about 14 separate cron wakes a day: ingest every 4h, private feeds every 3h at other hours, district shards for about 2h, plus expiry. Each one cost its run time plus 5 minutes.
-3. During the 10–30 min LLM phase, ingest sent dedupe and insert queries every few minutes, so the DB never reached 5 idle minutes.
-4. List pages regenerated every 6h on visitor and crawler hits, even though ingest and feeds already refresh them on demand.
-
-## What keeps it under budget now
-
-| Setting | Where | Value |
+| Parameter | Value | Source |
 |---|---|---|
-| Autoscaling | Neon console → Branch `production` → Compute → Edit | **min 0.25, max 0.25 CU** |
-| Scale to zero | Neon console (Free plan default) | on, 5 min |
-| Central + state ingest | `content-ingest.yml` | `15 */6 * * *` |
-| Private job feeds | `private-job-feeds.yml` | `20 */6 * * *` (same wake window as ingest) |
-| District shards | `content-ingest.yml` | `30 0 * * *`, 15 min per shard (`INGEST_DISTRICT_TIME_BUDGET_MS`) |
-| Expire jobs | `content-ingest.yml` | `25 18 * * *` (inside the 18:15 window) |
-| Ingest DB access | `scripts/ingest/run.ts` | dedupe lookups in one burst after harvest; writes every 60 posts and at the end |
-| List page ISR backstop | `src/app/(public)/*/page.tsx` | 24h (on-demand revalidation does the real refresh) |
+| Visits per day | 20,000+ | product target, December 2026 |
+| Pages per visit | ~3 | analytics history |
+| Analytics beacons | 1 per visit (views are batched and sent when the tab is hidden) | `src/components/analytics/page-view-store.ts` |
+| Peak beacons | ~3.5/s (5× the daily average) | `capacity.py --dau 20000 --requests-per-user 3` |
+| Public pages and list APIs | served from the CDN / ISR cache | `src/lib/cache.ts` (`publicApiResponse`) |
 
-Rough budget: crons are awake about 4 h a day × 0.25 CU, about 30 CU-hrs a month. That leaves about 70 CU-hrs (about 9 h a day awake) for visitors.
+At this load, one Postgres node is far from saturated (well under 1% of a node's write or storage capacity). The cost drivers are **compute hours awake**, **write amplification** and **storage growth**, not throughput.
 
-## Rules for anything new
+## What each visit costs the database
 
-- New scheduled work must run **inside an existing window** (minutes `:15`–`:30` of hours 0, 6, 12 and 18 UTC), not on its own schedule.
-- Never poll the database from a timer that runs while nobody is watching. Gate it on `document.visibilityState`.
-- In long jobs, read everything up front and write in a few batches. Don't query in between slow network or LLM calls.
-- Before raising autoscaling above 0.25 CU, check Neon → Monitoring → Compute, and keep the max at 0.5 CU or below.
+| | Before (Dec 2026) | Now |
+|---|---|---|
+| Rows written per page view | 1 new `PageViewEvent` row (7 indexes, user agent, IP hash, session id) | adds to an existing counter row |
+| Statements per beacon | 1 insert + 1–2 per entity view | 1 transaction of 3–6 multi-row upserts |
+| Rows kept | ~1 per page view for 180 days (~11M rows at 60k views/day) | daily counters: one row per page, source and day (17× fewer rows on our own history), 400 days; hourly: 8 days |
+| Admin dashboard | loaded up to 30k–100k raw rows into Node per view | `GROUP BY` over the counters in SQL |
+| Personal data | IP hash, user agent, session id per view | none |
 
-## Checking usage
+Tables: `PageViewHourly` (viral radar, last 24h, heatmap), `PageViewDaily` (reports, trending, SEO), `WebVitalDaily` (bucketed histogram), `AnalyticsDay` (one row per day: totals, devices, bots, time on page). The write path lives in `src/lib/analytics/ingest.ts` (pure) and `src/lib/analytics/counter-store.ts` (SQL).
 
-Neon console → Project → Usage. The target is **≤ 3 CU-hrs a day**. Under Monitoring, the compute should show *Idle* between the cron windows.
+Invariants:
+- Counters only ever add (`views = views + EXCLUDED.views`), so concurrent beacons never lose a count. Keys are sorted before writing, so two beacons can't deadlock. Covered by `tests/integration/analytics-local`.
+- Entity counters join against the parent table, so a forged id is ignored instead of failing the batch.
+- Every row is derived data. GA4 is the system of record for detailed traffic; losing a counter row loses a number on a chart, nothing more.
+
+## Retention (enforced daily)
+
+`scripts/ingest/expire.ts` runs `runAnalyticsRollup()` (`src/lib/analytics/rollup.ts`) in the 18:25 UTC window. It finalises yesterday's `AnalyticsDay` row and deletes:
+
+| Table | Kept |
+|---|---|
+| `PageViewHourly` | 8 days |
+| `PageViewDaily` | 400 days |
+| `WebVitalDaily` | 90 days |
+| `PageViewEvent`, `WebVitalEvent` (legacy, no longer written) | 30 days, until a follow-up migration drops them |
+
+## Connections
+
+Vercel functions are serverless: every warm instance holds its own Prisma pool. Point production `DATABASE_URL` at Neon's **pooled** host (`-pooler`) with `pgbouncer=true&connection_limit=5&pool_timeout=10`. Migrations need the **direct** host: set it as the `DIRECT_DATABASE_URL` Actions secret, which `database-migrate.yml` prefers when present.
+
+## Indexes
+
+`npx tsx scripts/db/index-audit.ts` (read-only) lists b-tree indexes that repeat a unique key or the leading column of a composite index, and indexes never scanned since statistics were reset. Migration `20261218000001_drop_redundant_indexes` removed the 49 redundant ones it found. Before dropping a "never scanned" index, run the audit against **production** after a few weeks of traffic; local numbers mean nothing.
+
+## Scheduled work
+
+New scheduled work must run inside an existing window (minutes `:15`–`:30` of hours 0, 6, 12 and 18 UTC), not on its own schedule. In long jobs, read everything up front and write in a few batches, and don't query between slow network or LLM calls.
+
+## When to move up a rung
+
+| Signal (Neon → Monitoring) | Next step |
+|---|---|
+| p95 query time over 100 ms, or CPU over 70% for most of the day | Raise the compute max one step, then add a read replica for admin, analytics and SEO reads |
+| Beacon transactions waiting on the `AnalyticsDay` row (lock waits in `pg_stat_activity`) | Drop the per-beacon `AnalyticsDay` upsert and derive views and visitors from `PageViewDaily` in the rollup |
+| `PageViewDaily` over ~20M rows | Shorten retention, or roll path-level rows older than 90 days up to per-template totals |
 
 ## Admin controls (super admin)
 

@@ -48,9 +48,10 @@ jobs:
         if: ${{ inputs.baseline_existing_schema }}
         run: npx prisma migrate resolve --applied 20260924000000_baseline
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Migrations take locks and run DDL, so they use the direct (unpooled) URL when one is set.
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL || secrets.DATABASE_URL }}
 
       - name: Apply pending migrations
         run: npx prisma migrate deploy
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL || secrets.DATABASE_URL }}
