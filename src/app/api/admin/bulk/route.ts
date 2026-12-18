@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
         user: session.user,
         note: `${moderation} ${res.count} ${entity}${note ? `: ${note.slice(0, 300)}` : ""}`,
       });
-      try { revalidatePublicContent(meta.revalidateKey); } catch { /* best-effort */ }
+      try { revalidatePublicContent(meta.revalidateKey); } catch (error) { console.error("[api/admin/bulk] revalidatePublicContent failed:", error); }
       return NextResponse.json({ success: true, data: { updated: res.count } });
     }
 
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
         user: session.user,
         note: `Submitted ${res.count} ${entity} for review`,
       });
-      try { revalidatePublicContent(meta.revalidateKey); } catch { /* best-effort */ }
+      try { revalidatePublicContent(meta.revalidateKey); } catch (error) { console.error("[api/admin/bulk] revalidatePublicContent failed:", error); }
       return NextResponse.json({ success: true, data: { updated: res.count } });
     }
 
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
           user: session.user,
           note: `Bulk deleted ${res.count} ${entity}`,
         });
-        try { revalidatePublicContent(meta.revalidateKey); } catch { /* best-effort */ }
+        try { revalidatePublicContent(meta.revalidateKey); } catch (error) { console.error("[api/admin/bulk] revalidatePublicContent failed:", error); }
         return NextResponse.json({ success: true, data: { deleted: res.count } });
       } catch (e) {
         const code = (e as { code?: string })?.code;
@@ -188,7 +188,7 @@ export async function POST(request: NextRequest) {
         user: session.user,
         note: `Bulk ${action} (${status}) ${res.count} ${entity}`,
       });
-      try { revalidatePublicContent(meta.revalidateKey); } catch { /* best-effort */ }
+      try { revalidatePublicContent(meta.revalidateKey); } catch (error) { console.error("[api/admin/bulk] revalidatePublicContent failed:", error); }
       return NextResponse.json({ success: true, data: { updated: res.count } });
     }
 

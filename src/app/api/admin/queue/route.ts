@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { REVIEWABLE_META, type ReviewableEntity } from "@/lib/moderation";
+import { logAndReturn } from "@/lib/log-fallback";
 
 const MODULES = Object.keys(REVIEWABLE_META) as ReviewableEntity[];
 
@@ -93,13 +94,13 @@ export async function GET(request: NextRequest) {
       }>)[meta.delegate];
       if (!delegate) return;
       const baseWhere = buildWhere(null);
-      const groups = await delegate.groupBy({ by: ["moderation"], where: baseWhere, _count: true }).catch(() => []);
+      const groups = await delegate.groupBy({ by: ["moderation"], where: baseWhere, _count: true }).catch(logAndReturn("api/admin/queue", []));
       for (const g of groups) {
         if (g.moderation in countsByStatus) countsByStatus[g.moderation] += g._count;
       }
       if (!moduleParam || moduleParam === m) {
         const modWhere = buildWhere(moderation || null);
-        const modCount = await delegate.count({ where: modWhere }).catch(() => 0);
+        const modCount = await delegate.count({ where: modWhere }).catch(logAndReturn("api/admin/queue", 0));
         if (modCount > 0) countsByModule[m] = modCount;
         if (targetModules.includes(m)) {
           const rows = await delegate
@@ -118,7 +119,7 @@ export async function GET(request: NextRequest) {
               orderBy: { createdAt: "desc" },
               take: 600,
             })
-            .catch(() => []);
+            .catch(logAndReturn("api/admin/queue", []));
           for (const r of rows) allRows.push({ ...r, module: m, moduleLabel: MODULE_LABELS[m] });
         }
       }
@@ -139,7 +140,7 @@ export async function GET(request: NextRequest) {
         where: { entityId: { in: data.map((r) => r.id) } },
         select: { entityType: true, entityId: true, url: true, quality: true, reason: true },
       })
-      .catch(() => []);
+      .catch(logAndReturn("api/admin/queue", []));
     const byKey = new Map(items.map((i) => [`${i.entityType}:${i.entityId}`, i]));
     for (const r of data) {
       const hit = byKey.get(`${r.module}:${r.id}`);

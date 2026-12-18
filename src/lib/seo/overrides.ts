@@ -10,6 +10,7 @@ import { getSeoSettings } from "./settings"
 import { SEO_CONTENT_KIND, type SeoEntityType } from "./types"
 import { seoAudit } from "./api"
 import { UserFacingError } from "@/lib/user-facing-error"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /** Per-page SEO overrides: save, reset, revert. Each change re-audits the page, revalidates it and pings IndexNow. */
 
@@ -96,7 +97,7 @@ export async function savePageOverride(type: SeoEntityType, id: string, patch: O
       }
     }
   }
-  const ping = await pingIndexNow([doc.path]).catch(() => null)
+  const ping = await pingIndexNow([doc.path]).catch(logAndReturn("seo/overrides", null))
   if (ping?.ok) await prisma.seoPage.update({ where: { id: row.id }, data: { lastPingedAt: now } })
   await seoAudit(action, "SeoPage", `${type}:${id}`, userId, { path: doc.path, before: pickOverrides(before), after: pickOverrides(row) })
   return { row, audit, doc }

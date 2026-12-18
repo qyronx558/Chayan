@@ -3,6 +3,7 @@ import { requireSecret } from "@/lib/ingest/auth"
 import { runDueFeeds } from "@/lib/private-jobs/feed-sync"
 import { fillMissingLogos, scheduleLogoLookup } from "@/lib/private-jobs/logo"
 import { runDiscovery } from "@/lib/private-jobs/discovery"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -23,13 +24,13 @@ export async function GET(request: NextRequest) {
   const discoveryBudget = Math.min(14_000, 48_000 - (Date.now() - started))
   const discovery =
     !paused && discoveryBudget > 8000
-      ? await runDiscovery({ budgetMs: discoveryBudget, limit: 12, concurrency: 6 }).catch(() => null)
+      ? await runDiscovery({ budgetMs: discoveryBudget, limit: 12, concurrency: 6 }).catch(logAndReturn("api/cron/private-feeds", null))
       : null
   if (discovery?.companyIds.length) scheduleLogoLookup(discovery.companyIds)
   const discoverySummary = discovery ? { checked: discovery.checked, found: discovery.found, added: discovery.added } : null
   // Spare time goes to finding real logos for companies that still show initials.
   const logoBudget = 52_000 - (Date.now() - started)
-  const logos = logoBudget > 8000 ? await fillMissingLogos({ limit: 12, budgetMs: logoBudget }).catch(() => null) : null
+  const logos = logoBudget > 8000 ? await fillMissingLogos({ limit: 12, budgetMs: logoBudget }).catch(logAndReturn("api/cron/private-feeds", null)) : null
   const logoSummary = logos ? { checked: logos.checked, found: logos.found } : null
   if (paused) return NextResponse.json({ success: true, paused: true, feeds: 0, remaining: 0, logos: logoSummary })
   const totals = ran.reduce(

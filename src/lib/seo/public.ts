@@ -90,8 +90,8 @@ export async function missingPage(path: string): Promise<never> {
         update: { hits: { increment: 1 }, lastHitAt: new Date() },
       })
     }
-  } catch {
-    // never block the 404 page
+  } catch (error) {
+    console.error("[seo/public] prisma.seoRedirect.findUnique failed:", error)
   }
   if (target) permanentRedirect(target)
   notFound()

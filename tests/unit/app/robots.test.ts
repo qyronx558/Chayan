@@ -21,6 +21,7 @@ describe("robots.txt", () => {
     const r = await robots()
     expect(r.rules).toEqual([
       expect.objectContaining({ userAgent: "*", allow: "/", disallow: expect.arrayContaining(["/api/", "/browse", "/search"]) }),
+      { userAgent: "Mediapartners-Google", allow: "/" },
       expect.objectContaining({ userAgent: expect.arrayContaining(["AhrefsBot", "SemrushBot"]), disallow: "/" }),
     ])
     expect(r.sitemap).toEqual([
@@ -54,6 +55,6 @@ describe("robots.txt", () => {
     count.mockResolvedValue(10)
     findUnique.mockRejectedValue(Object.assign(new Error("missing"), { code: "P2021" }))
     const r = await robots()
-    expect(Array.isArray(r.rules) && r.rules.length).toBe(2)
+    expect(Array.isArray(r.rules) && r.rules.length).toBe(3)
   })
 })

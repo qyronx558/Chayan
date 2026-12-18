@@ -5,6 +5,7 @@ import { getSeoSettingsSafe } from "@/lib/seo/settings"
 
 export const revalidate = 86400
 
+const ADSENSE_CRAWLER = "Mediapartners-Google"
 const BLOCKED_BOTS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "Bytespider", "PetalBot", "DataForSeoBot"]
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
@@ -36,6 +37,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
           "/private-jobs/*/apply",
         ],
       },
+      // AdSense's crawler must read every page that can carry ads, or ads go blank or off-topic.
+      { userAgent: ADSENSE_CRAWLER, allow: "/" },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
       ...(blockedAi.length ? [{ userAgent: blockedAi, disallow: "/" }] : []),
     ],

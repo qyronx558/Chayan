@@ -73,8 +73,8 @@ export async function writeAuditLog(args: {
         ...(args.details ? { details: args.details } : {}),
       },
     })
-  } catch {
-    // Audit logging must never break the primary mutation.
+  } catch (error) {
+    console.error("[moderation] prisma.log.create failed:", error)
   }
 }
 
@@ -150,8 +150,8 @@ export async function reviewContent(args: {
     const slug = (updated as { slug?: string })?.slug
     if (slug) revalidatePublicContent(meta.revalidateKey, slug, await getScopeFor(meta.revalidateKey, args.id))
     else revalidatePublicContent(meta.revalidateKey)
-  } catch {
-    // revalidation is best-effort
+  } catch (error) {
+    console.error("[moderation] revalidatePublicContent failed:", error)
   }
 
   return updated

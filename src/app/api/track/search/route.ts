@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logAndReturn } from "@/lib/log-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
         resultCount: typeof body.resultCount === "number" ? Math.max(0, Math.min(100000, Math.round(body.resultCount))) : 0,
         userId: body.userId?.slice(0, 40) ?? null,
       },
-    }).catch(() => null);
+    }).catch(logAndReturn("api/track/search", null));
     return new NextResponse(null, { status: 204 });
   } catch {
     return new NextResponse(null, { status: 204 });

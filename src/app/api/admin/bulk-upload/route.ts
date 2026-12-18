@@ -73,8 +73,8 @@ export async function POST(req: NextRequest) {
     if (moduleId !== "categories" && moduleId !== "departments") {
       try {
         revalidatePublicContent(REVALIDATE_KIND[moduleId])
-      } catch {
-        // revalidation is best-effort
+      } catch (error) {
+        console.error("[api/admin/bulk-upload] revalidatePublicContent failed:", error)
       }
     }
 

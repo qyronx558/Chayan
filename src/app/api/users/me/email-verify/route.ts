@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { randomBytes } from "crypto"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const db = prisma as unknown as {
   user: {
@@ -25,9 +26,9 @@ export async function POST() {
     await db.user.update({
       where: { id: session.user.id },
       data: { resetToken: `email-${token}`, resetTokenExpiry: new Date(Date.now() + 60 * 60 * 1000) },
-    }).catch(() => undefined)
+    }).catch(logAndReturn("api/users/me/email-verify", undefined))
     const { sendEmailVerification } = await import("@/lib/email")
-    await sendEmailVerification(String(user["email"]), token).catch(() => undefined)
+    await sendEmailVerification(String(user["email"]), token).catch(logAndReturn("api/users/me/email-verify", undefined))
     // The token proves inbox ownership, so it only ever travels by email.
     return NextResponse.json({ success: true, data: { sent: true } })
   } catch (error) {
@@ -52,11 +53,11 @@ export async function PUT(request: NextRequest) {
     if (!expiry || new Date(String(expiry)).getTime() < Date.now()) {
       return NextResponse.json({ success: false, error: "Link has expired" }, { status: 400 })
     }
-    await db.user.update({ where: { id: session.user.id }, data: { emailVerified: new Date(), resetToken: null, resetTokenExpiry: null } }).catch(() => undefined)
+    await db.user.update({ where: { id: session.user.id }, data: { emailVerified: new Date(), resetToken: null, resetTokenExpiry: null } }).catch(logAndReturn("api/users/me/email-verify", undefined))
     try {
       const { writeAuditEvent } = await import("@/lib/audit")
       await writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: session.user.id, actorId: session.user.id, actorRole: session.user.role ?? "USER", summary: "Email verified", source: "API" })
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/users/me/email-verify] writeAuditEvent failed:", error) }
     return NextResponse.json({ success: true, data: { verified: true } })
   } catch (error) {
     return toErrorResponse(error, "Failed to verify email")

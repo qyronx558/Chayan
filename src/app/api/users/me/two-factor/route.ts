@@ -9,6 +9,7 @@ import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
 import { isAdmin } from "@/lib/roles"
 import { base32Encode, verifyTOTP } from "@/lib/totp"
 import { checkSecondFactor, countBackupCodes, openNote, replaceBackupCodes, sealNote } from "@/lib/two-factor"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const ISSUER = "ChayanJobs"
 const NEW_PHONE_SECONDS = 15 * 60
@@ -27,7 +28,7 @@ const ok = (data: unknown) => NextResponse.json({ success: true, data })
 const refuse = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status })
 
 function audit(member: Member, summary: string) {
-  return writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: member.id, actorId: member.id, actorRole: member.role, summary, source: "API" }).catch(() => undefined)
+  return writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: member.id, actorId: member.id, actorRole: member.role, summary, source: "API" }).catch(logAndReturn("api/users/me/two-factor", undefined))
 }
 
 function newSecret(email: string) {

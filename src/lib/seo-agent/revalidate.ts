@@ -1,5 +1,6 @@
 import { siteBase } from "@/lib/seo/indexnow"
 import { SEO_CONTENT_KIND, type SeoEntityType } from "@/lib/seo/types"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Inside the site, applies revalidate pages directly. The GitHub runner is not the
@@ -29,7 +30,7 @@ export async function flushRevalidations(log: (m: string) => void = () => {}): P
         headers: { "content-type": "application/json", authorization: `Bearer ${process.env.CRON_SECRET}` },
         body: JSON.stringify({ kind, slugs: list.slice(i, i + 200) }),
         signal: AbortSignal.timeout(30_000),
-      }).catch(() => null)
+      }).catch(logAndReturn("seo-agent/revalidate", null))
       if (res?.ok) sent += Math.min(200, list.length - i)
       else log(`revalidate ${kind}: ${res?.status ?? "no response"}`)
     }

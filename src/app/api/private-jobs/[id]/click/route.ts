@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { sessionHash } from "@/lib/employer-earnings"
+import { clientIp } from "@/lib/rate-limit"
+import { startOfUtcDay } from "@/lib/dates"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const KINDS = ["APPLY", "EMAIL", "DETAIL"] as const
-
-function dayKey(d = new Date()) {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
-}
 
 /**
  * Genuine-click beacon for employer earnings + analytics.
@@ -26,16 +23,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const job = await prisma.privateJob.findUnique({ where: { id }, select: { id: true } })
     if (!job) return NextResponse.json({ success: false, error: "Not found" }, { status: 404 })
 
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null
+    const ip = clientIp(request)
     const ua = request.headers.get("user-agent") || null
-    const day = dayKey()
+    const day = startOfUtcDay(new Date())
     const hash = sessionHash(ip, ua, day.toISOString().slice(0, 10))
 
     await prisma.jobClick.upsert({
       where: { privateJobId_kind_sessionHash_day: { privateJobId: id, kind: kind as never, sessionHash: hash, day } },
       update: {},
       create: { privateJobId: id, kind: kind as never, sessionHash: hash, day },
-    }).catch(() => {})
+    }).catch(logAndReturn("api/private-jobs/[id]/click", undefined))
     return NextResponse.json({ success: true })
   } catch {
     return NextResponse.json({ success: true })

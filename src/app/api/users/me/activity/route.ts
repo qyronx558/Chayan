@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 type AnyClient = Record<string, {
   findMany: (a: unknown) => Promise<Array<Record<string, unknown>>>
@@ -35,7 +36,7 @@ export async function GET() {
     } catch { attempts = [] }
     const usedCodes = await prisma.twoFactorBackupCode
       .findMany({ where: { userId: session.user.id, usedAt: { not: null } }, orderBy: { usedAt: "desc" }, take: 10, select: { id: true, usedAt: true } })
-      .catch(() => [])
+      .catch(logAndReturn("api/users/me/activity", []))
     events.push(...usedCodes.map((c) => ({ id: c.id, summary: "Backup code used", createdAt: c.usedAt })))
     return NextResponse.json({
       success: true,

@@ -34,77 +34,34 @@ export function universalItemUrl(item: UniversalSearchItem): string {
   return `${UNIVERSAL_TYPE_META[item.type].href}/${item.slug}`
 }
 
-export function mapSearchApiToItems(json: any): UniversalSearchItem[] {
-  const items: UniversalSearchItem[] = []
-  const data = json?.data
-  if (!data) return items
-  if (Array.isArray(data.jobs)) {
-    for (const j of data.jobs) {
-      items.push({
-        id: String(j.id),
-        title: String(j.title),
-        type: "job",
-        slug: String(j.slug),
-        subtitle: j.department?.name,
-      })
-    }
-  }
-  if (Array.isArray(data.privateJobs)) {
-    for (const j of data.privateJobs) {
-      items.push({
-        id: String(j.id),
-        title: String(j.title),
-        type: "private_job",
-        slug: String(j.slug),
-        subtitle: j.company?.name,
-      })
-    }
-  }
-  if (Array.isArray(data.results)) {
-    for (const r of data.results) {
-      items.push({
-        id: String(r.id),
-        title: String(r.title),
-        type: "result",
-        slug: String(r.slug),
-        subtitle: r.department?.name,
-      })
-    }
-  }
-  if (Array.isArray(data.admitCards)) {
-    for (const a of data.admitCards) {
-      items.push({
-        id: String(a.id),
-        title: String(a.title),
-        type: "admit_card",
-        slug: String(a.slug),
-        subtitle: a.department?.name,
-      })
-    }
-  }
-  if (Array.isArray(data.answerKeys)) {
-    for (const a of data.answerKeys) {
-      items.push({
-        id: String(a.id),
-        title: String(a.title),
-        type: "answer_key",
-        slug: String(a.slug),
-        subtitle: a.department?.name,
-      })
-    }
-  }
-  if (Array.isArray(data.blogs)) {
-    for (const b of data.blogs) {
-      items.push({
-        id: String(b.id),
-        title: String(b.title),
-        type: "blog",
-        slug: String(b.slug),
-        subtitle: b.category?.name,
-      })
-    }
-  }
-  return items
+interface SearchApiRow {
+  id: unknown
+  title: unknown
+  slug: unknown
+  department?: { name?: string } | null
+  company?: { name?: string } | null
+  category?: { name?: string } | null
+}
+
+type SearchApiData = Partial<Record<string, SearchApiRow[]>>
+
+const SEARCH_API_SECTIONS: ReadonlyArray<{ key: string; type: UniversalSearchType; subtitle: (row: SearchApiRow) => string | undefined }> = [
+  { key: "jobs", type: "job", subtitle: (row) => row.department?.name },
+  { key: "privateJobs", type: "private_job", subtitle: (row) => row.company?.name },
+  { key: "results", type: "result", subtitle: (row) => row.department?.name },
+  { key: "admitCards", type: "admit_card", subtitle: (row) => row.department?.name },
+  { key: "answerKeys", type: "answer_key", subtitle: (row) => row.department?.name },
+  { key: "blogs", type: "blog", subtitle: (row) => row.category?.name },
+]
+
+export function mapSearchApiToItems(json: unknown): UniversalSearchItem[] {
+  const data = (json as { data?: SearchApiData } | null)?.data
+  if (!data) return []
+  return SEARCH_API_SECTIONS.flatMap(({ key, type, subtitle }) => {
+    const rows = data[key]
+    if (!Array.isArray(rows)) return []
+    return rows.map((row) => ({ id: String(row.id), title: String(row.title), type, slug: String(row.slug), subtitle: subtitle(row) }))
+  })
 }
 
 export function groupUniversalItems(items: UniversalSearchItem[]) {

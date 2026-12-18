@@ -5,10 +5,7 @@ import {
   classifyAgent,
   deviceFromUa,
   findDuplicateGroups,
-  hashIp,
   normalizeCategory,
-  sourceFromEvent,
-  sourceLabel,
   verifySearchBot,
 } from "@/lib/analytics/parse"
 
@@ -33,36 +30,6 @@ describe("deviceFromUa", () => {
     expect(deviceFromUa("Mozilla/5.0 (iPad)")).toBe("tablet")
     expect(deviceFromUa(CHROME)).toBe("desktop")
     expect(deviceFromUa(undefined)).toBe("desktop")
-  })
-})
-
-describe("hashIp", () => {
-  it("returns a stable salted 32-char hash", () => {
-    expect(hashIp(null)).toBeNull()
-    const a = hashIp("1.2.3.4")
-    expect(a).toMatch(/^[0-9a-f]{32}$/)
-    expect(hashIp("1.2.3.4")).toBe(a)
-    expect(hashIp("1.2.3.5")).not.toBe(a)
-  })
-})
-
-describe("traffic sources", () => {
-  it.each([
-    [{ referrer: "https://wa.me/123" }, "messaging"],
-    [{ utmSource: "telegram" }, "messaging"],
-    [{}, "direct"],
-    [{ referrer: "https://www.google.com/" }, "organic"],
-    [{ utmSource: "x", utmMedium: "cpc" }, "organic"],
-    [{ referrer: "https://news.example/" }, "referral"],
-  ] as const)("%j -> %s", (input, key) => {
-    expect(sourceFromEvent(input)).toBe(key)
-  })
-
-  it("has human labels", () => {
-    expect(sourceLabel("organic")).toBe("Organic search")
-    expect(sourceLabel("direct")).toBe("Direct")
-    expect(sourceLabel("messaging")).toBe("WhatsApp & Telegram")
-    expect(sourceLabel("referral")).toBe("Referral")
   })
 })
 

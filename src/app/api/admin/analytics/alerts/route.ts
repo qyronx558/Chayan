@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/analytics/guards";
+import { logAndReturn } from "@/lib/log-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export async function GET() {
   const { error } = await requireSuperAdmin();
   if (error) return error;
   const store = prisma as unknown as { alertRule: { findMany: (a: unknown) => Promise<unknown> } };
-  const rules = await store.alertRule.findMany({ orderBy: { createdAt: "asc" } }).catch(() => []);
+  const rules = await store.alertRule.findMany({ orderBy: { createdAt: "asc" } }).catch(logAndReturn("api/admin/analytics/alerts", []));
   return NextResponse.json({ success: true, data: rules });
 }
 
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
   const store = prisma as unknown as { alertRule: { create: (a: unknown) => Promise<unknown> } };
   const rule = await store.alertRule.create({
     data: { metric: body.metric, threshold: body.threshold, channels, enabled: body.enabled !== false },
-  }).catch(() => null);
+  }).catch(logAndReturn("api/admin/analytics/alerts", null));
   if (!rule) return NextResponse.json({ success: false, error: "Database not migrated yet" }, { status: 503 });
   return NextResponse.json({ success: true, data: rule }, { status: 201 });
 }

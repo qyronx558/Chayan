@@ -1,6 +1,7 @@
 /** Traffic-source classification for SEO: search engines vs AI answer engines vs social. */
 
 export type SeoSource = "ai" | "search" | "social" | "direct" | "other"
+export type VisitSource = SeoSource | "internal"
 
 /** Hostname fragments → AI engine label. Checked before search engines (bing.com/chat, google AI overviews use plain google). */
 export const AI_REFERRERS: { match: string; engine: string }[] = [
@@ -39,19 +40,18 @@ export function classifySource(referrer: string | null | undefined, utmSource?: 
   return "other"
 }
 
-/**
- * SQL CASE expression classifying PageViewEvent rows, so traffic is aggregated in
- * one GROUP BY instead of loading events into memory. Kept in sync with classifySource.
- */
-export function sourceCaseSql(): string {
-  const col = `lower(coalesce("referrer", '') || ' ' || coalesce("utmSource", ''))`
-  const like = (list: string[]) => list.map((m) => `${col} LIKE '%${m.replace(/'/g, "''")}%'`).join(" OR ")
-  return `CASE
-    WHEN ${like(AI_REFERRERS.map((a) => a.match))} THEN 'ai'
-    WHEN trim(${col}) = '' THEN 'direct'
-    WHEN ${like(SEARCH_REFERRERS)} THEN 'search'
-    WHEN ${like(SOCIAL_REFERRERS)} THEN 'social'
-    ELSE 'other' END`
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).host.toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+/** Like classifySource, but a referrer from our own site counts as internal navigation. */
+export function classifyVisitSource(referrer: string | null | undefined, utmSource: string | null | undefined, siteHost: string): VisitSource {
+  if (!utmSource && referrer && hostOf(referrer) === siteHost.toLowerCase()) return "internal"
+  return classifySource(referrer, utmSource)
 }
 
 /** AI crawlers a super admin can allow or block in robots.txt. */

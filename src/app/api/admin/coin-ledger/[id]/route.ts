@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { isAdmin } from "@/lib/roles"
 import { writeAuditLog } from "@/lib/moderation"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       entityId: id,
       userId: session.user.id,
       details: `${action} ${row.coins} coins (${row.kind}) for user ${row.userId}`,
-    }).catch(() => {})
+    }).catch(logAndReturn("api/admin/coin-ledger/[id]", undefined))
     return NextResponse.json({ success: true, data: updated })
   } catch (e) {
     return toErrorResponse(e, "Failed")

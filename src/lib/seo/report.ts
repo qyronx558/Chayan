@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { siteBase } from "./indexnow"
 import { getSeoSettings, recordSeoState } from "./settings"
 import { cred } from "./credentials"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /** Site-wide numbers for the Overview tab and the weekly report (aggregates only, no row loads). */
 export async function seoOverview() {
@@ -90,7 +91,7 @@ export async function sendWeeklyReport(force = false) {
     const res = await fetch(`${siteBase()}/api/cron/seo?tasks=report`, {
       headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
       signal: AbortSignal.timeout(60_000),
-    }).catch(() => null)
+    }).catch(logAndReturn("seo/report", null))
     const body = (await res?.json().catch(() => null)) as { results?: { report?: { result?: unknown } } } | null
     if (res?.ok && body?.results?.report?.result) return body.results.report.result as { sent: boolean; channels?: string[]; reason?: string }
   }
@@ -128,7 +129,7 @@ export async function sendWeeklyReport(force = false) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: cred("TELEGRAM_CHAT_ID"), text: text.slice(0, 4000) }),
-    }).catch(() => null)
+    }).catch(logAndReturn("seo/report", null))
     if (res?.ok) sentTo.push("telegram")
   }
   if (sentTo.length) await recordSeoState({ lastReportAt: new Date() })

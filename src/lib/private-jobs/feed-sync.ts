@@ -567,8 +567,8 @@ export async function runDueFeeds(opts: {
   if (opts.revalidate !== false && ran.some((r) => r.stats.created + r.stats.updated + r.stats.reopened + r.stats.closed > 0)) {
     try {
       revalidatePublicContent("private-job")
-    } catch {
-      // best-effort
+    } catch (error) {
+      console.error("[private-jobs/feed-sync] revalidatePublicContent failed:", error)
     }
   }
   const finished = ran.filter((r) => r.status !== "DEFERRED").length

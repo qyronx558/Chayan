@@ -25,8 +25,8 @@ export async function GET(request: NextRequest) {
   try {
     if (count > 0) revalidatePublicContent("job")
     if (privateExpired > 0) revalidatePublicContent("private-job")
-  } catch {
-    // best-effort
+  } catch (error) {
+    console.error("[api/cron/expire-jobs] revalidatePublicContent failed:", error)
   }
   return NextResponse.json({ success: true, expired: count, privateExpired })
 }

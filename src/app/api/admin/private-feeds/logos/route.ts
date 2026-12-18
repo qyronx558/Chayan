@@ -22,8 +22,8 @@ export async function POST(request: NextRequest) {
     if (r.found) {
       try {
         revalidatePublicContent("private-job")
-      } catch {
-        // best-effort
+      } catch (error) {
+        console.error("[api/admin/private-feeds/logos] revalidatePublicContent failed:", error)
       }
     }
     await writeAuditLog({

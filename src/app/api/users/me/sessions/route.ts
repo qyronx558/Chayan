@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { writeAuditEvent } from "@/lib/audit"
 import { toErrorResponse } from "@/lib/errors"
 import { describeDevice, listSessions, revokeOtherSessions, revokeSession } from "@/lib/user-sessions"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export async function GET(request: NextRequest) {
   try {
@@ -38,7 +39,7 @@ export async function DELETE(request: NextRequest) {
     const user = session.user
 
     const audit = (summary: string) =>
-      writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: user.id, actorId: user.id, actorRole: user.role, summary, source: "API" }).catch(() => undefined)
+      writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: user.id, actorId: user.id, actorRole: user.role, summary, source: "API" }).catch(logAndReturn("api/users/me/sessions", undefined))
 
     if (body.exceptCurrent === true) {
       await revokeOtherSessions(user.id, session.sessionId ?? null)

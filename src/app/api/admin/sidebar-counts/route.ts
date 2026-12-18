@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toErrorResponse } from "@/lib/errors";
+import { logAndReturn } from "@/lib/log-fallback";
 
 export async function GET() {
   try {
@@ -26,9 +27,9 @@ export async function GET() {
     const db = prisma as unknown as Record<string, { count: (a: unknown) => Promise<number> }>;
     const [queue, scamReports] = await Promise.all([
       Promise.all(
-        delegates.map((d) => db[d].count({ where: { moderation: "PENDING", ...adminOnly } }).catch(() => 0))
+        delegates.map((d) => db[d].count({ where: { moderation: "PENDING", ...adminOnly } }).catch(logAndReturn("api/admin/sidebar-counts", 0)))
       ).then((ns) => ns.reduce((s, n) => s + n, 0)),
-      prisma.jobReport.count({ where: { status: "PENDING" } }).catch(() => 0),
+      prisma.jobReport.count({ where: { status: "PENDING" } }).catch(logAndReturn("api/admin/sidebar-counts", 0)),
     ]);
     return NextResponse.json({ success: true, data: { scamReports, needsReview: queue } });
   } catch (error) {

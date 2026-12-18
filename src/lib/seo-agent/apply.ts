@@ -14,6 +14,7 @@ import { AGENT_BY_ID, HTML_FIELDS } from "./registry"
 import { noteChanged } from "./revalidate"
 import type { AgentId, ChangeSet } from "./types"
 import { UserFacingError } from "@/lib/user-facing-error"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Applying and reverting proposals. Deterministic code only: the model never
@@ -122,7 +123,7 @@ export async function applyProposal(proposalId: string, opts: { actorId?: string
       await savePageOverride(p.entityType, p.entityId, parsed.data, actorId ?? undefined, opts.auto ? "SEO_AGENT_AUTO" : "SEO_AGENT_APPLY")
     } else {
       // Body-only change: re-audit the page and ping IndexNow.
-      await savePageOverride(p.entityType, p.entityId, {}, actorId ?? undefined, opts.auto ? "SEO_AGENT_AUTO" : "SEO_AGENT_APPLY").catch(() => null)
+      await savePageOverride(p.entityType, p.entityId, {}, actorId ?? undefined, opts.auto ? "SEO_AGENT_AUTO" : "SEO_AGENT_APPLY").catch(logAndReturn("seo-agent/apply", null))
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)

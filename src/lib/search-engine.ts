@@ -9,6 +9,7 @@ import {
   type SearchResponse,
   type SearchSort,
 } from "@/lib/search-types"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /* ───────────────────────── query understanding ───────────────────────── */
 
@@ -534,7 +535,7 @@ export async function runSearch(opts: SearchOptions): Promise<SearchResponse> {
   let suggestion: string | null = null
 
   if (total === 0 && parsed.tokens.length) {
-    suggestion = await didYouMean(parsed).catch(() => null)
+    suggestion = await didYouMean(parsed).catch(logAndReturn("search-engine", null))
     if (suggestion) {
       const fixed = parseQuery(suggestion)
       byKind = await execute(fixed, false)
@@ -571,7 +572,7 @@ export async function runSearch(opts: SearchOptions): Promise<SearchResponse> {
   if (parsed.raw && page === 1) {
     prisma.searchQuery
       .create({ data: { term: parsed.raw.toLowerCase().slice(0, 200), resultCount: pool.length } })
-      .catch(() => null)
+      .catch(logAndReturn("search-engine", null))
   }
 
   return {

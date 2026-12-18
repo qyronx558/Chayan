@@ -210,9 +210,7 @@ model User {
   twoFactorBackupCodes   TwoFactorBackupCode[]
   phoneCodes             PhoneVerificationCode[]
 
-  @@index([email])
   @@index([role])
-  @@index([resetToken])
 }
 
 model Resume {
@@ -228,8 +226,6 @@ model Resume {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
 }
 
 model NotificationPreference {
@@ -277,19 +273,18 @@ model NotificationPreference {
 }
 
 model UserSession {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   userId       String
-  device       String   @default("Unknown device")
+  device       String    @default("Unknown device")
   ip           String?
   userAgent    String?
   location     String?
-  lastActiveAt DateTime @default(now())
-  createdAt    DateTime @default(now())
+  lastActiveAt DateTime  @default(now())
+  createdAt    DateTime  @default(now())
   /// Set when the device was signed out; its token is refused from then on.
   revokedAt    DateTime?
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@index([userId, lastActiveAt])
 }
 
@@ -332,7 +327,6 @@ model PhoneVerificationCode {
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@index([userId, createdAt])
   @@index([expiresAt])
 }
@@ -348,7 +342,6 @@ model UserNotification {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@index([userId, read])
 }
 
@@ -376,9 +369,6 @@ model Category {
   syllabus     Syllabus[]
   notification Notification[]
   exam         Exam[]
-
-  @@index([name])
-  @@index([slug])
 }
 
 model Department {
@@ -396,8 +386,6 @@ model Department {
   admission   Admission[]
   syllabus    Syllabus[]
 
-  @@index([name])
-  @@index([slug])
   @@index([createdById])
 }
 
@@ -423,8 +411,6 @@ model State {
   job       Job[]
   districts District[]
 
-  @@index([name])
-  @@index([slug])
   @@index([type])
 }
 
@@ -441,7 +427,6 @@ model District {
 
   @@unique([stateId, slug])
   @@unique([stateId, name])
-  @@index([stateId])
   @@index([slug])
 }
 
@@ -502,14 +487,12 @@ model Job {
   jobView              JobView[]
 
   @@index([title])
-  @@index([slug])
   @@index([status])
   @@index([departmentId])
   @@index([categoryId])
   @@index([stateId])
   @@index([jobLevel])
   @@index([districtId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
   @@index([lastDate])
@@ -539,8 +522,6 @@ model Company {
   otpChallenges    CompanyOtpChallenge[]
   jobFeeds         PrivateJobFeed[]
 
-  @@index([name])
-  @@index([slug])
   @@index([verifiedStatus])
   @@index([name(ops: raw("gin_trgm_ops"))], map: "Company_name_trgm_idx", type: Gin)
 }
@@ -620,17 +601,13 @@ model PrivateJob {
 
   @@unique([feedId, externalId])
   @@index([title])
-  @@index([slug])
   @@index([companyId])
   @@index([type])
-  @@index([status])
   @@index([remotePolicy])
   @@index([isFresherFriendly])
   @@index([isWalkIn])
   @@index([salaryMin])
   @@index([trustScore])
-  @@index([createdById])
-  @@index([moderation])
   @@index([createdById, moderation])
   @@index([category])
   @@index([location])
@@ -776,11 +753,9 @@ model Result {
   bookmark     Bookmark[]
 
   @@index([title])
-  @@index([slug])
   @@index([departmentId])
   @@index([categoryId])
   @@index([jobId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
   @@index([resultDate])
@@ -811,11 +786,9 @@ model AdmitCard {
   bookmark     Bookmark[]
 
   @@index([title])
-  @@index([slug])
   @@index([departmentId])
   @@index([categoryId])
   @@index([jobId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
   @@index([examDate])
@@ -844,11 +817,9 @@ model AnswerKey {
   createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([title])
-  @@index([slug])
   @@index([departmentId])
   @@index([categoryId])
   @@index([jobId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
   @@index([createdAt])
@@ -877,10 +848,8 @@ model Admission {
   createdBy      User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([title])
-  @@index([slug])
   @@index([departmentId])
   @@index([categoryId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
   @@index([lastDate])
@@ -912,11 +881,9 @@ model Syllabus {
   bookmark     Bookmark[]
 
   @@index([title])
-  @@index([slug])
   @@index([departmentId])
   @@index([categoryId])
   @@index([jobId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
   @@index([createdAt])
@@ -936,7 +903,6 @@ model Notification {
   category    Category @relation(fields: [categoryId], references: [id])
 
   @@index([title])
-  @@index([slug])
   @@index([categoryId])
   @@index([isTrending])
 }
@@ -951,7 +917,6 @@ model Exam {
   category    Category @relation(fields: [categoryId], references: [id])
 
   @@index([name])
-  @@index([slug])
   @@index([categoryId])
 }
 
@@ -1025,7 +990,6 @@ model ReminderLog {
   user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, jobId, type, targetDate])
-  @@index([userId])
 }
 
 model Comment {
@@ -1122,8 +1086,6 @@ model Newsletter {
   id        String   @id @default(cuid())
   email     String   @unique
   createdAt DateTime @default(now())
-
-  @@index([email])
 }
 
 model NewsletterSend {
@@ -1132,8 +1094,6 @@ model NewsletterSend {
   sentAt     DateTime @default(now())
   recipients Int      @default(0)
   itemsSent  Int      @default(0)
-
-  @@index([sentDate])
 }
 
 model BlogPost {
@@ -1158,11 +1118,9 @@ model BlogPost {
   category     BlogCategory?    @relation(fields: [categoryId], references: [id])
   createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
-  @@index([slug])
   @@index([published])
   @@index([createdAt])
   @@index([categoryId])
-  @@index([createdById])
   @@index([moderation])
   @@index([createdById, moderation])
 }
@@ -1176,8 +1134,6 @@ model BlogCategory {
   color       String?
   createdAt   DateTime   @default(now())
   posts       BlogPost[]
-
-  @@index([slug])
 }
 
 model JobView {
@@ -1188,7 +1144,6 @@ model JobView {
   job   Job      @relation(fields: [jobId], references: [id])
 
   @@unique([jobId, date])
-  @@index([jobId])
   @@index([date])
 }
 
@@ -1225,7 +1180,6 @@ model PrivateJobView {
   privateJob   PrivateJob @relation(fields: [privateJobId], references: [id], onDelete: Cascade)
 
   @@unique([privateJobId, date])
-  @@index([privateJobId])
   @@index([date])
 }
 
@@ -1240,7 +1194,6 @@ model CompanyMember {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([companyId, userId])
-  @@index([companyId])
   @@index([userId])
 }
 
@@ -1262,7 +1215,6 @@ model PrivateApplication {
 
   @@unique([userId, privateJobId])
   @@index([userId, status])
-  @@index([privateJobId])
   @@index([privateJobId, status])
 }
 
@@ -1316,7 +1268,6 @@ model CompanyOtpChallenge {
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   company            Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@index([workEmail])
   @@index([expiresAt])
   @@index([userId, createdAt])
@@ -1335,8 +1286,6 @@ model EmployerReferralCode {
   code      String   @unique
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([code])
 }
 
 model EmployerReferral {
@@ -1418,9 +1367,7 @@ model CoinLedger {
   createdAt DateTime   @default(now())
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@index([userId, status])
-  @@index([companyId])
   @@index([jobId])
   @@index([kind])
   @@index([companyId, jobId, kind])
@@ -1453,7 +1400,6 @@ model JobClick {
   privateJob   PrivateJob   @relation(fields: [privateJobId], references: [id], onDelete: Cascade)
 
   @@unique([privateJobId, kind, sessionHash, day])
-  @@index([privateJobId])
   @@index([privateJobId, kind, day])
 }
 
@@ -1688,8 +1634,53 @@ model AnalyticsDay {
   requests        Int      @default(0)
   errors          Int      @default(0)
   avgTimeOnPageMs Int?
+  botViews        Int      @default(0)
+  mobileViews     Int      @default(0)
+  tabletViews     Int      @default(0)
+  desktopViews    Int      @default(0)
+  timeOnPageSec   BigInt   @default(0)
+  timeOnPageCount Int      @default(0)
+}
 
-  @@index([date])
+/// Human page views per UTC hour. Kept 8 days for the live charts (viral radar, heatmap, last 24h).
+model PageViewHourly {
+  hour       DateTime
+  path       String
+  source     String
+  aiEngine   String   @default("")
+  entityType String   @default("")
+  entityId   String   @default("")
+  views      Int      @default(0)
+  sessions   Int      @default(0)
+
+  @@id([hour, path, source, aiEngine, entityType, entityId])
+  @@index([entityType, entityId, hour])
+}
+
+/// Human page views per UTC day. The long-term source for traffic reports and trending.
+model PageViewDaily {
+  date       DateTime @db.Date
+  path       String
+  source     String
+  aiEngine   String   @default("")
+  entityType String   @default("")
+  entityId   String   @default("")
+  views      Int      @default(0)
+  sessions   Int      @default(0)
+
+  @@id([date, path, source, aiEngine, entityType, entityId])
+  @@index([entityType, entityId, date])
+}
+
+/// Web-vital samples per UTC day as a fixed-bucket histogram, so percentiles need no raw rows.
+model WebVitalDaily {
+  date     DateTime @db.Date
+  template String
+  metric   String
+  bucket   Int
+  samples  Int      @default(0)
+
+  @@id([date, template, metric, bucket])
 }
 
 model AnalyticsModuleDay {
@@ -1736,9 +1727,7 @@ model AuditEvent {
   prevHash     String?
   hash         String
 
-  @@index([createdAt])
   @@index([action])
-  @@index([entityType])
   @@index([actorId])
   @@index([flagged])
   @@index([createdAt, action])

@@ -1,12 +1,6 @@
-export type TrackedEntityType =
-  | "JOB"
-  | "PRIVATE_JOB"
-  | "RESULT"
-  | "ADMIT_CARD"
-  | "ANSWER_KEY"
-  | "SYLLABUS"
-  | "ADMISSION"
-  | "BLOG"
+import type { TrackedEntityType } from "@/lib/analytics/ingest"
+
+export type { TrackedEntityType }
 
 interface PendingEntity {
   path: string
@@ -20,7 +14,7 @@ let lastViewPath: string | null = null
 export function declareEntity(entity: PendingEntity) {
   if (lastViewPath === entity.path) {
     lastViewPath = null
-    queueView({ ...entity, sessionId: sessionId() })
+    queueView({ ...entity, ...visitAttribution() })
     return
   }
   pending = entity
@@ -37,16 +31,34 @@ export function takeEntity(path: string): Omit<PendingEntity, "path"> | null {
   return { entityType, entityId }
 }
 
-export function sessionId(): string {
+const VISIT_KEY = "cj_visit"
+
+interface Visit {
+  referrer?: string
+  utmSource?: string
+}
+
+export interface VisitAttribution extends Visit {
+  newSession?: true
+}
+
+function readVisit(): Visit | null {
+  const stored = sessionStorage.getItem(VISIT_KEY)
+  return stored ? (JSON.parse(stored) as Visit) : null
+}
+
+export function visitAttribution(): VisitAttribution {
   try {
-    let v = sessionStorage.getItem("cj_sid")
-    if (!v) {
-      v = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-      sessionStorage.setItem("cj_sid", v)
+    const visit = readVisit()
+    if (visit) return visit
+    const started: Visit = {
+      referrer: document.referrer || undefined,
+      utmSource: new URLSearchParams(window.location.search).get("utm_source") ?? undefined,
     }
-    return v
+    sessionStorage.setItem(VISIT_KEY, JSON.stringify(started))
+    return { ...started, newSession: true }
   } catch {
-    return `${Date.now().toString(36)}`
+    return {}
   }
 }
 

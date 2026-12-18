@@ -12,7 +12,7 @@ async function audit(actorId: string, role: string | undefined, summary: string)
   try {
     const { writeAuditEvent } = await import("@/lib/audit")
     await writeAuditEvent({ action: "UPDATE", entityType: "Resume", entityId: actorId, actorId, actorRole: role ?? "USER", summary, source: "API" })
-  } catch { /* ignore */ }
+  } catch (error) { console.error("[api/user/resume] writeAuditEvent failed:", error) }
 }
 
 export async function POST(request: NextRequest) {

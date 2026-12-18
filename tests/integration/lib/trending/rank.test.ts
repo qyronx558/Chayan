@@ -32,15 +32,15 @@ const prismaMock = vi.hoisted(() => {
     return fn()
   }
   return {
-    pageViewEvent: {
+    pageViewDaily: {
       groupBy: vi.fn(async (a) =>
         guard(() => {
           const rows = db.pageViews.filter((r) => inWindow(r, since(a)))
           const m = new Map<string, Row>()
           for (const r of rows) {
             const k = `${r.entityType}:${r.entityId}`
-            const e = m.get(k) ?? { entityType: r.entityType, entityId: r.entityId, _count: { _all: 0 } }
-            ;(e._count as { _all: number })._all++
+            const e = m.get(k) ?? { entityType: r.entityType, entityId: r.entityId, _sum: { views: 0 } }
+            ;(e._sum as { views: number }).views++
             m.set(k, e)
           }
           return [...m.values()]

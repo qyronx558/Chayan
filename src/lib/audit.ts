@@ -15,6 +15,7 @@ import type {
 } from "@/components/admin/audit/types";
 import { isSensitiveAction } from "@/components/admin/audit/types";
 import { UserFacingError } from "@/lib/user-facing-error";
+import { logAndReturn } from "@/lib/log-fallback";
 
 type AnyClient = Record<string, unknown> & {
   auditEvent?: {
@@ -358,10 +359,11 @@ export async function writeAuditEvent(input: {
           hash,
         },
       });
-      void evaluateAuditAlerts({ action: input.action, entityType: input.entityType, actorId: input.actorId ?? null, summary: input.summary }).catch(() => undefined);
+      void evaluateAuditAlerts({ action: input.action, entityType: input.entityType, actorId: input.actorId ?? null, summary: input.summary }).catch(logAndReturn("audit", undefined));
       return;
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] writeAuditEvent failed:", error);
   }
   try {
     await db().log!.create({
@@ -373,14 +375,15 @@ export async function writeAuditEvent(input: {
         details: `${input.summary} [${source}]`.slice(0, 2000),
       },
     });
-  } catch {
+  } catch (error) {
+    console.error("[audit] db.log.create failed:", error);
   }
 }
 
 export async function verifyChain(sample = 2000): Promise<IntegrityState> {
   try {
     if (!(await auditTablesAvailable())) {
-      const total = await db().log!.count({ where: {} }).catch(() => 0);
+      const total = await db().log!.count({ where: {} }).catch(logAndReturn("audit", 0));
       return { ok: true, checked: total, lastVerifiedAt: new Date().toISOString(), firstMismatchId: null };
     }
     const rows = (await db().auditEvent!.findMany({ orderBy: { createdAt: "asc" }, take: sample })) as unknown as AuditRow[];
@@ -409,7 +412,8 @@ export async function verifyChain(sample = 2000): Promise<IntegrityState> {
         create: { key: "audit:integrity", config: { lastVerifiedAt: new Date().toISOString(), checked: rows.length, ok: true } },
         update: { config: { lastVerifiedAt: new Date().toISOString(), checked: rows.length, ok: true } },
       });
-    } catch {
+    } catch (error) {
+      console.error("[audit] verifyChain failed:", error);
     }
     return { ok: true, checked: rows.length, lastVerifiedAt: new Date().toISOString(), firstMismatchId: null };
   } catch {
@@ -422,7 +426,8 @@ export async function lastIntegrity(): Promise<IntegrityState> {
     const row = (await db().integrationSetting?.findUnique({ where: { key: "audit:integrity" } })) as unknown as { config?: { lastVerifiedAt?: string; checked?: number; ok?: boolean } } | null;
     const cfg = row?.config;
     if (cfg?.lastVerifiedAt) return { ok: cfg.ok !== false, checked: cfg.checked ?? 0, lastVerifiedAt: cfg.lastVerifiedAt, firstMismatchId: null };
-  } catch {
+  } catch (error) {
+    console.error("[audit] lastIntegrity failed:", error);
   }
   return { ok: true, checked: 0, lastVerifiedAt: null, firstMismatchId: null };
 }
@@ -605,7 +610,8 @@ export async function listAuditAlertRules(): Promise<AuditAlertRuleView[]> {
       const seeded = (await db().auditAlertRule!.findMany({ orderBy: { createdAt: "asc" } })) as unknown as { id: string; name: string; condition: Record<string, unknown>; severity: string; channels: string[]; enabled: boolean }[];
       return seeded.map((r) => ({ id: r.id, name: r.name, condition: r.condition, severity: r.severity === "Critical" ? "Critical" : "Warning", channels: r.channels, enabled: r.enabled }));
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] listAuditAlertRules failed:", error);
   }
   return DEFAULT_AUDIT_RULES.map((d, i) => ({ ...d, id: `default-${i}` }));
 }
@@ -632,12 +638,12 @@ export async function getRetentionState(): Promise<RetentionState> {
     if (await auditTablesAvailable()) {
       const row = (await db().retentionPolicy!.findFirst({ orderBy: { updatedAt: "desc" } })) as unknown as { keepDays: number | null; archiveBeforeDelete: boolean; legalHold: boolean; updatedAt: Date } | null;
       if (row) {
-        const eventCount = await db().auditEvent!.count({ where: {} }).catch(() => 0);
-        const logCount = await db().log!.count({ where: {} }).catch(() => 0);
+        const eventCount = await db().auditEvent!.count({ where: {} }).catch(logAndReturn("audit", 0));
+        const logCount = await db().log!.count({ where: {} }).catch(logAndReturn("audit", 0));
         return { keepDays: row.keepDays, archiveBeforeDelete: row.archiveBeforeDelete, legalHold: row.legalHold, storageUsedMb: Math.round(((eventCount + logCount) * 0.004 + 12) * 10) / 10, storageQuotaMb: 1024, updatedAt: new Date(row.updatedAt).toISOString() };
       }
     }
-    const total = await db().log!.count({ where: {} }).catch(() => 0);
+    const total = await db().log!.count({ where: {} }).catch(logAndReturn("audit", 0));
     return { ...fallback, storageUsedMb: Math.round((total * 0.004 + 12) * 10) / 10 };
   } catch {
     return fallback;
@@ -651,7 +657,8 @@ export async function saveRetentionState(input: { keepDays: number | null; archi
       if (existing) await db().retentionPolicy!.update({ where: { id: existing.id }, data: { keepDays: input.keepDays, archiveBeforeDelete: input.archiveBeforeDelete, legalHold: input.legalHold } });
       else await db().retentionPolicy!.create({ data: { keepDays: input.keepDays, archiveBeforeDelete: input.archiveBeforeDelete, legalHold: input.legalHold, updatedById: input.actorId } });
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] saveRetentionState failed:", error);
   }
   await writeAuditEvent({
     action: "UPDATE",
@@ -672,7 +679,8 @@ export async function getExportSchedule(): Promise<ExportScheduleState> {
       const row = (await db().exportSchedule!.findFirst({ orderBy: { updatedAt: "desc" } })) as unknown as { enabled: boolean; frequency: string; format: string; recipients: string[] } | null;
       if (row) return { enabled: row.enabled, frequency: row.frequency, format: row.format === "JSON" ? "JSON" : "CSV", recipients: row.recipients };
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] getExportSchedule failed:", error);
   }
   return { enabled: false, frequency: "WEEKLY", format: "CSV", recipients: [] };
 }
@@ -685,7 +693,8 @@ export async function saveExportSchedule(input: ExportScheduleState & { actorId:
       if (existing) await db().exportSchedule!.update({ where: { id: existing.id }, data });
       else await db().exportSchedule!.create({ data });
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] saveExportSchedule failed:", error);
   }
   await writeAuditEvent({
     action: "UPDATE",
@@ -715,7 +724,8 @@ export async function listAuditChannels(): Promise<AuditChannelView[]> {
         return found ? { type: d.type, connected: found.connected, connectedAt: found.connectedAt ? new Date(found.connectedAt).toISOString() : null } : d;
       });
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] listAuditChannels failed:", error);
   }
   return defaults;
 }
@@ -725,12 +735,12 @@ export async function countOlderThan(days: number): Promise<number> {
   try {
     if (await auditTablesAvailable()) {
       const [a, b] = await Promise.all([
-        db().auditEvent!.count({ where: { createdAt: { lt: cutoff } } }).catch(() => 0),
-        db().log!.count({ where: { createdAt: { lt: cutoff } } }).catch(() => 0),
+        db().auditEvent!.count({ where: { createdAt: { lt: cutoff } } }).catch(logAndReturn("audit", 0)),
+        db().log!.count({ where: { createdAt: { lt: cutoff } } }).catch(logAndReturn("audit", 0)),
       ]);
       return a + b;
     }
-    return await db().log!.count({ where: { createdAt: { lt: cutoff } } }).catch(() => 0);
+    return await db().log!.count({ where: { createdAt: { lt: cutoff } } }).catch(logAndReturn("audit", 0));
   } catch {
     return 0;
   }
@@ -761,12 +771,14 @@ export async function purgeOlderThan(input: { days: number; actorId: string; act
       const r = await db().auditEvent!.deleteMany({ where: { createdAt: { lt: cutoff } } }).catch(() => ({ count: 0 }));
       deleted += r.count;
     }
-  } catch {
+  } catch (error) {
+    console.error("[audit] purgeOlderThan failed:", error);
   }
   try {
     const r = await db().log!.deleteMany({ where: { createdAt: { lt: cutoff } } }).catch(() => ({ count: 0 }));
     deleted += r.count;
-  } catch {
+  } catch (error) {
+    console.error("[audit] db.log.deleteMany failed:", error);
   }
   await writeAuditEvent({
     action: "LOG_PURGE",

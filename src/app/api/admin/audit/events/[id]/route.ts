@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { isAdmin, isSuperAdmin } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { fetchAuditById, projectForRole, writeAuditEvent, auditTablesAvailable } from "@/lib/audit";
+import { logAndReturn } from "@/lib/log-fallback";
 
 function deny(status: number, error: string) {
   return NextResponse.json({ success: false, error }, { status });
@@ -98,7 +99,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (op === "revert-role" || op === "restore") return deny(409, "Event store is still migrating. Try again after deploy finishes.");
     await prisma.log.create({
       data: { action: "UPDATE", entity: "Log", entityId: id, userId: session.user.id, details: `Event ${id.slice(0, 8)} ${op} by ${session.user.email}` },
-    }).catch(() => undefined);
+    }).catch(logAndReturn("api/admin/audit/events/[id]", undefined));
     return NextResponse.json({ success: true, data: { updated: true } });
   } catch {
     return deny(500, "Failed to update event");

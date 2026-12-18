@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import type { Prisma } from "@prisma/client"
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     const privateJobId = searchParams.get("privateJobId")
     const syllabusId = searchParams.get("syllabusId")
 
-    const where: Record<string, unknown> = { userId: session.user.id }
+    const where: Prisma.BookmarkWhereInput = { userId: session.user.id }
     if (jobId) where.jobId = jobId
     else if (resultId) where.resultId = resultId
     else if (admitCardId) where.admitCardId = admitCardId
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ bookmarked: false, id: null })
     }
 
-    const bookmark = await prisma.bookmark.findFirst({ where: where as any })
+    const bookmark = await prisma.bookmark.findFirst({ where })
 
     return NextResponse.json({
       bookmarked: !!bookmark,

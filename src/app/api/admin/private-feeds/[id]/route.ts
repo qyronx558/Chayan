@@ -6,6 +6,7 @@ import { writeAuditLog } from "@/lib/moderation"
 import { revalidatePublicContent } from "@/lib/cache"
 import { syncFeed } from "@/lib/private-jobs/feed-sync"
 import { publicErrorMessage } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -27,7 +28,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   const { id } = await params
   const parsed = patchSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: parsed.error.issues[0]?.message }, { status: 400 })
-  const feed = await prisma.privateJobFeed.update({ where: { id }, data: parsed.data }).catch(() => null)
+  const feed = await prisma.privateJobFeed.update({ where: { id }, data: parsed.data }).catch(logAndReturn("api/admin/private-feeds/[id]", null))
   if (!feed) return NextResponse.json({ success: false, error: "Feed not found" }, { status: 404 })
   await writeAuditLog({ action: "UPDATE", entity: "PrivateJobFeed", entityId: id, userId: g.user.id, details: JSON.stringify(parsed.data) })
   return NextResponse.json({ success: true, data: feed })
@@ -81,8 +82,8 @@ export async function DELETE(request: NextRequest, { params }: Ctx) {
   if (closed > 0) {
     try {
       revalidatePublicContent("private-job")
-    } catch {
-      // best-effort
+    } catch (error) {
+      console.error("[api/admin/private-feeds/[id]] revalidatePublicContent failed:", error)
     }
   }
   return NextResponse.json({ success: true, closed })

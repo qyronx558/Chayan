@@ -273,3 +273,11 @@ export interface PaginatedResponse<T> {
   pagination: Pagination
   message?: string
 }
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void
+    dataLayer?: unknown[]
+    __tcfapi?: (command: string, version: number, callback: (data: { gdprApplies?: boolean } | null, success: boolean) => void) => void
+  }
+}

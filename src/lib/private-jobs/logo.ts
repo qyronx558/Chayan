@@ -5,6 +5,7 @@ import { normalizeWebsite } from "@/lib/companies"
 import { safeCareerUrl } from "@/lib/private-jobs/career-page"
 import { feedPublicUrl } from "@/lib/private-jobs/feed-sync"
 import type { FetchLike } from "@/lib/private-jobs/feeds"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Finds a real logo for a company, the way a person would in a browser:
@@ -393,7 +394,7 @@ export async function resolveCompanyLogo(input: LogoInput, opts: { fetchImpl?: F
   }
 
   // 3. Wikidata: official website and logo of well-known companies.
-  const wd = timeLeft() ? await wikidataCompany(input.name, fetchImpl).catch(() => null) : null
+  const wd = timeLeft() ? await wikidataCompany(input.name, fetchImpl).catch(logAndReturn("private-jobs/logo", null)) : null
   const wdHost = (() => {
     const list: string[] = []
     addHost(wd?.website, list)
@@ -525,8 +526,8 @@ export async function fillMissingLogos(opts: {
 export async function ensureCompanyLogo(companyId: string): Promise<void> {
   try {
     await fillMissingLogos({ companyIds: [companyId], limit: 1, budgetMs: 25_000 })
-  } catch {
-    // never let a logo lookup break the caller
+  } catch (error) {
+    console.error("[private-jobs/logo] fillMissingLogos failed:", error)
   }
 }
 

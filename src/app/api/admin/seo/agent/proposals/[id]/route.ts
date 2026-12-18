@@ -9,6 +9,7 @@ import { AGENT_BY_ID, BODY_FIELDS, SEO_LAYER_FIELDS } from "@/lib/seo-agent/regi
 import type { AgentId, ChangeSet, CheckResult } from "@/lib/seo-agent/types"
 import { riskOf, verifyDraft } from "@/lib/seo-agent/verify/index"
 import { getAgentSettings } from "@/lib/seo-agent/settings"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -97,7 +98,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
         sourceHash: state.hash,
       },
     })
-    await prisma.seoAgentTask.update({ where: { id: p.taskId }, data: v.passed ? { status: "PROPOSED", openKey: `${p.entityType}:${p.entityId}:${p.agent}` } : { status: "BLOCKED" } }).catch(() => null)
+    await prisma.seoAgentTask.update({ where: { id: p.taskId }, data: v.passed ? { status: "PROPOSED", openKey: `${p.entityType}:${p.entityId}:${p.agent}` } : { status: "BLOCKED" } }).catch(logAndReturn("api/admin/seo/agent/proposals/[id]", null))
     return NextResponse.json({ success: true, proposal: updated, passed: v.passed })
   } catch (e) {
     return seoError(e, "Could not save the edit")

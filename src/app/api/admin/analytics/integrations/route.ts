@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/analytics/guards";
+import { logAndReturn } from "@/lib/log-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export async function GET() {
   const { error } = await requireSuperAdmin();
   if (error) return error;
   const store = prisma as unknown as { integrationSetting: { findMany: (a: unknown) => Promise<unknown> } };
-  const rows = await store.integrationSetting.findMany({}).catch(() => []);
+  const rows = await store.integrationSetting.findMany({}).catch(logAndReturn("api/admin/analytics/integrations", []));
   return NextResponse.json({ success: true, data: rows });
 }
 
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     where: { key: body.key },
     create: { key: body.key, connected: true, config: body.config ?? {}, connectedAt: new Date() },
     update: { connected: true, config: body.config ?? {}, connectedAt: new Date() },
-  }).catch(() => null);
+  }).catch(logAndReturn("api/admin/analytics/integrations", null));
   if (!row) return NextResponse.json({ success: false, error: "Database not migrated yet" }, { status: 503 });
   return NextResponse.json({ success: true, data: row });
 }
@@ -41,6 +42,6 @@ export async function DELETE(request: NextRequest) {
     where: { key },
     create: { key, connected: false },
     update: { connected: false, config: {} },
-  }).catch(() => null);
+  }).catch(logAndReturn("api/admin/analytics/integrations", null));
   return NextResponse.json({ success: true, data: row });
 }

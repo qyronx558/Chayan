@@ -5,6 +5,7 @@ import { isSchemaMismatchError } from "@/lib/prisma-errors"
 import { isAdmin } from "@/lib/roles"
 import { toErrorResponse } from "@/lib/errors"
 import { invalidateAuthState } from "@/lib/auth-state"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const db = prisma as unknown as Record<string, never> & {
   user: {
@@ -81,11 +82,11 @@ export async function GET() {
     const role = (u["role"] as string) ?? "USER"
     const admin = isAdmin(role)
     const [bookmarks, comments, applications, savedJobs, privateApplications] = await Promise.all([
-      db.bookmark.count({ where: { userId } }).catch(() => 0),
-      db.comment.count({ where: { userId } }).catch(() => 0),
-      db.application.count({ where: { userId } }).catch(() => 0),
-      db.bookmark.count({ where: { userId, jobId: { not: null } } }).catch(() => 0),
-      db.privateApplication.count({ where: { userId } }).catch(() => 0),
+      db.bookmark.count({ where: { userId } }).catch(logAndReturn("api/users/me", 0)),
+      db.comment.count({ where: { userId } }).catch(logAndReturn("api/users/me", 0)),
+      db.application.count({ where: { userId } }).catch(logAndReturn("api/users/me", 0)),
+      db.bookmark.count({ where: { userId, jobId: { not: null } } }).catch(logAndReturn("api/users/me", 0)),
+      db.privateApplication.count({ where: { userId } }).catch(logAndReturn("api/users/me", 0)),
     ])
     let adminStats: { uploads: number; approved: number; pendingReview: number } | null = null
     if (admin) {
@@ -98,9 +99,9 @@ export async function GET() {
           const delegate = (prisma as unknown as Record<string, { count: (a: unknown) => Promise<number> }>)[m]
           if (!delegate) continue
           const [total, appr, pend] = await Promise.all([
-            delegate.count({ where: { createdById: userId } }).catch(() => 0),
-            delegate.count({ where: { createdById: userId, moderation: "APPROVED" } }).catch(() => 0),
-            delegate.count({ where: { createdById: userId, moderation: "PENDING" } }).catch(() => 0),
+            delegate.count({ where: { createdById: userId } }).catch(logAndReturn("api/users/me", 0)),
+            delegate.count({ where: { createdById: userId, moderation: "APPROVED" } }).catch(logAndReturn("api/users/me", 0)),
+            delegate.count({ where: { createdById: userId, moderation: "PENDING" } }).catch(logAndReturn("api/users/me", 0)),
           ])
           uploads += total
           approved += appr
@@ -202,7 +203,7 @@ export async function DELETE(request: Request) {
       actorRole: role,
       summary: `Account deleted by owner ${session.user.id}`,
       source: "API",
-    }).catch(() => undefined)
+    }).catch(logAndReturn("api/users/me", undefined))
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
     return toErrorResponse(error, "Your account was not deleted. Please try again or contact support.")

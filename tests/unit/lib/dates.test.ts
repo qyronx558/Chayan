@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
+  daysBefore,
+  startOfUtcDay,
+  toUtcDayKey,
   daysInMonthFor,
   getMonthMatrix,
   humanizeKey,
@@ -82,5 +85,17 @@ describe("toDayKey / humanizeKey", () => {
   it("turns snake/kebab keys into title case", () => {
     expect(humanizeKey("exam_date_foo")).toBe("Exam Date Foo")
     expect(humanizeKey("  last--date  ")).toBe("Last Date")
+  })
+})
+
+describe("UTC day helpers", () => {
+  it("truncates to UTC midnight", () => {
+    expect(startOfUtcDay(new Date("2026-12-18T23:59:59Z")).toISOString()).toBe("2026-12-18T00:00:00.000Z")
+  })
+  it("steps whole days back", () => {
+    expect(daysBefore(new Date("2026-03-01T00:00:00Z"), 1).toISOString()).toBe("2026-02-28T00:00:00.000Z")
+  })
+  it("formats the UTC day key", () => {
+    expect(toUtcDayKey(new Date("2026-12-18T23:30:00Z"))).toBe("2026-12-18")
   })
 })

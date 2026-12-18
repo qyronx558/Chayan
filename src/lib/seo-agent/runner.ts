@@ -26,6 +26,7 @@ import type { AgentId, CheckResult, CriticVerdict, Usage } from "./types"
 import { criticCheck, runCritic } from "./verify/critic"
 import { riskOf, verifyDraft } from "./verify/index"
 import { checkUnique, nearDuplicates } from "./verify/similarity"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * One autopilot run. Built for the Neon free plan (docs/neon-compute-budget.md):
@@ -309,7 +310,7 @@ export async function runAutopilot(opts: RunOptions): Promise<RunSummary> {
     summary.ok = false
     step("error", e instanceof Error ? e.message : String(e))
     // Release what this run held so the next one can take it.
-    await prisma.seoAgentTask.updateMany({ where: { runId: run.id, status: "RUNNING" }, data: { status: "QUEUED" } }).catch(() => null)
+    await prisma.seoAgentTask.updateMany({ where: { runId: run.id, status: "RUNNING" }, data: { status: "QUEUED" } }).catch(logAndReturn("seo-agent/runner", null))
     throw e
   } finally {
     summary.usage = { ...budget.usage }
@@ -335,7 +336,7 @@ export async function runAutopilot(opts: RunOptions): Promise<RunSummary> {
           error: summary.ok ? null : ([...steps].reverse().find((s) => s.step === "error")?.message ?? null),
         },
       })
-      .catch(() => null)
+      .catch(logAndReturn("seo-agent/runner", null))
   }
 }
 

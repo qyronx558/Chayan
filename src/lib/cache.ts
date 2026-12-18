@@ -89,13 +89,13 @@ const DETAIL_SUBPAGES: Partial<Record<ContentKind, string[]>> = {
 function safeRevalidatePath(path: string) {
   try {
     revalidatePath(path)
-  } catch {}
+  } catch (error) { console.error("[cache] revalidatePath failed:", error) }
 }
 
 function safeRevalidateTag(tag: string) {
   try {
     revalidateTag(tag, "max")
-  } catch {}
+  } catch (error) { console.error("[cache] revalidateTag failed:", error) }
 }
 
 export function revalidateTags(tags: string[]) {

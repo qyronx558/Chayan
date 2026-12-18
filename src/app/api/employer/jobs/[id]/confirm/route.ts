@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { COIN_RULES } from "@/lib/employer-earnings"
 import { writeAuditLog } from "@/lib/moderation"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Employer-confirmed interview / hire (500 coins each, once per rewarded job).
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const member = await prisma.companyMember.findUnique({
       where: { companyId_userId: { companyId: job.companyId, userId: session.user.id } },
       select: { verified: true },
-    }).catch(() => null)
+    }).catch(logAndReturn("api/employer/jobs/[id]/confirm", null))
     const company = await prisma.company.findUnique({ where: { id: job.companyId }, select: { verifiedStatus: true } })
     if (!member?.verified || company?.verifiedStatus !== "VERIFIED") {
       return NextResponse.json({ success: false, error: "Only the OTP-verified owner can confirm" }, { status: 403 })
@@ -50,13 +51,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       },
     })
     if (kind === "INTERVIEW_CONFIRMED") {
-      await prisma.privateApplication.updateMany({ where: { privateJobId: job.id, status: "applied" }, data: { status: "interview" } }).catch(() => {})
+      await prisma.privateApplication.updateMany({ where: { privateJobId: job.id, status: "applied" }, data: { status: "interview" } }).catch(logAndReturn("api/employer/jobs/[id]/confirm", undefined))
     }
     if (kind === "HIRE_CONFIRMED") {
-      await prisma.privateApplication.updateMany({ where: { privateJobId: job.id, status: "interview" }, data: { status: "offer" } }).catch(() => {})
+      await prisma.privateApplication.updateMany({ where: { privateJobId: job.id, status: "interview" }, data: { status: "offer" } }).catch(logAndReturn("api/employer/jobs/[id]/confirm", undefined))
     }
 
-    await writeAuditLog({ action: kind, entity: "PrivateJob", entityId: job.id, userId: session.user.id, details: `${kind} confirmed, ${coins} coins pending review` }).catch(() => {})
+    await writeAuditLog({ action: kind, entity: "PrivateJob", entityId: job.id, userId: session.user.id, details: `${kind} confirmed, ${coins} coins pending review` }).catch(logAndReturn("api/employer/jobs/[id]/confirm", undefined))
     return NextResponse.json({ success: true, data: row, message: `${coins} coins submitted for review` }, { status: 201 })
   } catch (e) {
     return toErrorResponse(e, "Failed")
