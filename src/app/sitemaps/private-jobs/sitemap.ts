@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next"
 import { prisma } from "@/lib/prisma"
 import { noindexPaths } from "@/lib/seo/public"
+import { INDEXABLE_PRIVATE_JOB_WHERE } from "@/lib/private-jobs/indexing"
 
 /**
- * Live private-job pages, split into files of PER_SITEMAP URLs (Google's cap is
+ * Indexable private-job pages, split into files of PER_SITEMAP URLs (Google's cap is
  * 50,000) so the catalogue can grow to hundreds of thousands of postings.
  * Served at /sitemaps/private-jobs/sitemap/<id>.xml and listed in robots.txt.
  */
 const PER_SITEMAP = 40_000
 export const revalidate = 86400
 
-const LIVE = { status: "ACTIVE", moderation: "APPROVED" as const }
+const LIVE = INDEXABLE_PRIVATE_JOB_WHERE
 
 export async function generateSitemaps() {
   let total = 0

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { getSeoSettings, recordSeoState } from "./settings"
 import { seoPath, type SeoEntityType } from "./types"
+import { INDEXABLE_PRIVATE_JOB_WHERE } from "@/lib/private-jobs/indexing"
 
 /**
  * IndexNow: tells Bing, Yandex, Seznam, Naver (and ChatGPT search, which reads
@@ -46,7 +47,7 @@ export async function changedPathsSince(since: Date, limit = 5000): Promise<stri
   const pick = <T extends { slug: string }>(type: SeoEntityType, rows: T[]) => rows.map((r) => seoPath(type, r.slug))
   const [jobs, priv, results, admits, keys, admissions, syllabi, blogs] = await Promise.all([
     prisma.job.findMany({ where: { moderation: "APPROVED", updatedAt: gt }, select: { slug: true }, take: limit }),
-    prisma.privateJob.findMany({ where: { moderation: "APPROVED", status: "ACTIVE", createdAt: gt }, select: { slug: true }, take: limit }),
+    prisma.privateJob.findMany({ where: { ...INDEXABLE_PRIVATE_JOB_WHERE, createdAt: gt }, select: { slug: true }, take: limit }),
     prisma.result.findMany({ where: { moderation: "APPROVED", OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),
     prisma.admitCard.findMany({ where: { moderation: "APPROVED", OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),
     prisma.answerKey.findMany({ where: { moderation: "APPROVED", OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),
