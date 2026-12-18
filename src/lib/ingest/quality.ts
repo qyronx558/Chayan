@@ -31,13 +31,18 @@ export function substantiveCount(job: JobLike): number {
   return SUBSTANTIVE_JOB_FIELDS.filter((f) => filled(job[f])).length
 }
 
+/** Facts a job page needs to be indexed when it has no written overview. */
+export const MIN_INDEXABLE_FACTS = 5
+/** Overview length that makes a job page worth indexing on its own. */
+export const MIN_INDEXABLE_SUMMARY_CHARS = 300
+
 /**
- * A job page too thin to deserve indexing (and ad impressions): fewer than three
- * hard facts and no written overview. Used for robots `noindex` + sitemap exclusion.
+ * A job page too thin to deserve indexing (and ad impressions): neither a real written
+ * overview nor most of the facts a candidate needs. Used for robots `noindex` + sitemap exclusion.
  */
 export function isThinJob(job: JobLike): boolean {
   const summaryLen = typeof job.summary === "string" ? job.summary.trim().length : 0
-  return substantiveCount(job) < 3 && summaryLen < 160
+  return substantiveCount(job) < MIN_INDEXABLE_FACTS && summaryLen < MIN_INDEXABLE_SUMMARY_CHARS
 }
 
 /** Days after the last date that a closed job page stays in search (readers still look for its result). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { assessQuality, CLOSED_JOB_INDEX_DAYS, copiedRatio, isLongClosedJob, isThinJob, substantiveCount, type QualityInput } from "@/lib/ingest/quality"
+import { assessQuality, CLOSED_JOB_INDEX_DAYS, copiedRatio, isLongClosedJob, isThinJob, MIN_INDEXABLE_SUMMARY_CHARS, substantiveCount, type QualityInput } from "@/lib/ingest/quality"
 import { autoApproveConfig, canAutoApprove } from "@/lib/ingest/policy"
 import { NOTICE_TEXT, extraction } from "./fixtures"
 
@@ -67,10 +67,16 @@ describe("thin-page rules", () => {
   it("counts substantive facts", () => {
     expect(substantiveCount({ totalVacancies: 5, education: "", ageLimit: null, importantDates: {} })).toBe(1)
   })
-  it("treats a page with < 3 facts and no overview as thin", () => {
+  const fourFacts = { lastDate: new Date(), totalVacancies: 3, education: "10th", ageLimit: "18-27" }
+
+  it("treats a page with too few facts and no real overview as thin", () => {
     expect(isThinJob({ lastDate: new Date() })).toBe(true)
-    expect(isThinJob({ lastDate: new Date(), summary: "x".repeat(200) })).toBe(false)
-    expect(isThinJob({ lastDate: new Date(), totalVacancies: 3, education: "10th" })).toBe(false)
+    expect(isThinJob(fourFacts)).toBe(true)
+    expect(isThinJob({ ...fourFacts, summary: "x".repeat(MIN_INDEXABLE_SUMMARY_CHARS - 1) })).toBe(true)
+  })
+  it("indexes a page with enough facts or a real overview", () => {
+    expect(isThinJob({ ...fourFacts, salary: "Level 4" })).toBe(false)
+    expect(isThinJob({ lastDate: new Date(), summary: "x".repeat(MIN_INDEXABLE_SUMMARY_CHARS) })).toBe(false)
   })
   it("copiedRatio is ~0 for a paraphrase and high for a copy", () => {
     expect(copiedRatio(extraction().summary!, NOTICE_TEXT)).toBeLessThan(0.1)
