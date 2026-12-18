@@ -143,7 +143,7 @@ export function NotificationBell() {
     variant="ghost"
     size="icon"
     asChild
-    className="text-muted-foreground dark:text-muted-foreground hover:text-brick dark:hover:text-brick"
+    className="rounded-full text-muted-foreground hover:text-foreground"
    >
     <Link href="/notifications" aria-label="Notifications">
      <Bell className="h-5 w-5" />
@@ -158,7 +158,7 @@ export function NotificationBell() {
     <Button
      variant="ghost"
      size="icon"
-     className="relative text-muted-foreground dark:text-muted-foreground hover:text-brick dark:hover:text-brick"
+     className="relative rounded-full text-muted-foreground hover:text-foreground"
     >
      {unreadCount > 0 ? (
       <BellRing className="h-5 w-5" />

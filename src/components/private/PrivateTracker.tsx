@@ -2,9 +2,8 @@
 import { useState, useEffect, useCallback } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { Eye, Send, UserCheck, CalendarClock, Trophy, Briefcase, XCircle, MinusCircle, ChevronDown, CheckCheck, Trash2 } from "lucide-react"
+import { Eye, Send, UserCheck, CalendarClock, Trophy, Briefcase, XCircle, MinusCircle, Check, ChevronDown, ListChecks, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { toast } from "@/components/ui/toast"
 import { unmarkApplied, useAppliedAt } from "@/lib/private-jobs/applied-store"
@@ -22,8 +21,7 @@ export const PRIVATE_STATUSES: { value: PrivateStatus; label: string; icon: type
  { value: "withdrawn", label: "Withdrawn", icon: MinusCircle, color: "text-muted-foreground", active: "bg-ink-2" },
 ]
 
-export function PrivateTracker({ privateJobId, variant = "full", className = "", onChange }: { privateJobId: string; variant?: "compact" | "full"; className?: string; onChange?: (s: PrivateStatus | null) => void }) {
- void variant
+export function PrivateTracker({ privateJobId, className = "", onChange }: { privateJobId: string; className?: string; onChange?: (s: PrivateStatus | null) => void }) {
  const { data: session } = useSession()
  const router = useRouter()
  const [tracked, setStatus] = useState<PrivateStatus | null>(null)
@@ -64,9 +62,9 @@ export function PrivateTracker({ privateJobId, variant = "full", className = "",
     setStatus(next)
     onChange?.(next)
     if (next === "saved") unmarkApplied(privateJobId, { server: false })
-    toast(`Marked as ${next}`, "success")
-   } else toast(json.error || "Failed", "destructive")
-  } catch { toast("Failed", "destructive") } finally { setLoading(false) }
+    toast(`Status set to ${next}`, "success")
+   } else toast(json.error || "Status was not saved. Try again.", "destructive")
+  } catch { toast("Status was not saved. Check your connection.", "destructive") } finally { setLoading(false) }
  }
 
  const stop = async () => {
@@ -81,28 +79,48 @@ export function PrivateTracker({ privateJobId, variant = "full", className = "",
 
  // Applied from this device (guests too) before the account knows about it.
  const status = tracked ?? (appliedAt ? "applied" : null)
- if (checking) return <div className={cn("h-8 w-24 animate-pulse rounded-lg bg-paper-3", className)} />
+ if (checking) return <div aria-hidden className={cn("h-11 w-28 animate-pulse rounded-full bg-paper-2", className)} />
  const info = PRIVATE_STATUSES.find((s) => s.value === status)
 
  return (
   <DropdownMenu>
    <DropdownMenuTrigger asChild>
-    <Button variant="outline" size="sm" disabled={loading} aria-label={info ? `Tracking: ${info.label}. Change status` : "Track this job"} className={cn("h-8 gap-1.5 rounded-lg border-rule bg-background px-2.5 text-[11px] font-semibold text-muted-foreground hover:border-rule hover:bg-paper-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-rule focus-visible:ring-offset-1", status && cn("border-transparent text-paper hover:text-paper", info?.active), className)}>
-     {info ? <info.icon className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+    <button
+     type="button"
+     disabled={loading}
+     aria-label={info ? `Application status: ${info.label}. Change it` : "Track this application"}
+     className={cn(
+      "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-rule px-4 text-sm font-semibold text-foreground transition-colors hover:border-foreground disabled:opacity-60",
+      info && "border-foreground",
+      className
+     )}
+    >
+     {info ? <info.icon className="h-4 w-4" aria-hidden /> : <ListChecks className="h-4 w-4" aria-hidden />}
      {info ? info.label : "Track"}
-     <ChevronDown className="h-3 w-3 opacity-60" />
-    </Button>
+     <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
+    </button>
    </DropdownMenuTrigger>
-   <DropdownMenuContent align="end" sideOffset={6} className="w-48 rounded-[14px] border-rule bg-background p-1.5 ">
-    <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">Private pipeline</DropdownMenuLabel>
-    <DropdownMenuSeparator className="bg-paper-3" />
+   <DropdownMenuContent
+    align="end"
+    sideOffset={8}
+    className="w-56 rounded-[16px] border-rule/70 p-1.5 font-[family-name:var(--font-outlier)] shadow-[0_1px_2px_rgb(30_25_20/.06),0_20px_40px_-16px_rgb(30_25_20/.3)] dark:shadow-[0_20px_40px_-16px_rgb(0_0_0/.7)]"
+   >
+    <DropdownMenuLabel className="px-2.5 py-2 text-sm font-semibold text-foreground">Application status</DropdownMenuLabel>
+    <DropdownMenuSeparator className="mx-0 my-1 bg-rule/50" />
     {PRIVATE_STATUSES.map((s) => (
-     <DropdownMenuItem key={s.value} onClick={() => update(s.value)} className={cn("gap-2 rounded-lg px-2 py-2 text-[13px] focus:bg-paper-2", status === s.value && "bg-paper-2 font-semibold")}>
-      <s.icon className={cn("h-4 w-4", s.color)} aria-hidden /> {s.label}
-      {status === s.value && <CheckCheck className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+     <DropdownMenuItem key={s.value} onClick={() => update(s.value)} className={cn("min-h-10 gap-2.5 rounded-[10px] px-2.5 text-sm focus:bg-paper-2", status === s.value && "font-semibold")}>
+      <s.icon className="h-4 w-4 text-muted-foreground" aria-hidden /> {s.label}
+      {status === s.value && <Check className="ml-auto h-4 w-4" aria-label="Current status" />}
      </DropdownMenuItem>
     ))}
-    {status && (<><DropdownMenuSeparator className="bg-paper-3" /><DropdownMenuItem onClick={stop} className="gap-2 rounded-lg px-2 py-2 text-[13px] font-medium text-brick focus:bg-paper-2 focus:text-brick"><Trash2 className="h-4 w-4" aria-hidden /> Stop tracking</DropdownMenuItem></>)}
+    {status && (
+     <>
+      <DropdownMenuSeparator className="mx-0 my-1 bg-rule/50" />
+      <DropdownMenuItem onClick={stop} className="min-h-10 gap-2.5 rounded-[10px] px-2.5 text-sm text-brick focus:bg-paper-2 focus:text-brick">
+       <Trash2 className="h-4 w-4" aria-hidden /> Stop tracking
+      </DropdownMenuItem>
+     </>
+    )}
    </DropdownMenuContent>
   </DropdownMenu>
  )

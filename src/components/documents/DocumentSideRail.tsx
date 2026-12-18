@@ -1,15 +1,11 @@
 "use client"
 
 import type { ReactNode } from "react"
-import Link from "next/link"
-import { Flag, FileText } from "lucide-react"
-import { formatDate, cn } from "@/lib/utils"
-import { handFont, typeFont } from "@/components/home/fonts"
-import { paperShadow } from "@/components/desk/DeskKit"
+import { Flag, ShieldCheck } from "lucide-react"
+import { cn, formatDate } from "@/lib/utils"
 import type { DocState } from "@/lib/doc-state"
-import { Button } from "@/components/ui/button"
-import { ShareRow } from "@/components/shared/ShareRow"
-import { CommunityLinks } from "@/components/shared/CommunityLinks"
+import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
+import { ShareCard } from "@/components/shared/ShareCard"
 
 interface Props {
   title: string
@@ -20,92 +16,78 @@ interface Props {
   viewerHref?: string | null
   publishedAt?: string | null
   state: DocState
-  /** Kind-specific buttons: tracker / follow / bookmark */
+  /** Kind-specific buttons: tracker, follow, bookmark. */
   actions?: ReactNode
-  /** Ink colour of the page this rail sits on (look only). */
-  accent?: string
 }
 
-/** Sticky desktop rail: state -> primary action -> save/follow -> share -> trust. Hidden in print. */
+/** Right rail: is it out, open it, keep track, is it genuine, share. */
 export function DocumentSideRail(p: Props) {
   const { state } = p
-  const accent = p.accent ?? "var(--color-ink)"
-  const tone = state.tone === "hot" ? "var(--color-brick)" : state.tone === "ok" ? accent : "oklch(50% 0.02 60)"
+
   return (
-    <aside aria-label="Actions" className="space-y-6 print:hidden lg:sticky lg:top-24 lg:self-start">
-      <div className="relative rounded-[4px] border border-[var(--hs-border-strong)] bg-[var(--hs-paper-slip)]" style={{ boxShadow: paperShadow }}>
-        <div className="px-5 pb-4 pt-5">
-          <p className={cn(typeFont.className, "text-[10.5px] font-bold uppercase text-muted-foreground")}>Status</p>
-          <p className="mt-1 font-display text-[1.5rem] font-black leading-tight" style={{ color: state.tone === "muted" ? "var(--muted-foreground)" : tone }}>
-            {state.headline}
-          </p>
-          {state.progress !== null ? (
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--hs-surface-2)]" role="progressbar" aria-valuenow={state.progress} aria-valuemin={0} aria-valuemax={100} aria-label="Application window elapsed">
-              <div className="h-full rounded-full" style={{ width: `${state.progress}%`, background: tone }} />
+    <aside aria-label="Actions" className="space-y-5 print:hidden lg:sticky lg:top-20 lg:self-start">
+      <div className="cj-card space-y-4 p-5">
+        <div>
+          <p className={cn("text-lg font-bold tracking-[-0.015em]", state.tone === "hot" ? "text-brick" : state.tone === "muted" ? "text-muted-foreground" : "text-foreground")}>{state.headline}</p>
+          {state.sub && <p className="cj-small mt-0.5 text-muted-foreground">{state.sub}</p>}
+          {state.progress !== null && (
+            <div
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--cj-surface-2)]"
+              role="progressbar"
+              aria-valuenow={state.progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Application window elapsed"
+            >
+              <div className={cn("h-full rounded-full", state.tone === "hot" ? "bg-brick" : "bg-foreground")} style={{ width: `${state.progress}%` }} />
             </div>
-          ) : null}
-          {state.sub ? <p className={cn(handFont.className, "mt-2 text-[1rem] leading-snug text-muted-foreground")}>{state.sub}</p> : null}
-        </div>
-
-        {/* perforation */}
-        <div className="relative border-t-2 border-dashed border-[var(--hs-border-strong)]" aria-hidden>
-          <span className="absolute -left-[9px] -top-[9px] h-4 w-4 rounded-full border border-[var(--hs-border-strong)] bg-background" />
-          <span className="absolute -right-[9px] -top-[9px] h-4 w-4 rounded-full border border-[var(--hs-border-strong)] bg-background" />
-        </div>
-
-        <div className="space-y-3 px-5 pb-5 pt-5">
-          {p.downloadUrl ? (
-            <Button className="h-12 w-full rounded-full text-[15px] font-semibold" asChild>
-              {p.viewerHref ? (
-                <Link href={p.viewerHref} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" /> {p.downloadLabel}</Link>
-              ) : (
-                <a href={p.downloadUrl} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" /> {p.downloadLabel}</a>
-              )}
-            </Button>
-          ) : (
-            <Button className="h-12 w-full rounded-full" disabled>
-              <FileText className="mr-2 h-4 w-4" /> {state.tone === "ok" ? "PDF not attached yet" : state.pill === "Closed" ? "No file attached" : "Not released yet"}
-            </Button>
           )}
-
-          {p.actions ? <div className="flex flex-wrap items-center gap-2 pt-2">{p.actions}</div> : null}
-          <ShareRow title={p.title} />
-          <CommunityLinks variant="rail" />
         </div>
+
+        {p.downloadUrl ? (
+          <DocumentFileButton downloadUrl={p.downloadUrl} viewerHref={p.viewerHref} className="w-full">
+            {p.downloadLabel}
+          </DocumentFileButton>
+        ) : (
+          <p className="rounded-[14px] bg-[var(--cj-surface-2)] px-4 py-3 text-sm text-muted-foreground">
+            {state.tone === "ok" ? "No PDF is attached yet." : state.pill === "Closed" ? "No file is attached." : "The file is not released yet."}
+          </p>
+        )}
+
+        {/* Phones and tablets have these at the top of the page. */}
+        {p.actions && <div className="flex flex-wrap items-center gap-2 empty:hidden max-lg:hidden">{p.actions}</div>}
       </div>
 
-      <div className="relative rotate-[0.4deg] rounded-[3px] border border-[var(--hs-border)] bg-[var(--hs-paper-slip)] p-4 text-xs" style={{ boxShadow: paperShadow }}>
-        <p className="flex items-center gap-2.5 font-semibold text-foreground">
-          <svg viewBox="0 0 64 64" className="h-9 w-9 shrink-0 -rotate-[10deg]" aria-hidden>
-            <circle cx="32" cy="32" r="28" fill="none" stroke="oklch(50% 0.1 160)" strokeWidth="2" />
-            <circle cx="32" cy="32" r="22" fill="none" stroke="oklch(50% 0.1 160)" strokeWidth="1" strokeDasharray="2 2" />
-            <path d="M21 33 l7 7 l15 -16" fill="none" stroke="oklch(50% 0.1 160)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+      <div className="cj-card p-5 text-sm">
+        <h2 className="cj-h3 flex items-center gap-2 text-foreground">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-ap-good" aria-hidden />
           Checked against the official source
-        </p>
-        <dl className={cn(typeFont.className, "mt-3 space-y-1.5 text-[11.5px] text-muted-foreground")}>
-          <div className="flex justify-between gap-3">
-            <dt>Department</dt>
-            <dd className="text-right font-bold text-foreground">{p.department}</dd>
+        </h2>
+        <dl className="mt-3 space-y-2">
+          <div className="flex justify-between gap-4">
+            <dt className="shrink-0 text-muted-foreground">Department</dt>
+            <dd className="min-w-0 text-right font-medium text-foreground">{p.department}</dd>
           </div>
-          {p.publishedAt ? (
-            <div className="flex justify-between gap-3">
-              <dt>Published</dt>
-              <dd className="font-bold tabular-nums text-foreground">{formatDate(p.publishedAt)}</dd>
+          {p.publishedAt && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">Published</dt>
+              <dd className="font-medium tabular-nums text-foreground">{formatDate(p.publishedAt)}</dd>
             </div>
-          ) : null}
+          )}
         </dl>
-        <p className="mt-3 border-t border-dashed border-[var(--hs-border-strong)] pt-2.5 leading-relaxed text-muted-foreground">
-          Not a government website. Confirm dates and details on the official site before acting.{" "}
-          <a
-            href="#discussion"
-            onClick={(e) => { e.preventDefault(); document.getElementById("discussion")?.scrollIntoView({ behavior: "smooth" }) }}
-            className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2 hover:text-brick"
-          >
-            <Flag className="h-3 w-3" /> Report an error
-          </a>
+        <p className="cj-small mt-3 border-t border-[var(--cj-border)] pt-3 text-muted-foreground">
+          Not a government website. Confirm dates and details on the official site before acting.
         </p>
+        <button
+          type="button"
+          onClick={() => document.getElementById("discussion")?.scrollIntoView({ behavior: "smooth" })}
+          className="cj-link mt-1 min-h-11 !text-[13px] text-muted-foreground"
+        >
+          <Flag className="h-4 w-4" aria-hidden /> Report an error
+        </button>
       </div>
+
+      <ShareCard title={p.title} />
     </aside>
   )
 }

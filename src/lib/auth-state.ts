@@ -6,7 +6,8 @@ import { prisma } from "@/lib/prisma"
  * before the last password change are rejected.
  *
  * Cached briefly per instance so it costs at most one small query per user
- * every CACHE_MS. Any failure returns null and the session is left untouched.
+ * every CACHE_MS. Any failure returns null and the session is left untouched;
+ * "deleted" means the database answered and the account is no longer there.
  */
 
 export interface AuthState {
@@ -15,11 +16,11 @@ export interface AuthState {
 }
 
 const CACHE_MS = 30_000
-const cache = new Map<string, { at: number; state: AuthState | null }>()
+const cache = new Map<string, { at: number; state: AuthState | "deleted" | null }>()
 
 type FindUser = (a: unknown) => Promise<Record<string, unknown> | null>
 
-export async function loadAuthState(userId: string): Promise<AuthState | null> {
+export async function loadAuthState(userId: string): Promise<AuthState | "deleted" | null> {
   const now = Date.now()
   const hit = cache.get(userId)
   if (hit && now - hit.at < CACHE_MS) return hit.state
@@ -37,8 +38,10 @@ export async function loadAuthState(userId: string): Promise<AuthState | null> {
   }
 
   const role = row?.role
-  const state: AuthState | null =
-    role === "USER" || role === "ADMIN" || role === "SUPER_ADMIN"
+  const state: AuthState | "deleted" | null =
+    row === null
+      ? "deleted"
+      : role === "USER" || role === "ADMIN" || role === "SUPER_ADMIN"
       ? {
           role,
           passwordChangedAt: row?.passwordChangedAt ? new Date(row.passwordChangedAt as string | Date).getTime() : null,

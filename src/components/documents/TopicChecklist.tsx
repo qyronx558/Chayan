@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Search } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { handFont, typeFont } from "@/components/home/fonts"
-import { HandTick } from "@/components/desk/DeskKit"
+import { CheckRow } from "@/components/jobs/job-ui"
 
 interface Props {
  storageKey: string
@@ -50,48 +49,34 @@ export function TopicChecklist({ storageKey, items }: Props) {
 
  return (
   <div>
-   <div className="mb-4 flex flex-wrap items-center gap-4">
+   <div className="mb-3 flex flex-wrap items-end gap-x-6 gap-y-4">
     <div className="min-w-[10rem] flex-1">
-     <div className="mb-1.5 flex items-baseline justify-between">
-      <span className={cn(handFont.className, "text-[1.08rem] text-foreground/80")}>{done.size === items.length && items.length > 0 ? "all covered. well done." : `${done.size} of ${items.length} covered`}</span>
-      <span className={cn(typeFont.className, "text-[11px] text-muted-foreground")}>{pct}%</span>
-     </div>
-     <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--hs-surface-2)]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Syllabus covered">
-      <div className="h-full rounded-full transition-[width]" style={{ width: `${pct}%`, background: "var(--doc-accent, var(--color-ink))" }} />
+     <p className="flex items-baseline justify-between gap-3 text-sm">
+      <span className="text-muted-foreground">{done.size === items.length ? "All topics done" : `${done.size} of ${items.length} topics done`}</span>
+      <span className="font-semibold tabular-nums text-foreground">{pct}%</span>
+     </p>
+     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--cj-surface-2)]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Syllabus covered">
+      <div className="h-full rounded-full bg-ap-good transition-[width]" style={{ width: `${pct}%` }} />
      </div>
     </div>
-    {items.length > 8 ? (
-     <label className="flex h-9 items-center gap-2 rounded-full border border-[var(--hs-border-strong)] bg-[var(--hs-surface)] px-3.5 text-sm focus-within:border-[var(--hs-trust)]">
-      <Search className="h-3.5 w-3.5 text-muted-foreground" />
-      <input
-       value={q}
-       onChange={(e) => setQ(e.target.value)}
-       placeholder="Find a topic"
-       className="w-36 bg-transparent outline-none placeholder:text-muted-foreground"
-       aria-label="Find a topic"
-      />
+    {items.length > 8 && (
+     <label className="relative w-full sm:w-56">
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a topic" aria-label="Find a topic" className="cj-field !pl-10" />
      </label>
-    ) : null}
+    )}
    </div>
-   {/* ruled notebook lines */}
-   <ul style={{ backgroundImage: "repeating-linear-gradient(180deg, transparent 0 43px, color-mix(in oklch, oklch(62% 0.09 240) 22%, transparent) 43px 44px)" }}>
-    {visible.map(({ text, i }) => {
-     const on = done.has(i)
-     return (
-      <li key={i}>
-       <label className="group flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-[14.5px]">
-        <input type="checkbox" checked={on} onChange={() => toggle(i)} className="peer sr-only" />
-        <span className="relative h-5 w-5 shrink-0 rounded-[3px] border-[1.6px] border-foreground/40 transition-colors group-hover:border-[var(--doc-accent,var(--color-brick))] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-focus)]">
-         {on ? <span className="absolute -left-0.5 -top-2 h-6 w-7" style={{ color: "var(--doc-accent, oklch(50% 0.12 160))" }}><HandTick className="h-6 w-7" /></span> : null}
-        </span>
-        <span className={cn("min-w-0 flex-1 leading-snug", on ? "text-muted-foreground line-through decoration-[1.5px]" : "text-foreground")} style={on ? { textDecorationColor: "var(--doc-accent, currentColor)" } : undefined}>{text}</span>
-        <span className={cn(handFont.className, "shrink-0 text-[0.95rem] text-muted-foreground")}>{i + 1}</span>
-       </label>
-      </li>
-     )
-    })}
-    {visible.length === 0 ? <li className={cn(handFont.className, "py-4 text-[1.05rem] text-muted-foreground")}>No topic matches “{q}”.</li> : null}
+   <ul className={cn("gap-x-10", items.length > 8 && "sm:columns-2")}>
+    {visible.map(({ text, i }) => (
+     <li key={i} className="break-inside-avoid px-3">
+      <CheckRow checked={done.has(i)} onToggle={() => toggle(i)}>
+       {text}
+      </CheckRow>
+     </li>
+    ))}
+    {visible.length === 0 && <li className="py-4 text-muted-foreground">No topic matches “{q.trim()}”.</li>}
    </ul>
+   <p className="cj-small mt-3 text-muted-foreground">Ticks are saved on this device.</p>
   </div>
  )
 }

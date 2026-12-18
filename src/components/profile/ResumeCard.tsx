@@ -1,12 +1,11 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { Download, FileText, Loader2, Upload } from "lucide-react"
-import { DataCard } from "@/components/admin/dashboard/DataCard"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { useEffect, useRef, useState } from "react"
+import { FileText, Upload } from "lucide-react"
 import { toast } from "@/components/ui/toast"
-import { formatDate } from "@/lib/utils"
+import { cn, formatDate } from "@/lib/utils"
+import { AccountRow, AccountSection, Spinner } from "@/components/account/ui"
+import { ConfirmDialog } from "@/components/account/ConfirmDialog"
 
 export interface ResumeState {
   fileName: string
@@ -17,185 +16,160 @@ export interface ResumeState {
 
 interface ResumeCardProps {
   resume: ResumeState | null
-  loading: boolean
   onChanged: (next: ResumeState | null) => void
+  /** Copies the skills we read into the profile. Left out when there is nowhere to put them. */
+  onUseSkills?: (skills: string[]) => void
 }
 
 const ALLOWED = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
 const MAX_SIZE = 5 * 1024 * 1024
 
-export function ResumeCard({ resume, loading, onChanged }: ResumeCardProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
+const sizeLabel = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
 
-  async function handleFile(file: File | undefined) {
-    if (!file) return
-    if (!ALLOWED.includes(file.type) && !/\.pdf$/i.test(file.name) && !/\.docx$/i.test(file.name)) {
-      toast("Only PDF or DOCX files are supported", "destructive")
-      return
-    }
-    if (file.size > MAX_SIZE) {
-      toast("File must be under 5MB", "destructive")
-      return
-    }
+export function ResumeCard({ resume, onChanged, onUseSkills }: ResumeCardProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const [removing, setRemoving] = useState(false)
+
+  async function upload(file: File | undefined) {
+    if (!file || busy) return
+    if (!ALLOWED.includes(file.type) && !/\.(pdf|docx)$/i.test(file.name)) return void toast("Use a PDF or DOCX file.", "destructive")
+    if (file.size > MAX_SIZE) return void toast("This file is over 5 MB. Choose a smaller one.", "destructive")
     setBusy(true)
     try {
-      const fd = new FormData()
-      fd.append("file", file)
-      const res = await fetch("/api/user/resume", { method: "POST", body: fd })
+      const form = new FormData()
+      form.append("file", file)
+      const res = await fetch("/api/user/resume", { method: "POST", body: form })
       const json = await res.json()
-      if (!res.ok) {
-        toast(json.error || "Upload failed", "destructive")
-        return
-      }
-      const next: ResumeState = {
+      if (!res.ok) return void toast(json.error || "The resume was not uploaded.", "destructive")
+      onChanged({
         fileName: json.data.fileName,
         fileType: json.data.fileType ?? file.type,
         fileSize: json.data.fileSize ?? file.size,
         updatedAt: json.data.updatedAt ?? new Date().toISOString(),
-      }
-      onChanged(next)
+      })
       toast("Resume uploaded", "success")
     } catch {
-      toast("Upload failed", "destructive")
+      toast("The resume was not uploaded. Check your connection.", "destructive")
     } finally {
       setBusy(false)
     }
   }
 
-  async function handleRemove() {
-    const prev = resume
-    if (!prev) return
-    onChanged(null)
+  async function remove(): Promise<boolean> {
     try {
       const res = await fetch("/api/user/resume", { method: "DELETE" })
       if (!res.ok) {
-        onChanged(prev)
         const json = await res.json().catch(() => ({}))
-        toast((json as { error?: string }).error || "Could not remove resume", "destructive")
-        return
+        toast((json as { error?: string }).error || "The resume was not removed.", "destructive")
+        return false
       }
-      toast("Resume removed", "success", { label: "Undo", onClick: () => onChanged(prev) })
+      onChanged(null)
+      toast("Resume removed", "success")
+      return true
     } catch {
-      onChanged(prev)
-      toast("Could not remove resume", "destructive")
+      toast("The resume was not removed. Check your connection.", "destructive")
+      return false
     }
-  }
-
-  async function handleDownload() {
-    if (!resume) return
-    try {
-      const res = await fetch("/api/user/resume")
-      const json = await res.json()
-      const detail = json?.data ?? {}
-      const lines = [
-        `File: ${resume.fileName}`,
-        `Type: ${resume.fileType}`,
-        `Size: ${resume.fileSize} bytes`,
-        `Updated: ${resume.updatedAt}`,
-        ``,
-        `Skills: ${Array.isArray(detail.skills) ? detail.skills.join(", ") : ""}`,
-        `Education: ${detail.education ?? ""}`,
-        `Experience: ${detail.experience ?? ""}`,
-      ]
-      const blob = new Blob([lines.join("\n")], { type: "text/plain" })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = url
-      a.download = resume.fileName.replace(/\.(pdf|docx)$/i, "") + "-summary.txt"
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      URL.revokeObjectURL(url)
-      toast("Resume summary downloaded", "success")
-    } catch {
-      toast("Could not download resume", "destructive")
-    }
-  }
-
-  if (loading) {
-    return (
-      <DataCard title="Resume" subtitle="Your career document">
-        <Skeleton className="h-28 rounded-lg" />
-      </DataCard>
-    )
   }
 
   return (
-    <DataCard
-      title="Resume"
-      subtitle="PDF or DOCX, max 5 MB"
-      action={
-        resume ? (
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownload}>
-              <Download className="mr-1.5 h-3.5 w-3.5" />
-              Download
-            </Button>
-          </div>
-        ) : undefined
-      }
-    >
-      <div id="resume-card">
+    <div className="space-y-5">
+      <AccountSection id="resume-card" title="Your resume" text="PDF or DOCX, up to 5 MB.">
         <input
-          ref={inputRef}
+          ref={input}
           type="file"
-          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          accept={[".pdf", ".docx", ...ALLOWED].join(",")}
           className="hidden"
-          aria-label="Choose resume file"
+          tabIndex={-1}
+          aria-label="Choose a resume file"
           onChange={(e) => {
-            handleFile(e.target.files?.[0])
+            upload(e.target.files?.[0])
             e.target.value = ""
           }}
         />
         {resume ? (
-          <div className="space-y-3">
-            <div className="flex flex-col gap-3 rounded-xl border border-rule p-4 sm:flex-row sm:items-center sm:justify-between ">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-paper-3 text-paper" aria-hidden="true">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-foreground dark:text-paper">{resume.fileName}</span>
-                  <span className="block text-xs text-muted-foreground dark:text-muted-foreground">
-                    {(resume.fileSize / 1024).toFixed(1)} KB · updated {formatDate(new Date(resume.updatedAt), "dd MMM yyyy")}
-                  </span>
-                </span>
-              </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
-                  {busy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Upload className="mr-1.5 h-3.5 w-3.5" />}
-                  Replace
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleRemove} className="text-brick hover:text-brick">
-                  Remove
-                </Button>
-              </div>
-            </div>
-          </div>
+          <AccountRow icon={FileText} title={resume.fileName} text={`${sizeLabel(resume.fileSize)}, updated ${formatDate(resume.updatedAt)}`}>
+            <button type="button" className="cj-btn cj-btn-outline" disabled={busy} onClick={() => input.current?.click()}>
+              {busy && <Spinner />}
+              Replace
+            </button>
+            <button type="button" className="cj-btn cj-btn-outline !text-brick" disabled={busy} onClick={() => setRemoving(true)}>
+              Remove
+            </button>
+          </AccountRow>
         ) : (
           <button
             type="button"
-            onClick={() => inputRef.current?.click()}
-            onDragOver={(e) => e.preventDefault()}
+            disabled={busy}
+            onClick={() => input.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDragging(true)
+            }}
+            onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
               e.preventDefault()
-              handleFile(e.dataTransfer.files?.[0])
+              setDragging(false)
+              upload(e.dataTransfer.files?.[0])
             }}
-            className="flex w-full flex-col items-center rounded-xl border border-dashed border-rule px-4 py-10 text-center transition-colors hover:border-rule focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule "
+            className={cn("flex w-full flex-col items-center rounded-[14px] border border-dashed px-4 py-10 text-center transition-colors hover:bg-[var(--cj-surface-2)]", dragging && "bg-[var(--cj-surface-2)]")}
           >
-            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-paper-3 text-brick dark:bg-paper-3 dark:text-brick" aria-hidden="true">
-              <Upload className="h-5 w-5" />
+            <span className="cj-tile h-12 w-12" aria-hidden>
+              {busy ? <Spinner /> : <Upload className="h-5 w-5" />}
             </span>
-            <span className="text-sm font-semibold text-foreground dark:text-paper">Drop your resume here or browse</span>
-            <span className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">PDF or DOCX, max 5 MB</span>
-            <span className="mt-4 inline-flex items-center rounded-md bg-paper-3 px-4 py-2 text-sm font-medium text-paper">
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Choose file
+            <span className="mt-3 font-semibold text-foreground">{busy ? "Reading your resume" : "Upload resume"}</span>
+            <span className="text-sm text-muted-foreground">
+              Choose a file<span className="hidden lg:inline"> or drop it here</span>
             </span>
           </button>
         )}
-      </div>
-    </DataCard>
+      </AccountSection>
+
+      {resume && <ResumeFindings key={resume.updatedAt} onUseSkills={onUseSkills} />}
+
+      <ConfirmDialog open={removing} onOpenChange={setRemoving} title="Remove your resume?" text="You can upload it again at any time." confirmLabel="Remove" onConfirm={remove} />
+    </div>
+  )
+}
+
+/** What we read in the resume, so nobody has to guess what is used for matching. */
+function ResumeFindings({ onUseSkills }: { onUseSkills?: (skills: string[]) => void }) {
+  const [skills, setSkills] = useState<string[] | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch("/api/user/resume")
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled && json.success && Array.isArray(json.data?.skills)) setSkills(json.data.skills)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (!skills?.length) return null
+  return (
+    <AccountSection
+      title="Skills we found"
+      action={
+        onUseSkills && (
+          <button type="button" className="cj-btn cj-btn-outline" onClick={() => onUseSkills(skills)}>
+            Add to my profile
+          </button>
+        )
+      }
+    >
+      <ul className="flex flex-wrap gap-2">
+        {skills.map((s) => (
+          <li key={s} className="cj-badge !h-8 !px-3 !text-sm !font-medium !text-foreground">
+            {s}
+          </li>
+        ))}
+      </ul>
+    </AccountSection>
   )
 }

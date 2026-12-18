@@ -75,6 +75,15 @@ describe("buildPrepKit", () => {
   })
 })
 
+describe("buildPrepKit question relevance", () => {
+  it("does not ask about degrees or hiring for an engineering role", () => {
+    const kit = buildPrepKit({ title: "Software Engineer Intern", description: "Bachelor or BE degree. Through your talent you build good React apps in C." })
+    const asked = kit.questions.map((q) => q.q).join(" ")
+    expect(asked).toContain("React")
+    expect(asked).not.toMatch(/Bachelor|used BE|used C in|used Go|hard-to-fill/)
+  })
+})
+
 describe("buildEmailApplyTemplate", () => {
   it("fills in the applicant and skills", () => {
     const t = buildEmailApplyTemplate({ jobTitle: "Analyst", company: "Acme", applicantName: "Asha", skills: ["SQL", "Excel"] })

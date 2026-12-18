@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { ListTree, ChevronUp, ChevronDown } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Heading {
@@ -58,32 +58,31 @@ export function TableOfContents({ className }: { className?: string }) {
   }
 
   return (
-    <nav className={cn("relative rounded-[3px] border border-[var(--hs-border-strong,var(--color-rule))] bg-[var(--hs-paper-slip,var(--background))]", className)}>
-      <span className="absolute -top-1 right-5 h-10 w-4 bg-[var(--color-brick)]" style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)" }} aria-hidden />
+    <nav aria-label="On this page" className={cn("cj-card", className)}>
       <button
         type="button"
+        aria-expanded={!collapsed}
         onClick={() => setCollapsed((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-3 pr-12 text-sm font-semibold text-foreground"
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-5 py-3 font-semibold text-foreground"
       >
-        <span className="flex items-center gap-2">
-          <ListTree className="h-4 w-4 text-[var(--color-brick)]" /> On this page
-        </span>
-        {collapsed ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronUp className="h-4 w-4 text-muted-foreground" />}
+        On this page
+        <ChevronDown className={cn("h-5 w-5 text-muted-foreground transition-transform", !collapsed && "rotate-180")} aria-hidden />
       </button>
       {!collapsed && (
-        <ul className="space-y-0.5 border-t border-dashed border-[var(--hs-border-strong,var(--color-rule))] px-3 py-3">
+        <ul className="max-h-[50vh] overflow-y-auto px-2 pb-3">
           {headings.map((h) => (
-            <li key={h.id} style={{ paddingLeft: h.level === 3 ? "1rem" : "0" }}>
+            <li key={h.id}>
               <button
                 type="button"
                 onClick={() => scrollTo(h.id)}
+                aria-current={active === h.id ? "true" : undefined}
                 className={cn(
-                  "relative flex w-full items-start gap-2 px-2 py-1.5 text-left text-[13px] leading-snug transition-colors",
-                  active === h.id ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
+                  "cj-row min-h-10 w-full px-3 py-2 text-left text-sm leading-snug",
+                  h.level === 3 && "!pl-7",
+                  active === h.id ? "bg-[var(--cj-surface-2)] font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <span className={cn("mt-[3px] w-3 shrink-0 text-[var(--color-brick)]", active === h.id ? "opacity-100" : "opacity-0")} aria-hidden>→</span>
-                <span className={cn(active === h.id && "underline decoration-[var(--color-brick)] decoration-wavy decoration-1 underline-offset-4")}>{h.text}</span>
+                {h.text}
               </button>
             </li>
           ))}

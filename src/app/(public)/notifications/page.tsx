@@ -5,6 +5,7 @@ import { NotificationsClient } from "./notifications-client"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
 import { renderVersion } from "@/lib/data-version"
 import { getCategoryList } from "@/lib/taxonomy"
+import "@/app/landing.css"
 
 export const metadata: Metadata = {
   title: "Notifications",

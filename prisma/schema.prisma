@@ -207,6 +207,7 @@ model User {
   auditReviews           AuditEvent[]            @relation("AuditReviewer")
   userSessions           UserSession[]
   loginAttempts          LoginAttempt[]
+  twoFactorBackupCodes   TwoFactorBackupCode[]
   phoneCodes             PhoneVerificationCode[]
 
   @@index([email])
@@ -284,10 +285,24 @@ model UserSession {
   location     String?
   lastActiveAt DateTime @default(now())
   createdAt    DateTime @default(now())
+  /// Set when the device was signed out; its token is refused from then on.
+  revokedAt    DateTime?
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, lastActiveAt])
+}
+
+/// One-time codes for signing in without the authenticator app. Only hashes are kept.
+model TwoFactorBackupCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
 }
 
 model LoginAttempt {
@@ -949,7 +964,7 @@ model Bookmark {
   privateJobId String?
   syllabusId   String?
   createdAt    DateTime    @default(now())
-  user         User        @relation(fields: [userId], references: [id])
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   job          Job?        @relation(fields: [jobId], references: [id])
   result       Result?     @relation(fields: [resultId], references: [id])
   admitCard    AdmitCard?  @relation(fields: [admitCardId], references: [id])

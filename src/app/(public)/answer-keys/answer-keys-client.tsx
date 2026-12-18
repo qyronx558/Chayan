@@ -1,18 +1,16 @@
 "use client"
 
-import { OmrHero, OmrKeyCard, RoughWork } from "./omr-sheet"
-import { DeskItem, DeskListing } from "@/components/desk/DeskKit"
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { CardShareButton } from "@/components/ui/card-actions"
-import { cleanTitle, filterValidItems } from "@/lib/card-helpers"
-import { ListingToolbar } from "@/components/listing/ListingToolbar"
+import { filterValidItems } from "@/lib/card-helpers"
+import { MarksCalculator } from "@/components/updates/MarksCalculator"
+import { UpdateListing } from "@/components/updates/UpdateListing"
+import { UpdateRow } from "@/components/updates/UpdateRow"
 import type { ActiveFilterChip, FilterControl, QuickFilter, SortOption } from "@/components/listing/types"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { useFilterOptions } from "@/hooks/useFilterOptions"
 import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { useListingQuerySync } from "@/hooks/useListingQuerySync"
-import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 
 interface AnswerKeyData {
   id: string
@@ -65,19 +63,7 @@ export function AnswerKeysClient() {
     [debouncedSearch, selectedCategory, selectedDepartment, debouncedSubject, postedWithin, hasPdf, sort]
   )
 
-  const {
-    items,
-    total,
-    hasMore,
-    loading,
-    refreshing,
-    loadingMore,
-    error,
-    loadMoreError,
-    loadMore,
-    retry,
-    sentinelRef,
-  } = useInfiniteListing<AnswerKeyData>({ endpoint: "/api/answer-keys", params })
+  const { items, ...listing } = useInfiniteListing<AnswerKeyData>({ endpoint: "/api/answer-keys", params })
 
   useListingQuerySync({
     search: debouncedSearch,
@@ -99,25 +85,12 @@ export function AnswerKeysClient() {
     setSort("latest")
   }
 
-  const hasActiveFilters = Boolean(
-    debouncedSearch || selectedCategory || selectedDepartment || debouncedSubject || postedWithin || hasPdf
-  )
-
-  const activeCount = [
-    debouncedSearch,
-    selectedCategory,
-    selectedDepartment,
-    debouncedSubject,
-    postedWithin,
-    hasPdf,
-  ].filter(Boolean).length
-
   const categoryName = categories.find((item) => item.id === selectedCategory)?.name
   const departmentName = departments.find((item) => item.id === selectedDepartment)?.name
   const postedName = POSTED_OPTIONS.find((item) => item.value === postedWithin)?.label
 
   const activeFilters: ActiveFilterChip[] = []
-  if (debouncedSearch) activeFilters.push({ id: "search", label: `Search: ${debouncedSearch}`, onRemove: () => setSearch("") })
+  if (debouncedSearch) activeFilters.push({ id: "search", label: `“${debouncedSearch}”`, onRemove: () => setSearch("") })
   if (categoryName) activeFilters.push({ id: "category", label: categoryName, onRemove: () => setSelectedCategory("") })
   if (departmentName) activeFilters.push({ id: "department", label: departmentName, onRemove: () => setSelectedDepartment("") })
   if (debouncedSubject) activeFilters.push({ id: "subject", label: `Subject: ${debouncedSubject}`, onRemove: () => setSubject("") })
@@ -135,7 +108,7 @@ export function AnswerKeysClient() {
       id: "category",
       label: "Category",
       allLabel: "All categories",
-      searchPlaceholder: "Search categories…",
+      searchPlaceholder: "Search categories",
       options: categories,
       value: selectedCategory,
       onChange: setSelectedCategory,
@@ -145,75 +118,45 @@ export function AnswerKeysClient() {
       id: "department",
       label: "Department",
       allLabel: "All departments",
-      searchPlaceholder: "Search departments…",
+      searchPlaceholder: "Search departments",
       options: departments,
       value: selectedDepartment,
       onChange: setSelectedDepartment,
     },
-    { kind: "text", id: "subject", label: "Subject", placeholder: "e.g. Maths, GK", value: subject, onChange: setSubject },
+    { kind: "text", id: "subject", label: "Subject", placeholder: "Maths, GK", value: subject, onChange: setSubject },
     { kind: "select", id: "posted", label: "Posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
-    { kind: "toggle", id: "pdf", label: "Has PDF", description: "Only answer keys with a downloadable PDF", checked: hasPdf, onChange: setHasPdf },
   ]
 
   const visibleItems = filterValidItems(items)
 
   return (
-    <DeskListing
-      hero={<OmrHero total={total} />}
-      filters={{
-        search,
-        onSearchChange: setSearch,
-        onSearchSubmit: () => setSearch((value) => value.trim()),
-        searchPlaceholder: "Search answer keys…",
-        filters,
-        quickFilters,
-        onClear: clearFilters,
-        hasActiveFilters,
-        activeCount,
-      }}
-      aside={<RoughWork />}
-      toolbar={
-        <ListingToolbar
-          count={visibleItems.length}
-          total={total}
-          label="answer keys"
-          refreshing={refreshing}
-          sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
-          activeFilters={activeFilters}
-          onClearAll={clearFilters}
-        />
-      }
-      loading={loading && items.length === 0}
-      error={error && items.length === 0 ? error : null}
-      onRetry={retry}
-      errorTitle="The red pen ran dry for a second."
-      empty={visibleItems.length === 0}
-      emptyTitle="No key matches that, yet."
-      emptyHint="Try fewer filters. Keys usually come out a few days after the exam."
-      loadingMore={loadingMore}
-      footer={
-        <InfiniteListFooter
-          sentinelRef={sentinelRef}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          loadMoreError={loadMoreError}
-          onLoadMore={loadMore}
-          onRetry={loadMore}
-          loadedCount={visibleItems.length}
-          total={total}
-          label="answer keys"
-        />
-      }
+    <UpdateListing
+      kind="answer-key"
+      title="Answer keys"
+      intro="Official keys to check your answers and estimate your score."
+      noun={{ one: "answer key", many: "answer keys" }}
+      helper={<MarksCalculator />}
+      search={{ value: search, onChange: setSearch, placeholder: "Exam or department" }}
+      controls={filters}
+      toggles={quickFilters}
+      activeFilters={activeFilters}
+      onClear={clearFilters}
+      sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
+      listing={listing}
+      count={visibleItems.length}
     >
-      {visibleItems.map((item, index) => (
-        <DeskItem key={item.id} index={index}>
-          <OmrKeyCard
-            item={item}
-            index={index}
-            share={<CardShareButton title={cleanTitle(item.title)} url={`/answer-key/${item.slug}`} />}
+      {visibleItems.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <UpdateRow
+            kind="answer-key"
+            href={`/answer-key/${item.slug}`}
+            title={item.title}
+            department={item.department.name}
+            status={item.pdfUrl ? { label: "Key is out", tone: "good" } : { label: "See notice", tone: "muted" }}
+            download={item.pdfUrl ? { href: item.pdfUrl, label: "PDF" } : null}
           />
-        </DeskItem>
+        </li>
       ))}
-    </DeskListing>
+    </UpdateListing>
   )
 }

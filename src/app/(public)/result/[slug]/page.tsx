@@ -5,11 +5,13 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { formatDate, getBaseUrl, safeJsonLd } from "@/lib/utils"
+import { cleanTitle } from "@/lib/card-helpers"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import "@/app/landing.css"
 
 export const revalidate = 86400
 
@@ -81,53 +83,55 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
+    <div className="cj-home cj-soft text-foreground">
+      <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
-      <BreadcrumbNav
-        segments={[
-          { label: "Results", href: "/results" },
-          { label: result.title, href: `/result/${result.slug}` },
-        ]}
-        className="mb-6"
-      />
-      <SeoSummary entityType="RESULT" entityId={result.id} />
-<DocumentDetail
-        journey={journey}
-        kind="result"
-        tracking={{ entityType: "RESULT", entityId: result.id }}
-        title={result.title}
-        department={result.department.name}
-        category={result.category.name}
-        description={result.description}
-        rows={[
-          { label: "Result Date", value: result.resultDate ? formatDate(result.resultDate) : null },
-          { label: "Department", value: result.department.name },
-          { label: "Category", value: result.category.name },
-          { label: "Status", value: result.status },
-        ]}
-        linkRows={result.job ? [{ label: "Related Job", value: result.job.title, href: `/apply/${result.job.slug}` }] : []}
-        downloadUrl={result.pdfUrl}
-        downloadLabel="Download Result PDF"
-        viewerHref={`/result/${result.slug}/view`}
-        bookmarkId={{ type: "result", id: result.id }}
-        followJob={result.job ? { jobId: result.job.id } : null}
-        primaryDate={result.resultDate ? result.resultDate.toISOString() : null}
-        primaryDateLabel="Result declared"
-        primaryDateMode="since"
-        publishedAt={result.createdAt.toISOString()}
-        relatedTitle="Related Results"
-        relatedItems={relatedResults.map((rr) => ({
-          href: `/result/${rr.slug}`,
-          title: rr.title,
-          department: rr.department.name,
-          meta: rr.resultDate ? `Result Date: ${formatDate(rr.resultDate)}` : null,
-        }        ))}
-      />
+        <BreadcrumbNav
+          segments={[
+            { label: "Results", href: "/results" },
+            { label: cleanTitle(result.title), href: `/result/${result.slug}` },
+          ]}
+          className="mb-5"
+        />
+        <SeoSummary entityType="RESULT" entityId={result.id} />
+        <DocumentDetail
+          journey={journey}
+          kind="result"
+          tracking={{ entityType: "RESULT", entityId: result.id }}
+          title={result.title}
+          department={result.department.name}
+          category={result.category.name}
+          description={result.description}
+          rows={[
+            { label: "Result Date", value: result.resultDate ? formatDate(result.resultDate) : null },
+            { label: "Department", value: result.department.name },
+            { label: "Category", value: result.category.name },
+            { label: "Status", value: result.status },
+          ]}
+          linkRows={result.job ? [{ label: "Related Job", value: result.job.title, href: `/apply/${result.job.slug}` }] : []}
+          downloadUrl={result.pdfUrl}
+          downloadLabel="Download Result PDF"
+          viewerHref={`/result/${result.slug}/view`}
+          bookmarkId={{ type: "result", id: result.id }}
+          followJob={result.job ? { jobId: result.job.id } : null}
+          primaryDate={result.resultDate ? result.resultDate.toISOString() : null}
+          primaryDateLabel="Result declared"
+          primaryDateMode="since"
+          publishedAt={result.createdAt.toISOString()}
+          relatedTitle="Related Results"
+          relatedItems={relatedResults.map((rr) => ({
+            href: `/result/${rr.slug}`,
+            title: rr.title,
+            department: rr.department.name,
+            meta: rr.resultDate ? `Result Date: ${formatDate(rr.resultDate)}` : null,
+          }))}
+        />
 
-      <SeoFaq entityType="RESULT" entityId={result.id} />
-      <DiscussionSection postType="RESULT" postId={result.id} path={`/result/${result.slug}`} />
-</div>
+        <SeoFaq entityType="RESULT" entityId={result.id} />
+        <DiscussionSection postType="RESULT" postId={result.id} path={`/result/${result.slug}`} />
+      </div>
+    </div>
   )
 }

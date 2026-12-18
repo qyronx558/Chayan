@@ -1,19 +1,19 @@
 "use client"
 
-import { ResultSheetCard, ResultsBoard, RollNumberChit } from "./result-board"
-import { DeskItem, DeskListing } from "@/components/desk/DeskKit"
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
-import { CardShareButton } from "@/components/ui/card-actions"
-import { cleanTitle, filterValidItems } from "@/lib/card-helpers"
-import { ListingToolbar } from "@/components/listing/ListingToolbar"
+import { filterValidItems } from "@/lib/card-helpers"
+import { daysLeft } from "@/components/home/HomeJobRow"
+import { RollNumber, useRollNumber } from "@/components/updates/RollNumber"
+import { UpdateListing } from "@/components/updates/UpdateListing"
+import { ROW_SAVE_BUTTON, UpdateRow, type UpdateStatus } from "@/components/updates/UpdateRow"
+import { formatDate } from "@/lib/utils"
 import type { ActiveFilterChip, FilterControl, QuickFilter, SortOption } from "@/components/listing/types"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { useFilterOptions } from "@/hooks/useFilterOptions"
 import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { useListingQuerySync } from "@/hooks/useListingQuerySync"
-import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 
 interface ResultData {
   id: string
@@ -42,8 +42,22 @@ const POSTED_OPTIONS = [
   { value: "30", label: "Last 30 days" },
 ]
 
+function resultStatus(item: ResultData): UpdateStatus {
+  const days = daysLeft(item.resultDate)
+  if (days === null) return { label: "See notice", tone: "muted" }
+  return days > 0 ? { label: "Awaited", tone: "muted" } : { label: "Declared", tone: "good" }
+}
+
+function resultFacts(item: ResultData, roll: string): string[] {
+  const days = daysLeft(item.resultDate)
+  const facts = [days === null ? "Date not announced" : `${days > 0 ? "Expected" : "Declared"} ${formatDate(item.resultDate)}`]
+  if (roll && item.pdfUrl) facts.push(`Look for roll no. ${roll}`)
+  return facts
+}
+
 export function ResultsClient() {
   const searchParams = useSearchParams()
+  const [roll] = useRollNumber()
 
   const [search, setSearch] = useState(searchParams.get("search") ?? "")
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("categoryId") ?? "")
@@ -71,19 +85,7 @@ export function ResultsClient() {
     [debouncedSearch, selectedCategory, selectedDepartment, postedWithin, hasPdf, fromDate, toDate, sort]
   )
 
-  const {
-    items: results,
-    total,
-    hasMore,
-    loading,
-    refreshing,
-    loadingMore,
-    error,
-    loadMoreError,
-    loadMore,
-    retry,
-    sentinelRef,
-  } = useInfiniteListing<ResultData>({ endpoint: "/api/results", params })
+  const { items, ...listing } = useInfiniteListing<ResultData>({ endpoint: "/api/results", params })
 
   useListingQuerySync({
     search: debouncedSearch,
@@ -107,25 +109,12 @@ export function ResultsClient() {
     setSort("latest")
   }
 
-  const hasActiveFilters = Boolean(
-    debouncedSearch || selectedCategory || selectedDepartment || postedWithin || hasPdf || fromDate || toDate
-  )
-
-  const activeCount = [
-    debouncedSearch,
-    selectedCategory,
-    selectedDepartment,
-    postedWithin,
-    hasPdf,
-    fromDate || toDate,
-  ].filter(Boolean).length
-
   const categoryName = categories.find((item) => item.id === selectedCategory)?.name
   const departmentName = departments.find((item) => item.id === selectedDepartment)?.name
   const postedName = POSTED_OPTIONS.find((item) => item.value === postedWithin)?.label
 
   const activeFilters: ActiveFilterChip[] = []
-  if (debouncedSearch) activeFilters.push({ id: "search", label: `Search: ${debouncedSearch}`, onRemove: () => setSearch("") })
+  if (debouncedSearch) activeFilters.push({ id: "search", label: `“${debouncedSearch}”`, onRemove: () => setSearch("") })
   if (categoryName) activeFilters.push({ id: "category", label: categoryName, onRemove: () => setSelectedCategory("") })
   if (departmentName) activeFilters.push({ id: "department", label: departmentName, onRemove: () => setSelectedDepartment("") })
   if (postedWithin) activeFilters.push({ id: "posted", label: postedName ?? `Posted within ${postedWithin}d`, onRemove: () => setPostedWithin("") })
@@ -133,7 +122,7 @@ export function ResultsClient() {
   if (fromDate || toDate) {
     activeFilters.push({
       id: "date",
-      label: `Result date: ${fromDate || "any"} → ${toDate || "any"}`,
+      label: `Result date: ${fromDate || "any"} to ${toDate || "any"}`,
       onRemove: () => {
         setFromDate("")
         setToDate("")
@@ -152,7 +141,7 @@ export function ResultsClient() {
       id: "category",
       label: "Category",
       allLabel: "All categories",
-      searchPlaceholder: "Search categories…",
+      searchPlaceholder: "Search categories",
       options: categories,
       value: selectedCategory,
       onChange: setSelectedCategory,
@@ -162,76 +151,48 @@ export function ResultsClient() {
       id: "department",
       label: "Department",
       allLabel: "All departments",
-      searchPlaceholder: "Search departments…",
+      searchPlaceholder: "Search departments",
       options: departments,
       value: selectedDepartment,
       onChange: setSelectedDepartment,
     },
     { kind: "select", id: "posted", label: "Posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
     { kind: "dateRange", id: "resultDate", label: "Result date", from: fromDate, to: toDate, onChange: (from, to) => { setFromDate(from); setToDate(to) } },
-    { kind: "toggle", id: "pdf", label: "Has PDF", description: "Only results with a downloadable PDF", checked: hasPdf, onChange: setHasPdf },
   ]
 
-  const visibleResults = filterValidItems(results)
+  const visibleItems = filterValidItems(items)
 
   return (
-    <DeskListing
-      hero={<ResultsBoard total={total} />}
-      filters={{
-        search,
-        onSearchChange: setSearch,
-        onSearchSubmit: () => setSearch((value) => value.trim()),
-        searchPlaceholder: "Search results…",
-        filters,
-        quickFilters,
-        onClear: clearFilters,
-        hasActiveFilters,
-        activeCount,
-      }}
-      aside={<RollNumberChit />}
-      toolbar={
-        <ListingToolbar
-          count={visibleResults.length}
-          total={total}
-          label="results"
-          refreshing={refreshing}
-          sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
-          activeFilters={activeFilters}
-          onClearAll={clearFilters}
-        />
-      }
-      loading={loading && results.length === 0}
-      error={error && results.length === 0 ? error : null}
-      onRetry={retry}
-      errorTitle="The board fell over for a second."
-      empty={visibleResults.length === 0}
-      emptyTitle="No list matches that, yet."
-      emptyHint="Try fewer filters. Results keep going up through the week, so this board fills in fast."
-      loadingMore={loadingMore}
-      footer={
-        <InfiniteListFooter
-          sentinelRef={sentinelRef}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          loadMoreError={loadMoreError}
-          onLoadMore={loadMore}
-          onRetry={loadMore}
-          loadedCount={visibleResults.length}
-          total={total}
-          label="results"
-        />
-      }
+    <UpdateListing
+      kind="result"
+      title="Results"
+      intro="Exam results with the date they came out and the official PDF."
+      noun={{ one: "result", many: "results" }}
+      helper={<RollNumber />}
+      search={{ value: search, onChange: setSearch, placeholder: "Exam or department" }}
+      controls={filters}
+      toggles={quickFilters}
+      activeFilters={activeFilters}
+      onClear={clearFilters}
+      sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
+      listing={listing}
+      count={visibleItems.length}
     >
-      {visibleResults.map((item, index) => (
-        <DeskItem key={item.id} index={index}>
-          <ResultSheetCard
-            item={item}
-            index={index}
-            save={<BookmarkButton resultId={item.id} />}
-            share={<CardShareButton title={cleanTitle(item.title)} url={`/result/${item.slug}`} />}
+      {visibleItems.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <UpdateRow
+            kind="result"
+            href={`/result/${item.slug}`}
+            title={item.title}
+            department={item.department.name}
+            date={item.resultDate}
+            facts={resultFacts(item, roll)}
+            status={resultStatus(item)}
+            download={item.pdfUrl ? { href: item.pdfUrl, label: "PDF" } : null}
+            save={<BookmarkButton resultId={item.id} variant="ghost" className={ROW_SAVE_BUTTON} />}
           />
-        </DeskItem>
+        </li>
       ))}
-    </DeskListing>
+    </UpdateListing>
   )
 }

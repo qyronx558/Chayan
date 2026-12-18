@@ -45,6 +45,16 @@ export const JOB_TYPE_LABEL: Record<string, string> = {
   CONTRACT: "Contract",
 }
 
+/** Bookmark and share buttons come from shared components; this gives them the round 44px shape. */
+export const ROUND_ICON_BUTTON = "!h-11 !w-11 !rounded-full !border !border-[var(--cj-border-strong)] !bg-transparent"
+
+/** Employer text arrives with article-sized type; bring it down to the size of the page around it. */
+export const JOB_PROSE = [
+  "[&_:is(p,li)]:text-[15px] [&_:is(p,li)]:leading-7 [&_:is(p,li)]:text-foreground",
+  "[&_:is(h1,h2,h3,h4)]:mb-2 [&_:is(h1,h2,h3,h4)]:mt-6 [&_:is(h1,h2,h3,h4)]:border-0 [&_:is(h1,h2,h3,h4)]:pb-0 [&_:is(h1,h2,h3,h4)]:text-base [&_:is(h1,h2,h3,h4)]:font-semibold",
+  "[&_.prose>:first-child]:mt-0 [&_.prose>:last-child]:mb-0 break-words",
+].join(" ")
+
 export const WORK_MODE_LABEL: Record<string, string> = { REMOTE: "Remote", HYBRID: "Hybrid", ONSITE: "On-site" }
 
 /** "Bengaluru, Karnataka, India" → "Bengaluru"; several cities → "Bengaluru +2". */
@@ -79,14 +89,6 @@ export function salaryText(job: Pick<ListJob, "salary" | "salaryMin" | "salaryMa
   if (job.salaryMin) return `₹${lpa(job.salaryMin)}+ LPA`
   if (job.salaryMax) return `Up to ₹${lpa(job.salaryMax)} LPA`
   return job.salary?.trim() || null
-}
-
-export function trustLabel(score?: number | null): { label: string; tone: "good" | "ok" | "warn" } | null {
-  if (score == null) return null
-  if (score >= 75) return { label: "Verified", tone: "good" }
-  if (score >= 50) return { label: "Trusted", tone: "ok" }
-  if (score < 30) return { label: "Verify before applying", tone: "warn" }
-  return null
 }
 
 export function postedAgo(iso: string, now = Date.now()): string {

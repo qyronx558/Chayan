@@ -2,18 +2,19 @@
 
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { cleanTitle, filterValidItems } from "@/lib/card-helpers"
-import { AdmissionBanner, AdmissionFormCard, DocumentChecklist } from "./admission-desk"
-import { DeskItem, DeskListing } from "@/components/desk/DeskKit"
-import { CardShareButton } from "@/components/ui/card-actions"
+import { filterValidItems } from "@/lib/card-helpers"
 import { ApplicationTracker } from "@/components/jobs/ApplicationTracker"
-import { ListingToolbar } from "@/components/listing/ListingToolbar"
+import { daysLeft } from "@/components/home/HomeJobRow"
+import { AdmissionDocuments } from "@/components/updates/helpers"
+import { UpdateListing } from "@/components/updates/UpdateListing"
+import { UpdateRow, type UpdateStatus } from "@/components/updates/UpdateRow"
+import { formatDate } from "@/lib/utils"
+import { shortFact } from "@/lib/job-insights"
 import type { ActiveFilterChip, FilterControl, QuickFilter, SortOption } from "@/components/listing/types"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { useFilterOptions } from "@/hooks/useFilterOptions"
 import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { useListingQuerySync } from "@/hooks/useListingQuerySync"
-import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 
 interface AdmissionData {
   id: string
@@ -43,6 +44,23 @@ const POSTED_OPTIONS = [
   { value: "7", label: "Last 7 days" },
   { value: "30", label: "Last 30 days" },
 ]
+
+function admissionStatus(item: AdmissionData): UpdateStatus {
+  const toStart = daysLeft(item.startDate)
+  const toEnd = daysLeft(item.lastDate)
+  if (toStart !== null && toStart > 0) return { label: "Opens soon", tone: "muted" }
+  if (toEnd === null) return { label: "See notice", tone: "muted" }
+  if (toEnd < 0) return { label: "Closed", tone: "muted" }
+  return toEnd <= 7 ? { label: "Closing soon", tone: "urgent" } : { label: "Open", tone: "good" }
+}
+
+function admissionFacts(item: AdmissionData): string[] {
+  const fee = shortFact(item.applicationFee, 40)
+  return [
+    item.lastDate ? `Last date ${formatDate(item.lastDate)}` : "Last date not announced",
+    [item.startDate && `Opens ${formatDate(item.startDate)}`, fee && `Fee ${fee}`].filter(Boolean).join(" · "),
+  ].filter(Boolean)
+}
 
 export function AdmissionsClient() {
   const searchParams = useSearchParams()
@@ -77,19 +95,7 @@ export function AdmissionsClient() {
     [debouncedSearch, selectedCategory, selectedDepartment, postedWithin, openNow, closingSoon, hasPdf, fromDate, toDate, sort]
   )
 
-  const {
-    items,
-    total,
-    hasMore,
-    loading,
-    refreshing,
-    loadingMore,
-    error,
-    loadMoreError,
-    loadMore,
-    retry,
-    sentinelRef,
-  } = useInfiniteListing<AdmissionData>({ endpoint: "/api/admissions", params })
+  const { items, ...listing } = useInfiniteListing<AdmissionData>({ endpoint: "/api/admissions", params })
 
   useListingQuerySync({
     search: debouncedSearch,
@@ -117,35 +123,12 @@ export function AdmissionsClient() {
     setSort("latest")
   }
 
-  const hasActiveFilters = Boolean(
-    debouncedSearch ||
-      selectedCategory ||
-      selectedDepartment ||
-      postedWithin ||
-      openNow ||
-      closingSoon ||
-      hasPdf ||
-      fromDate ||
-      toDate
-  )
-
-  const activeCount = [
-    debouncedSearch,
-    selectedCategory,
-    selectedDepartment,
-    postedWithin,
-    openNow,
-    closingSoon,
-    hasPdf,
-    fromDate || toDate,
-  ].filter(Boolean).length
-
   const categoryName = categories.find((item) => item.id === selectedCategory)?.name
   const departmentName = departments.find((item) => item.id === selectedDepartment)?.name
   const postedName = POSTED_OPTIONS.find((item) => item.value === postedWithin)?.label
 
   const activeFilters: ActiveFilterChip[] = []
-  if (debouncedSearch) activeFilters.push({ id: "search", label: `Search: ${debouncedSearch}`, onRemove: () => setSearch("") })
+  if (debouncedSearch) activeFilters.push({ id: "search", label: `“${debouncedSearch}”`, onRemove: () => setSearch("") })
   if (categoryName) activeFilters.push({ id: "category", label: categoryName, onRemove: () => setSelectedCategory("") })
   if (departmentName) activeFilters.push({ id: "department", label: departmentName, onRemove: () => setSelectedDepartment("") })
   if (postedWithin) activeFilters.push({ id: "posted", label: postedName ?? `Posted within ${postedWithin}d`, onRemove: () => setPostedWithin("") })
@@ -155,7 +138,7 @@ export function AdmissionsClient() {
   if (fromDate || toDate) {
     activeFilters.push({
       id: "lastDate",
-      label: `Last date: ${fromDate || "any"} → ${toDate || "any"}`,
+      label: `Last date: ${fromDate || "any"} to ${toDate || "any"}`,
       onRemove: () => {
         setFromDate("")
         setToDate("")
@@ -175,7 +158,7 @@ export function AdmissionsClient() {
       id: "category",
       label: "Category",
       allLabel: "All categories",
-      searchPlaceholder: "Search categories…",
+      searchPlaceholder: "Search categories",
       options: categories,
       value: selectedCategory,
       onChange: setSelectedCategory,
@@ -185,78 +168,48 @@ export function AdmissionsClient() {
       id: "department",
       label: "Department",
       allLabel: "All departments",
-      searchPlaceholder: "Search departments…",
+      searchPlaceholder: "Search departments",
       options: departments,
       value: selectedDepartment,
       onChange: setSelectedDepartment,
     },
     { kind: "select", id: "posted", label: "Posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
     { kind: "dateRange", id: "lastDate", label: "Last date", from: fromDate, to: toDate, onChange: (from, to) => { setFromDate(from); setToDate(to) } },
-    { kind: "toggle", id: "openNow", label: "Open now", description: "Applications still being accepted", checked: openNow, onChange: setOpenNow },
-    { kind: "toggle", id: "closing", label: "Closing soon", description: "Deadline within the next 7 days", checked: closingSoon, onChange: setClosingSoon },
-    { kind: "toggle", id: "pdf", label: "Has PDF", description: "Only admissions with a downloadable PDF", checked: hasPdf, onChange: setHasPdf },
   ]
 
   const visibleItems = filterValidItems(items)
 
   return (
-    <DeskListing
-      hero={<AdmissionBanner total={total} />}
-      filters={{
-        search,
-        onSearchChange: setSearch,
-        onSearchSubmit: () => setSearch((value) => value.trim()),
-        searchPlaceholder: "Search admissions…",
-        filters,
-        quickFilters,
-        onClear: clearFilters,
-        hasActiveFilters,
-        activeCount,
-      }}
-      aside={<DocumentChecklist />}
-      toolbar={
-        <ListingToolbar
-          count={visibleItems.length}
-          total={total}
-          label="admissions"
-          refreshing={refreshing}
-          sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
-          activeFilters={activeFilters}
-          onClearAll={clearFilters}
-        />
-      }
-      loading={loading && items.length === 0}
-      error={error && items.length === 0 ? error : null}
-      onRetry={retry}
-      errorTitle="The counter is closed for a moment."
-      empty={visibleItems.length === 0}
-      emptyTitle="No forms in this pile."
-      emptyHint="Nothing matches these filters right now. Loosen one of them, or check back: new notices arrive through the season."
-      loadingMore={loadingMore}
-      footer={
-        <InfiniteListFooter
-          sentinelRef={sentinelRef}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          loadMoreError={loadMoreError}
-          onLoadMore={loadMore}
-          onRetry={loadMore}
-          loadedCount={visibleItems.length}
-          total={total}
-          label="admissions"
-        />
-      }
+    <UpdateListing
+      kind="admission"
+      title="Admissions"
+      intro="Colleges, universities and entrance exams, with form dates and fees."
+      noun={{ one: "admission", many: "admissions" }}
+      helper={<AdmissionDocuments />}
+      search={{ value: search, onChange: setSearch, placeholder: "Course, college or exam" }}
+      controls={filters}
+      toggles={quickFilters}
+      activeFilters={activeFilters}
+      onClear={clearFilters}
+      sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
+      listing={listing}
+      count={visibleItems.length}
     >
-      {visibleItems.map((item, index) => (
-        <DeskItem key={item.id} index={index}>
-          <AdmissionFormCard
-            item={item}
-            index={index}
-            track={<ApplicationTracker jobId={item.id} type="admission" />}
-            share={<CardShareButton title={cleanTitle(item.title)} url={`/admission/${item.slug}`} />}
+      {visibleItems.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <UpdateRow
+            kind="admission"
+            href={`/admission/${item.slug}`}
+            title={item.title}
+            department={item.department.name}
+            date={item.lastDate}
+            facts={admissionFacts(item)}
+            status={admissionStatus(item)}
+            download={item.pdfUrl ? { href: item.pdfUrl, label: "PDF" } : null}
+            track={<ApplicationTracker jobId={item.id} type="admission" variant="pill" className="ml-2 !gap-1.5 !px-3" />}
           />
-        </DeskItem>
+        </li>
       ))}
-    </DeskListing>
+    </UpdateListing>
   )
 }

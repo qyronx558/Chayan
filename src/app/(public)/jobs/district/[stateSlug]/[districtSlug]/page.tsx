@@ -1,11 +1,13 @@
+import "@/app/landing.css"
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import { ArrowLeft } from "lucide-react"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import { districtPagePath, statePagePath } from "@/lib/locations"
 import { getDistrictBySlugs } from "@/lib/location-pages"
-import { Breadcrumb } from "@/components/ui/breadcrumb"
+import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { JobsClient } from "../../../jobs-client"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
 import { renderVersion } from "@/lib/data-version"
@@ -54,10 +56,10 @@ export default async function DistrictJobsPage({ params }: Props) {
   }
 
   return (
-    <>
+    <div className="cj-home cj-soft text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }} />
-      <div className="container mx-auto max-w-7xl px-4 pt-6">
-        <Breadcrumb
+      <div className="cj-container pt-5 sm:pt-8">
+        <BreadcrumbNav
           segments={[
             { label: "Jobs by state", href: "/jobs/states" },
             { label: state.name, href: statePagePath(state.slug) },
@@ -67,7 +69,7 @@ export default async function DistrictJobsPage({ params }: Props) {
       </div>
 
       <DataVersionProvider version={renderVersion()}>
-        <Suspense fallback={<div className="container mx-auto max-w-7xl px-4 py-8 text-muted-foreground">Loading jobs…</div>}>
+        <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading jobs</p></div>}>
           <JobsClient
             preset={{
               eligibleState: state.slug,
@@ -79,11 +81,12 @@ export default async function DistrictJobsPage({ params }: Props) {
         </Suspense>
       </DataVersionProvider>
 
-      <div className="container mx-auto max-w-7xl px-4 pb-12">
-        <Link href={statePagePath(state.slug)} className="text-sm text-brick underline-offset-2 hover:underline">
-          ← All districts in {state.name}
+      <div className="cj-container pb-16">
+        <Link href={statePagePath(state.slug)} className="cj-btn cj-btn-outline">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          All districts in {state.name}
         </Link>
       </div>
-    </>
+    </div>
   )
 }

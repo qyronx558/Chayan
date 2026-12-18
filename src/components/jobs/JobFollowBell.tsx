@@ -3,9 +3,8 @@
 import { useState, useEffect, useCallback } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { Bell, BellRing, Loader2 } from "lucide-react"
+import { Bell, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import { ApplicationTracker, type TrackerStatus } from "@/components/jobs/ApplicationTracker"
 
 interface JobFollowBellProps {
@@ -64,34 +63,23 @@ export function JobFollowBell({ jobId, className = "" }: JobFollowBellProps) {
  }
 
  if (checking) {
-  return <div className={cn("inline-block h-8 w-8 animate-pulse rounded-md bg-paper-3 dark:bg-ink", className)} />
+  return <span aria-hidden className={cn("cj-skel inline-block h-11 w-36 !rounded-full", className)} />
  }
 
  if (!tracked) {
   return (
-   <Button
-    size="sm"
-    variant="outline"
+   <button
+    type="button"
     disabled={loading}
     onClick={subscribe}
-    className={cn(
-     "gap-2 border-rule font-semibold text-foreground hover:border-rule hover:bg-paper-2 hover:text-brick dark:border-rule-2 dark:bg-ink dark:text-paper dark:hover:border-rule-2 dark:hover:bg-ink dark:hover:text-paper",
-     className
-    )}
+    className={cn("cj-btn cj-btn-outline disabled:opacity-60", className)}
     title="Get reminders for this job's admit card, exam and result updates"
    >
-    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
-    Follow Updates
-   </Button>
+    {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />}
+    Follow updates
+   </button>
   )
  }
 
- return (
-  <div className={cn("flex items-center gap-2", className)}>
-   <span className="hidden items-center gap-1.5 rounded-full border border-rule bg-paper-3 px-2.5 py-1 text-xs font-bold text-foreground sm:flex dark:border-rule dark:bg-paper-3 dark:text-foreground">
-    <BellRing className="h-3.5 w-3.5" /> Following
-   </span>
-   <ApplicationTracker jobId={jobId} type="job" variant="full" />
-  </div>
- )
+ return <ApplicationTracker jobId={jobId} type="job" variant="pill" className={className} />
 }

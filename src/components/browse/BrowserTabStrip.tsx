@@ -19,7 +19,7 @@ interface BrowserTabStripProps {
  */
 export function BrowserTabStrip({ tabs, activeId, onSwitch, onClose, onNew }: BrowserTabStripProps) {
  return (
-  <div className="flex h-10 w-full shrink-0 items-end gap-1 overflow-hidden bg-paper-3 px-2 pt-1 dark:bg-ink dark:border-b dark:border-ink">
+  <div className="flex h-10 w-full shrink-0 items-end gap-1 overflow-hidden border-b border-[var(--cj-border)] bg-[var(--cj-surface-2)] px-2 pt-1">
    <div
     className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto pb-0.5 [scrollbar-width:thin]"
     role="tablist"
@@ -36,10 +36,10 @@ export function BrowserTabStrip({ tabs, activeId, onSwitch, onClose, onNew }: Br
        onClick={() => onSwitch(t.id)}
        title={isBlank ? "New tab" : `${t.title}\n${t.url}`}
        className={cn(
-        "group flex h-8 w-40 min-w-0 max-w-[160px] shrink-0 cursor-pointer items-center gap-1.5 rounded-t-lg border-x border-t px-2 text-xs transition-colors sm:max-w-[200px]",
+        "group flex h-8 w-40 min-w-0 max-w-[160px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] border px-3 text-[13px] transition-colors sm:max-w-[200px]",
         isActive
-         ? "border-rule bg-background font-semibold text-foreground dark:border-ink dark:bg-paper dark:text-paper"
-         : "border-transparent text-muted-foreground hover:bg-paper-3/70 hover:text-foreground dark:text-muted-foreground dark:hover:bg-ink dark:hover:text-muted-foreground"
+         ? "border-[var(--cj-border-strong)] bg-background font-semibold text-foreground"
+         : "border-transparent text-muted-foreground hover:text-foreground"
        )}
       >
        {isBlank ? (
@@ -50,7 +50,7 @@ export function BrowserTabStrip({ tabs, activeId, onSwitch, onClose, onNew }: Br
         <span
          className={cn(
           "h-2 w-2 shrink-0 rounded-full",
-          isActive ? "bg-paper-3" : "bg-paper-3 dark:bg-ink-2"
+          isActive ? "bg-brick" : "bg-[var(--cj-border-strong)]"
          )}
          aria-hidden="true"
         />
@@ -64,7 +64,7 @@ export function BrowserTabStrip({ tabs, activeId, onSwitch, onClose, onNew }: Br
          aria-label={`Close tab ${isBlank ? "New tab" : t.title}`}
          onClick={(e) => { e.stopPropagation(); onClose(t.id) }}
          className={cn(
-          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-opacity hover:bg-paper-3 hover:text-foreground focus-visible:opacity-100 dark:hover:bg-ink dark:hover:text-muted-foreground",
+          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-opacity hover:bg-[var(--cj-surface-2)] hover:text-foreground focus-visible:opacity-100",
           // Always visible on active tab + touch (no hover); hover-reveal on desktop inactive.
           isActive ? "opacity-100" : "opacity-60 md:opacity-0 md:group-hover:opacity-100"
          )}
@@ -82,7 +82,7 @@ export function BrowserTabStrip({ tabs, activeId, onSwitch, onClose, onNew }: Br
     onClick={onNew}
     aria-label="Open new tab"
     title="New tab"
-    className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-muted-foreground dark:hover:bg-ink dark:hover:text-paper"
+    className="cj-icon-btn mb-0.5 !h-8 !w-8"
    >
     <Plus className="h-4 w-4" />
    </button>

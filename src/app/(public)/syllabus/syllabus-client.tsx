@@ -1,19 +1,17 @@
 "use client"
 
-import { SyllabusPageCard, SyllabusTips, SyllabusWall } from "./wall-syllabus"
-import { DeskItem, DeskListing } from "@/components/desk/DeskKit"
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
-import { CardShareButton } from "@/components/ui/card-actions"
-import { cleanTitle, filterValidItems } from "@/lib/card-helpers"
-import { ListingToolbar } from "@/components/listing/ListingToolbar"
+import { filterValidItems } from "@/lib/card-helpers"
+import { StudyTips } from "@/components/updates/helpers"
+import { UpdateListing } from "@/components/updates/UpdateListing"
+import { ROW_SAVE_BUTTON, UpdateRow } from "@/components/updates/UpdateRow"
 import type { ActiveFilterChip, FilterControl, QuickFilter, SortOption } from "@/components/listing/types"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { useFilterOptions } from "@/hooks/useFilterOptions"
 import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { useListingQuerySync } from "@/hooks/useListingQuerySync"
-import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 
 interface SyllabusData {
   id: string
@@ -77,19 +75,7 @@ export function SyllabusClient() {
     [debouncedSearch, selectedCategory, selectedDepartment, debouncedSubject, postedWithin, hasPdf, sort]
   )
 
-  const {
-    items,
-    total,
-    hasMore,
-    loading,
-    refreshing,
-    loadingMore,
-    error,
-    loadMoreError,
-    loadMore,
-    retry,
-    sentinelRef,
-  } = useInfiniteListing<SyllabusData>({ endpoint: "/api/syllabus", params })
+  const { items, ...listing } = useInfiniteListing<SyllabusData>({ endpoint: "/api/syllabus", params })
 
   useListingQuerySync({
     search: debouncedSearch,
@@ -111,25 +97,12 @@ export function SyllabusClient() {
     setSort("latest")
   }
 
-  const hasActiveFilters = Boolean(
-    debouncedSearch || selectedCategory || selectedDepartment || debouncedSubject || postedWithin || hasPdf
-  )
-
-  const activeCount = [
-    debouncedSearch,
-    selectedCategory,
-    selectedDepartment,
-    debouncedSubject,
-    postedWithin,
-    hasPdf,
-  ].filter(Boolean).length
-
   const categoryName = categories.find((item) => item.id === selectedCategory)?.name
   const departmentName = departments.find((item) => item.id === selectedDepartment)?.name
   const postedName = POSTED_OPTIONS.find((item) => item.value === postedWithin)?.label
 
   const activeFilters: ActiveFilterChip[] = []
-  if (debouncedSearch) activeFilters.push({ id: "search", label: `Search: ${debouncedSearch}`, onRemove: () => setSearch("") })
+  if (debouncedSearch) activeFilters.push({ id: "search", label: `“${debouncedSearch}”`, onRemove: () => setSearch("") })
   if (categoryName) activeFilters.push({ id: "category", label: categoryName, onRemove: () => setSelectedCategory("") })
   if (departmentName) activeFilters.push({ id: "department", label: departmentName, onRemove: () => setSelectedDepartment("") })
   if (debouncedSubject) activeFilters.push({ id: "subject", label: `Subject: ${debouncedSubject}`, onRemove: () => setSubject("") })
@@ -147,7 +120,7 @@ export function SyllabusClient() {
       id: "category",
       label: "Category",
       allLabel: "All categories",
-      searchPlaceholder: "Search categories…",
+      searchPlaceholder: "Search categories",
       options: categories,
       value: selectedCategory,
       onChange: setSelectedCategory,
@@ -157,77 +130,47 @@ export function SyllabusClient() {
       id: "department",
       label: "Department",
       allLabel: "All departments",
-      searchPlaceholder: "Search departments…",
+      searchPlaceholder: "Search departments",
       options: departments,
       value: selectedDepartment,
       onChange: setSelectedDepartment,
     },
-    { kind: "text", id: "subject", label: "Subject", placeholder: "e.g. Maths, Reasoning", value: subject, onChange: setSubject },
+    { kind: "text", id: "subject", label: "Subject", placeholder: "Maths, Reasoning", value: subject, onChange: setSubject },
     { kind: "select", id: "posted", label: "Posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
-    { kind: "toggle", id: "pdf", label: "Has PDF", description: "Only syllabus with a downloadable PDF", checked: hasPdf, onChange: setHasPdf },
   ]
 
   const visibleItems = filterValidItems(items)
 
   return (
-    <DeskListing
-      hero={<SyllabusWall total={total} />}
-      filters={{
-        search,
-        onSearchChange: setSearch,
-        onSearchSubmit: () => setSearch((value) => value.trim()),
-        searchPlaceholder: "Search syllabus…",
-        filters,
-        quickFilters,
-        onClear: clearFilters,
-        hasActiveFilters,
-        activeCount,
-      }}
-      aside={<SyllabusTips />}
-      toolbar={
-        <ListingToolbar
-          count={visibleItems.length}
-          total={total}
-          label="syllabus entries"
-          refreshing={refreshing}
-          sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
-          activeFilters={activeFilters}
-          onClearAll={clearFilters}
-        />
-      }
-      loading={loading && items.length === 0}
-      error={error && items.length === 0 ? error : null}
-      onRetry={retry}
-      errorTitle="The tape came unstuck for a second."
-      empty={visibleItems.length === 0}
-      emptyTitle="Nothing on the wall for that."
-      emptyHint="Try fewer filters, or search the exam name the way the board writes it."
-      loadingMore={loadingMore}
-      footer={
-        <InfiniteListFooter
-          sentinelRef={sentinelRef}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          loadMoreError={loadMoreError}
-          onLoadMore={loadMore}
-          onRetry={loadMore}
-          loadedCount={visibleItems.length}
-          total={total}
-          label="syllabus entries"
-        />
-      }
+    <UpdateListing
+      kind="syllabus"
+      title="Syllabus"
+      intro="Topics and exam pattern for each exam, with the official PDF."
+      noun={{ one: "syllabus", many: "syllabi" }}
+      helper={<StudyTips />}
+      search={{ value: search, onChange: setSearch, placeholder: "Exam or department" }}
+      controls={filters}
+      toggles={quickFilters}
+      activeFilters={activeFilters}
+      onClear={clearFilters}
+      sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
+      listing={listing}
+      count={visibleItems.length}
     >
-      {visibleItems.map((item, index) => (
-        <DeskItem key={item.id} index={index}>
-          <SyllabusPageCard
-            item={item}
-            index={index}
-            subjects={getSubjectsList(item.subjects)}
-            save={<BookmarkButton syllabusId={item.id} />}
-            share={<CardShareButton title={cleanTitle(item.title)} url={`/syllabus/${item.slug}`} />}
+      {visibleItems.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <UpdateRow
+            kind="syllabus"
+            href={`/syllabus/${item.slug}`}
+            title={item.title}
+            department={item.department.name}
+            facts={getSubjectsList(item.subjects).length > 0 ? [getSubjectsList(item.subjects).join(", ")] : []}
+            status={item.pdfUrl ? { label: "PDF available", tone: "good" } : { label: "Topics online", tone: "muted" }}
+            download={item.pdfUrl ? { href: item.pdfUrl, label: "PDF" } : null}
+            save={<BookmarkButton syllabusId={item.id} variant="ghost" className={ROW_SAVE_BUTTON} />}
           />
-        </DeskItem>
+        </li>
       ))}
-    </DeskListing>
+    </UpdateListing>
   )
 }

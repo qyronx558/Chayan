@@ -36,20 +36,8 @@ export async function POST(request: NextRequest) {
       const { writeAuditEvent } = await import("@/lib/audit")
       await writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: session.user.id, actorId: session.user.id, actorRole: session.user.role ?? "USER", summary: `Email change requested to ${newEmail}`, source: "API" })
     } catch { /* ignore */ }
-    try {
-      const { Resend } = await import("resend")
-      const key = process.env.RESEND_API_KEY
-      const base = (process.env.NEXT_PUBLIC_APP_URL || "https://ChayanJobs.in").replace(/\/+$/, "")
-      if (key) {
-        const resend = new Resend(key)
-        await resend.emails.send({
-          from: `ChayanJobs <${process.env.RESEND_FROM_EMAIL || "noreply@chayanjobs.com"}>`,
-          to: newEmail,
-          subject: "Confirm your new ChayanJobs email",
-          html: `<p>Confirm your new email by opening this link within 1 hour:</p><p><a href="${base}/profile?emailConfirm=${token}">Confirm ${newEmail}</a></p>`,
-        }).catch(() => undefined)
-      }
-    } catch { /* ignore */ }
+    const { sendEmailChangeConfirmation } = await import("@/lib/email")
+    await sendEmailChangeConfirmation(newEmail, token).catch(() => undefined)
     // The token proves inbox ownership, so it only ever travels by email.
     return NextResponse.json({ success: true, data: { pendingEmail: newEmail } })
   } catch (error) {

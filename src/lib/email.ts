@@ -1,72 +1,86 @@
 import { Resend } from "resend"
+import { renderEmail, unsubscribeLinks, type EmailContent } from "@/lib/email-layout"
 
 const resendApiKey = process.env.RESEND_API_KEY
 const resend = resendApiKey ? new Resend(resendApiKey) : null
 const fromEmail = process.env.RESEND_FROM_EMAIL || "noreply@chayanjobs.com"
 
-function getBaseUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "")
+type Sent = { success: boolean; id?: string; mocked?: boolean; error?: string }
+
+interface Outgoing {
+  to: string
+  subject: string
+  content: EmailContent
+  /** Sender name shown in the inbox. */
+  from?: string
+  replyTo?: string
+  /** Regular emails: lets mail apps offer their own unsubscribe button. */
+  unsubscribe?: { page: string; oneClick: string }
+  idempotencyKey?: string
 }
 
-export async function sendPasswordResetEmail(email: string, token: string) {
+async function send(mail: Outgoing): Promise<Sent> {
+  const { html, text } = renderEmail(mail.content)
   if (!resend) {
-    console.log(`[Email Mock] Password reset email to ${email}: ${getBaseUrl()}/reset-password?token=${token}`)
+    console.log(`[Email Mock] "${mail.subject}" to ${mail.to}\n${text}`)
     return { success: true, mocked: true }
   }
-
-  const resetUrl = `${getBaseUrl()}/reset-password?token=${token}`
-
-  const { data, error } = await resend.emails.send({
-    from: `ChayanJobs <${fromEmail}>`,
-    to: email,
-    subject: "Reset Your Password - ChayanJobs",
-    html: `
-      <div style="max-width:480px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-        <h2 style="color:#141210">Reset Your Password</h2>
-        <p style="color:#5c5850;line-height:1.6">You requested a password reset. Click the button below to set a new password. This link expires in 1 hour.</p>
-        <a href="${resetUrl}" style="display:inline-block;padding:12px 24px;background:#9b3426;color:#fff;text-decoration:none;border-radius:0;font-weight:600;margin:16px 0">Reset Password</a>
-        <p style="color:#5c5850;font-size:12px">If you didn't request this, ignore this email. Your password will remain unchanged.</p>
-        <hr style="border:none;border-top:1px solid #d8d0bf;margin:24px 0"/>
-        <p style="color:#5c5850;font-size:12px">ChayanJobs - select right. serve right.</p>
-      </div>
-    `,
-  })
-
+  const { data, error } = await resend.emails.send(
+    {
+      from: `${mail.from ?? "ChayanJobs"} <${fromEmail}>`,
+      to: mail.to,
+      subject: mail.subject,
+      html,
+      text,
+      replyTo: mail.replyTo,
+      headers: mail.unsubscribe
+        ? { "List-Unsubscribe": `<${mail.unsubscribe.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+        : undefined,
+    },
+    mail.idempotencyKey ? { idempotencyKey: mail.idempotencyKey } : undefined
+  )
   if (error) {
-    console.error("Failed to send email:", error)
+    console.error(`Failed to send "${mail.subject}":`, error.name)
     return { success: false, error: error.message }
   }
-
   return { success: true, id: data?.id }
 }
 
-export async function sendNewsletterWelcome(email: string) {
-  if (!resend) {
-    console.log(`[Email Mock] Newsletter welcome to ${email}`)
-    return { success: true, mocked: true }
-  }
+const today = () => new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-  const { error } = await resend.emails.send({
-    from: `ChayanJobs <${fromEmail}>`,
+export async function sendPasswordResetEmail(email: string, token: string) {
+  return send({
     to: email,
-    subject: "Welcome to ChayanJobs Newsletter!",
-    html: `
-      <div style="max-width:480px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-        <h2 style="color:#141210">Welcome to ChayanJobs!</h2>
-        <p style="color:#5c5850;line-height:1.6">You've subscribed to our newsletter. You'll now receive the latest government job alerts, exam notifications, and preparation tips directly in your inbox.</p>
-        <p style="color:#5c5850;line-height:1.6">Stay tuned for updates!</p>
-        <hr style="border:none;border-top:1px solid #d8d0bf;margin:24px 0"/>
-        <p style="color:#5c5850;font-size:12px">ChayanJobs - select right. serve right.</p>
-      </div>
-    `,
+    subject: "Reset your ChayanJobs password",
+    content: {
+      preview: "Use this link within 1 hour to choose a new password.",
+      heading: "Reset your password",
+      body: ["We got a request to reset the password for your ChayanJobs account. Choose a new one with the button below. The link works once and expires in 1 hour."],
+      button: { label: "Choose a new password", href: `/reset-password?token=${encodeURIComponent(token)}` },
+      note: ["If you did not ask for this, you can ignore this email. Your password stays the same."],
+      reason: `This email was sent to ${email} because someone asked to reset the password.`,
+    },
   })
+}
 
-  if (error) {
-    console.error("Failed to send welcome email:", error)
-    return { success: false, error: error.message }
-  }
-
-  return { success: true }
+export async function sendNewsletterWelcome(email: string) {
+  return send({
+    to: email,
+    subject: "You're subscribed to ChayanJobs alerts",
+    unsubscribe: unsubscribeLinks(email),
+    content: {
+      preview: "New jobs, results and admit cards, a few times a week.",
+      heading: "You're subscribed",
+      body: [
+        "Thanks for signing up. A few times a week we will send you a short list of new jobs, results, admit cards and answer keys, taken from official notices.",
+        "No more than one email a day, and you can stop at any time.",
+      ],
+      button: { label: "See what's new", href: "/" },
+      reason: `You get this email because ${email} subscribed on chayanjobs.com.`,
+      unsubscribeUrl: unsubscribeLinks(email).page,
+    },
+  })
 }
 
 export interface NewsletterDigestItem {
@@ -76,71 +90,24 @@ export interface NewsletterDigestItem {
   href: string
 }
 
-export async function sendNewsletterDigest(
-  email: string,
-  items: NewsletterDigestItem[],
-  unsubscribeToken?: string
-) {
-  const baseUrl = getBaseUrl()
-  const itemsHtml = items
-    .map(
-      (item) => `
-      <tr>
-        <td style="padding:14px 18px;border-bottom:1px solid #d8d0bf">
-          <div style="font-size:11px;color:#9b3426;font-weight:700;">${item.type}</div>
-          <div style="font-size:15px;font-weight:600;color:#141210;margin-top:2px">${item.title}</div>
-          <div style="font-size:13px;color:#5c5850;margin-top:4px">${item.detail}</div>
-          <div style="margin-top:8px">
-            <a href="${baseUrl}${item.href}" style="display:inline-block;padding:8px 16px;background:#9b3426;color:#fff;text-decoration:none;border-radius:0;font-size:13px;font-weight:600">View Details</a>
-          </div>
-        </td>
-      </tr>`
-    )
-    .join("")
-
-  const unsubscribeHtml = unsubscribeToken
-    ? `<a href="${baseUrl}/api/newsletter/unsubscribe?token=${unsubscribeToken}" style="color:#5c5850">Unsubscribe</a>`
-    : "You are receiving this because you subscribed to ChayanJobs job alerts."
-
-  const html = `
-    <div style="max-width:560px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-      <div style="background:#141210;border-radius:0;padding:24px 28px">
-        <div style="font-size:20px;font-weight:700;color:#fff">Your ChayanJobs Job Alert Digest</div>
-        <div style="font-size:13px;color:#efe9da;margin-top:4px">${items.length} fresh update${items.length === 1 ? "" : "s"} - ${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
-      </div>
-      <div style="border:1px solid #d8d0bf;border-top:none;border-radius:0">
-        <table style="width:100%;border-collapse:collapse">
-          ${itemsHtml}
-          <tr>
-            <td style="padding:18px">
-              <a href="${baseUrl}" style="display:inline-block;padding:10px 20px;background:#141210;color:#fff;text-decoration:none;border-radius:0;font-size:14px;font-weight:600">Browse All Updates</a>
-            </td>
-          </tr>
-        </table>
-      </div>
-      <hr style="border:none;border-top:1px solid #d8d0bf;margin:24px 0"/>
-      <p style="color:#5c5850;font-size:12px;text-align:center">ChayanJobs - select right. serve right. | ${unsubscribeHtml}</p>
-    </div>
-  `
-
-  if (!resend) {
-    console.log(`[Email Mock] Newsletter digest to ${email}: ${items.length} items`)
-    return { success: true, mocked: true }
-  }
-
-  const { data, error } = await resend.emails.send({
-    from: `ChayanJobs <${fromEmail}>`,
+export async function sendNewsletterDigest(email: string, items: NewsletterDigestItem[]) {
+  const links = unsubscribeLinks(email)
+  const title = items[0]?.title ?? "New updates"
+  const first = title.length > 60 ? `${title.slice(0, 57).trimEnd()}…` : title
+  return send({
     to: email,
-    subject: `${items.length} new government job update${items.length === 1 ? "" : "s"} - ChayanJobs Digest`,
-    html,
+    subject: items.length === 1 ? first : `${first} and ${plural(items.length - 1, "more update")}`,
+    unsubscribe: links,
+    content: {
+      preview: `${plural(items.length, "new update")} for ${today()}.`,
+      heading: `${plural(items.length, "new update")} for you`,
+      body: [`Here is what was published since our last email, ${today()}.`],
+      items: items.map((item) => ({ label: item.type, title: item.title, detail: item.detail, href: item.href })),
+      button: { label: "See all updates", href: "/notifications" },
+      reason: `You get this email because ${email} subscribed to ChayanJobs alerts.`,
+      unsubscribeUrl: links.page,
+    },
   })
-
-  if (error) {
-    console.error("Failed to send newsletter digest:", error)
-    return { success: false, error: error.message }
-  }
-
-  return { success: true, id: data?.id }
 }
 
 export interface ApplicationReminderItem {
@@ -152,125 +119,49 @@ export interface ApplicationReminderItem {
 }
 
 export async function sendApplicationReminderEmail(email: string, name: string, reminders: ApplicationReminderItem[]) {
-  const itemsHtml = reminders
-    .map(
-      (r) => `
-      <tr>
-        <td style="padding:14px 18px;border-bottom:1px solid #d8d0bf">
-          <div style="font-size:11px;color:#9b3426;font-weight:700;">${r.type}</div>
-          <div style="font-size:15px;font-weight:600;color:#141210;margin-top:2px">${r.title}</div>
-          <div style="font-size:13px;color:#5c5850;margin-top:4px">${r.detail}</div>
-          <div style="margin-top:8px">
-            <a href="${r.href}" style="display:inline-block;padding:8px 16px;background:#9b3426;color:#fff;text-decoration:none;border-radius:0;font-size:13px;font-weight:600">View Details</a>
-          </div>
-        </td>
-      </tr>`
-    )
-    .join("")
-
-  const html = `
-    <div style="max-width:560px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-      <div style="background:#141210;border-radius:0;padding:24px 28px">
-        <div style="font-size:20px;font-weight:700;color:#fff">Hello ${name}, your application updates are here</div>
-        <div style="font-size:13px;color:#efe9da;margin-top:4px">ChayanJobs application tracker reminder - ${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
-      </div>
-      <div style="border:1px solid #d8d0bf;border-top:none;border-radius:0">
-        <table style="width:100%;border-collapse:collapse">
-          <tr>
-            <td style="padding:16px 18px;background:#efe9da;font-size:12px;color:#5c5850">
-              You have ${reminders.length} upcoming deadline${reminders.length === 1 ? "" : "s"} for the jobs you're tracking. Don't miss them!
-            </td>
-          </tr>
-          ${itemsHtml}
-          <tr>
-            <td style="padding:18px">
-              <a href="${getBaseUrl()}/applications" style="display:inline-block;padding:10px 20px;background:#141210;color:#fff;text-decoration:none;border-radius:0;font-size:14px;font-weight:600">Open My Applications</a>
-            </td>
-          </tr>
-        </table>
-      </div>
-      <hr style="border:none;border-top:1px solid #d8d0bf;margin:24px 0"/>
-      <p style="color:#5c5850;font-size:12px;text-align:center">ChayanJobs - select right. serve right. | You are receiving this because you are tracking applications.</p>
-    </div>
-  `
-
-  if (!resend) {
-    console.log(`[Email Mock] Application reminder to ${email}: ${reminders.length} reminders`)
-    return { success: true, mocked: true }
-  }
-
-  const { data, error } = await resend.emails.send({
-    from: `ChayanJobs <${fromEmail}>`,
+  const first = name.trim().split(/\s+/)[0]
+  return send({
     to: email,
-    subject: `${reminders.length} application deadline${reminders.length === 1 ? "" : "s"} coming up - ChayanJobs`,
-    html,
+    subject: reminders.length === 1 ? `Deadline coming up: ${reminders[0].title}` : `${plural(reminders.length, "deadline")} coming up`,
+    content: {
+      preview: "Dates for the jobs you are tracking.",
+      heading: reminders.length === 1 ? "A deadline is coming up" : `${plural(reminders.length, "deadline")} coming up`,
+      body: [`${first ? `Hi ${first}, here` : "Here"} ${reminders.length === 1 ? "is a date" : "are the dates"} for jobs you are tracking on ChayanJobs.`],
+      items: reminders.map((r) => ({ label: [r.type, r.date].filter(Boolean).join(" · "), title: r.title, detail: r.detail, href: r.href })),
+      button: { label: "Open my applications", href: "/applications" },
+      reason: `You get this email because ${email} tracks applications on ChayanJobs. Change this in your profile under Notifications.`,
+    },
   })
-
-  if (error) {
-    console.error("Failed to send application reminder email:", error)
-    return { success: false, error: error.message }
-  }
-
-  return { success: true, id: data?.id }
 }
 
 /**
- * Company-ownership OTP. Anti-phishing rules baked in:
- * - code only, NO login links (links are the #1 phishing vector)
- * - short expiry stated, single-use stated
- * - "never share / we never ask password" warnings
- * - minimal company info (name only), no sensitive data
+ * Company-ownership OTP. A code only, never a sign-in link, with the expiry
+ * and a warning not to share it.
  */
 export async function sendCompanyVerificationOtp(email: string, otp: string, companyName: string) {
-  const safeCompany = companyName.replace(/[<>&"]/g, "")
-  const subject = `Verify ${safeCompany} - your ChayanJobs employer code`
-  const html = `
-    <div style="max-width:480px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-      <div style="background:#141210;border-radius:0;padding:20px 24px">
-        <div style="font-size:18px;font-weight:700;color:#fff">ChayanJobs Employer Verification</div>
-        <div style="font-size:13px;color:#efe9da;margin-top:4px">Confirm you own this work inbox</div>
-      </div>
-      <div style="border:1px solid #d8d0bf;border-top:none;border-radius:0;padding:24px">
-        <p style="color:#5c5850;font-size:14px;line-height:1.6">You requested employer access for <strong>${safeCompany}</strong>. Enter this code in ChayanJobs (Employer Studio → Step 1):</p>
-        <div style="text-align:center;margin:20px 0">
-          <span style="display:inline-block;font-size:32px;font-weight:700;letter-spacing:8px;color:#141210;background:#efe9da;border:1px dashed #5c5850;border-radius:0;padding:12px 20px 12px 28px">${otp}</span>
-        </div>
-        <p style="color:#5c5850;font-size:13px">Valid for <strong>10 minutes</strong>, single use. After 5 wrong tries the code is locked and you must request a new one.</p>
-        <div style="background:#f5edd6;border:1px solid #9b3426;border-radius:0;padding:12px 14px;margin-top:16px">
-          <p style="color:#7f2a1f;font-size:12px;margin:0;line-height:1.6"><strong>Security:</strong> never share this code. ChayanJobs will NEVER ask for your password, OTP or bank details over email or phone. Only enter the code on <strong>chayanjobs.com</strong> - check the address bar before typing.</p>
-        </div>
-        <p style="color:#5c5850;font-size:12px;margin-top:16px">Didn't request this? Ignore this email - your account stays unchanged. If this repeats, reset your ChayanJobs password.</p>
-      </div>
-      <p style="color:#5c5850;font-size:11px;text-align:center;margin-top:16px">ChayanJobs - select right. serve right. | Automated mail from noreply, do not reply.</p>
-    </div>
-  `
-  if (!resend) {
-    console.log(`[Email Mock] Company OTP to ${email}: code ${otp} for ${safeCompany}`)
-    return { success: true, mocked: true }
-  }
-  const { data, error } = await resend.emails.send({
-    from: `ChayanJobs Verify <${fromEmail}>`,
+  const company = companyName.replace(/[<>&"]/g, "").slice(0, 120)
+  return send({
     to: email,
-    subject,
-    html,
+    from: "ChayanJobs Verify",
+    subject: `${otp} is your ChayanJobs employer code`,
+    content: {
+      preview: `Confirm that you own this inbox for ${company}.`,
+      heading: "Your employer code",
+      body: [`You asked for employer access for ${company}. Enter this code in ChayanJobs to confirm that you own this inbox.`],
+      code: otp,
+      note: [
+        "The code works once and expires in 10 minutes. After 5 wrong tries you need a new one.",
+        "Never share this code. Only type it on chayanjobs.com. If you did not ask for it, ignore this email.",
+      ],
+      reason: `This email was sent to ${email} because someone asked to verify it as an employer address.`,
+    },
   })
-  if (error) {
-    console.error("Failed to send company OTP:", error.message)
-    return { success: false, error: error.message }
-  }
-  return { success: true, id: data?.id }
 }
 
 export type ContactEmailOptions = {
   to?: string
   topicLabel?: string
   reference?: string
-}
-
-function escapeContactHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character]!)
 }
 
 export async function sendContactEmail(
@@ -280,77 +171,26 @@ export async function sendContactEmail(
   message: string,
   options: ContactEmailOptions = {}
 ) {
-  const to = options.to || "contact@chayanjobs.com"
-  const safeName = escapeContactHtml(name)
-  const safeSubject = escapeContactHtml(subject)
-  const safeMessage = escapeContactHtml(message)
-  const safeEmail = escapeContactHtml(email)
-  const heading = options.topicLabel ? `New ${escapeContactHtml(options.topicLabel)} message` : "New Contact Message"
-  const subheading = options.reference
-    ? `Reference ${options.reference} · Received via the ChayanJobs contact page`
-    : "Received via ChayanJobs website contact form"
-
-  if (!resend) {
-    return { success: false, error: "Contact email delivery is not configured" }
-  }
-
-  const { data, error } = await resend.emails.send({
-    from: `ChayanJobs Contact <${fromEmail}>`,
-    to,
+  if (!resend) return { success: false, error: "Contact email delivery is not configured" }
+  return send({
+    to: options.to || "contact@chayanjobs.com",
+    from: "ChayanJobs Contact",
     replyTo: email,
     subject: options.reference ? `[${options.reference}] ${subject}` : `[ChayanJobs Contact] ${subject}`,
-    text: `Reference: ${options.reference || "N/A"}\nFrom: ${name} <${email}>\nSubject: ${subject}\n\n${message}`,
-    html: `
-      <div style="max-width:600px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-        <div style="background:#141210;border-radius:0;padding:24px 28px">
-          <div style="font-size:20px;font-weight:700;color:#fff">${heading}</div>
-          <div style="font-size:13px;color:#efe9da;margin-top:4px">${subheading}</div>
-        </div>
-        <div style="border:1px solid #d8d0bf;border-top:none;border-radius:0;padding:24px 28px">
-          <table style="width:100%;border-collapse:collapse">
-            <tr>
-              <td style="padding:12px 0;font-size:11px;color:#5c5850;">From</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0 24px 0;font-size:16px;font-weight:600;color:#141210">${safeName}</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0;font-size:11px;color:#5c5850;">Email</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0 24px 0;font-size:15px;color:#141210">
-                <a href="mailto:${safeEmail}" style="color:#9b3426;text-decoration:none">${safeEmail}</a>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0;font-size:11px;color:#5c5850;">Subject</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0 24px 0;font-size:15px;color:#141210">${safeSubject}</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0;font-size:11px;color:#5c5850;">Message</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0;font-size:15px;color:#5c5850;line-height:1.7;white-space:pre-wrap">${safeMessage}</td>
-            </tr>
-          </table>
-          <div style="margin-top:32px;padding-top:24px;border-top:1px solid #d8d0bf">
-            <div style="font-size:12px;color:#5c5850">You can reply directly to this email to respond to ${safeName}.</div>
-          </div>
-        </div>
-        <hr style="border:none;border-top:1px solid #d8d0bf;margin:24px 0"/>
-        <p style="color:#5c5850;font-size:12px;text-align:center">ChayanJobs - select right. serve right.</p>
-      </div>
-    `,
-  }, options.reference ? { idempotencyKey: `contact-team/${options.reference}` } : undefined)
-
-  if (error) {
-    console.error("Failed to send contact email:", error.name)
-    return { success: false, error: error.message }
-  }
-
-  return { success: true, id: data?.id }
+    idempotencyKey: options.reference ? `contact-team/${options.reference}` : undefined,
+    content: {
+      preview: message.slice(0, 120),
+      heading: options.topicLabel ? `New ${options.topicLabel} message` : "New contact message",
+      body: [],
+      items: [
+        { label: "From", title: `${name} <${email}>` },
+        { label: "Subject", title: subject },
+        ...(options.reference ? [{ label: "Reference", title: options.reference }] : []),
+      ],
+      note: [message, "Reply to this email to answer them."],
+      reason: "Sent from the contact page on chayanjobs.com.",
+    },
+  })
 }
 
 export async function sendContactAutoReply(
@@ -360,38 +200,55 @@ export async function sendContactAutoReply(
   topicLabel: string,
   replyTime: string
 ) {
-  const safeName = escapeContactHtml(name.split(" ")[0] || "there")
-
-  if (!resend) {
-    return { success: false, error: "Contact email delivery is not configured" }
-  }
-
-  const { data, error } = await resend.emails.send({
-    from: `ChayanJobs Support <${fromEmail}>`,
+  if (!resend) return { success: false, error: "Contact email delivery is not configured" }
+  const first = name.trim().split(/\s+/)[0] || "there"
+  return send({
     to,
+    from: "ChayanJobs Support",
     subject: `We received your message [${reference}]`,
-    text: `Thanks ${name}, your message has been saved. Reference: ${reference}. We usually reply ${replyTime} on business days (Monday to Saturday, IST).`,
-    html: `
-      <div style="max-width:560px;margin:0 auto;padding:24px;font-family:Georgia,'Times New Roman',serif">
-        <div style="border:1px solid #d8d0bf;border-radius:0;padding:28px">
-          <div style="font-size:18px;font-weight:700;color:#141210">Thanks ${safeName}, we got your message</div>
-          <p style="color:#5c5850;font-size:14px;line-height:1.7">Your ${topicLabel.toLowerCase()} request is with the right team. Your reference number is <strong>${reference}</strong> - please include it in any follow-up.</p>
-          <p style="color:#5c5850;font-size:14px;line-height:1.7">We usually reply ${replyTime} on business days (Monday to Saturday, IST).</p>
-          <div style="margin-top:24px;padding-top:20px;border-top:1px solid #d8d0bf">
-            <p style="color:#5c5850;font-size:12px;line-height:1.6;margin:0">ChayanJobs will never ask for your password, OTP, or payment over email. This mailbox does not receive replies.</p>
-          </div>
-        </div>
-        <p style="color:#5c5850;font-size:12px;text-align:center">ChayanJobs - select right. serve right.</p>
-      </div>
-    `,
-  }, { idempotencyKey: `contact-reply/${reference}` })
+    idempotencyKey: `contact-reply/${reference}`,
+    content: {
+      preview: `Your reference is ${reference}.`,
+      heading: `Thanks, ${first}. We got your message`,
+      body: [
+        `Your ${topicLabel.toLowerCase()} request is with the right team. Your reference is ${reference}. Please include it if you write again.`,
+        `We usually reply ${replyTime} on working days (Monday to Saturday, IST).`,
+      ],
+      reason: `This email was sent to ${to} because you wrote to us on chayanjobs.com. Replies to this address are not read.`,
+    },
+  })
+}
 
-  if (error) {
-    console.error("Failed to send contact auto-reply:", error.name)
-    return { success: false, error: error.message }
-  }
+/** Confirms a person owns the address on their profile. */
+export async function sendEmailVerification(email: string, token: string) {
+  return send({
+    to: email,
+    subject: "Confirm your email for ChayanJobs",
+    content: {
+      preview: "One click to confirm this is your address.",
+      heading: "Confirm your email",
+      body: ["Confirm this address so we can send you alerts and help you get back into your account."],
+      button: { label: "Confirm email", href: `/profile?emailVerify=${encodeURIComponent(token)}` },
+      note: ["The link expires in 1 hour. If you did not ask for this, ignore this email."],
+      reason: `This email was sent to ${email} from your ChayanJobs profile.`,
+    },
+  })
+}
 
-  return { success: true, id: data?.id }
+/** Sent to the new address when someone changes the email on their account. */
+export async function sendEmailChangeConfirmation(newEmail: string, token: string) {
+  return send({
+    to: newEmail,
+    subject: "Confirm your new email for ChayanJobs",
+    content: {
+      preview: "Confirm to start using this address to sign in.",
+      heading: "Confirm your new email",
+      body: [`Confirm that you want to use ${newEmail} for your ChayanJobs account. Until you do, your old address keeps working.`],
+      button: { label: "Confirm new email", href: `/profile?emailConfirm=${encodeURIComponent(token)}` },
+      note: ["The link expires in 1 hour. If you did not ask for this, ignore this email and nothing changes."],
+      reason: `This email was sent to ${newEmail} because it was added to a ChayanJobs account.`,
+    },
+  })
 }
 
 export async function sendApplicationReminderSms(phone: string, message: string) {

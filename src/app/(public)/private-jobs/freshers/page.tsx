@@ -1,3 +1,4 @@
+import "@/app/landing.css"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
@@ -15,7 +16,7 @@ export const revalidate = 86400
 export default function FresherJobsPage() {
   return (
     <DataVersionProvider version={renderVersion()}>
-      <Suspense fallback={<div className="container mx-auto max-w-7xl px-4 py-8 text-muted-foreground">Loading fresher jobs…</div>}>
+      <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading fresher jobs</p></div>}>
         <PrivateJobsClient preset={{ fresher: "1" }} />
       </Suspense>
     </DataVersionProvider>

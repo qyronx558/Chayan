@@ -5,42 +5,30 @@ import { useSession } from "next-auth/react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Bell, Database, FileText, ListChecks, Settings, Shield, User } from "lucide-react"
-import "@/app/home.css"
-import { Skeleton } from "@/components/ui/skeleton"
+import { UserX } from "lucide-react"
 import { toast } from "@/components/ui/toast"
 import {
-  buildMilestones,
   buildStrengthSteps,
+  focusSides,
   isAdminRole,
   normalizeProfileResponse,
-  strengthFromSteps,
+  type JobFocus,
   type ProfileCounts,
   type ProfileRecord,
-  type ProfileStats,
+  type StrengthStep,
 } from "@/lib/profile"
 import { profileUpdateSchema, type ProfileUpdateInput } from "@/lib/profile-schemas"
-import { ProfileHeader } from "@/components/profile/ProfileHeader"
-import { StatsStrip } from "@/components/profile/StatsStrip"
-import { QuickActions } from "@/components/profile/QuickActions"
-import { ProfileSidebar, ProfileMobileTabs, type SidebarItem } from "@/components/profile/ProfileSidebar"
-import { PersonalInfoForm } from "@/components/profile/PersonalInfoForm"
-import { CareerPaths } from "@/components/profile/CareerPaths"
-import { TrackerShelf } from "@/components/profile/TrackerShelf"
-import { RoleAccessCard } from "@/components/profile/RoleAccessCard"
-import { ProfileStrengthCard } from "@/components/profile/ProfileStrengthCard"
-import { AccountDetailsCard } from "@/components/profile/AccountDetailsCard"
-import { MilestonesCard } from "@/components/profile/MilestonesCard"
+import { AccountSkeleton } from "@/components/account/ui"
+import { profileTab, tabHref, type ProfileTab } from "@/components/account/tabs"
+import { ListMessage } from "@/components/listing/ListMessage"
+import { JobPreferences, setFocus } from "@/components/profile/JobPreferences"
+import { NotificationSettings, type Preferences } from "@/components/profile/NotificationSettings"
+import { PersonalDetails } from "@/components/profile/PersonalDetails"
+import { ProfileOverview, type AdminStats } from "@/components/profile/ProfileOverview"
 import { ResumeCard, type ResumeState } from "@/components/profile/ResumeCard"
-import { PasswordForm } from "@/components/profile/PasswordForm"
-import { SessionList, type SessionItem, type SignInItem } from "@/components/profile/SessionList"
-import { NotificationMatrix } from "@/components/profile/NotificationMatrix"
-import { UnsavedChangesBar } from "@/components/profile/UnsavedChangesBar"
-import { TwoFactorCard } from "@/components/profile/TwoFactorCard"
-import { DeleteAccountCard } from "@/components/profile/DeleteAccountCard"
-import { ActivityList, type ActivityEvent } from "@/components/profile/ActivityList"
-import { DataPrivacyTab } from "@/components/profile/DataPrivacyTab"
-import { SettingsTab } from "@/components/profile/SettingsTab"
+import { SaveBar } from "@/components/profile/SaveBar"
+import { SecurityTab, type ActivityEvent, type SessionItem, type SignInItem } from "@/components/profile/SecurityTab"
+import { SettingsPanel } from "@/components/profile/SettingsPanel"
 
 const EMPTY_COUNTS: ProfileCounts = { applications: 0, privateApplications: 0, bookmarks: 0, savedJobs: 0, comments: 0 }
 
@@ -65,32 +53,38 @@ function toFormValues(p: ProfileRecord): ProfileUpdateInput {
   }
 }
 
-type TabKey = "profile" | "resume" | "security" | "notifications" | "settings" | "data" | "activity"
+const TITLES: Record<Exclude<ProfileTab, "overview">, string> = {
+  profile: "Personal details",
+  preferences: "Job preferences",
+  resume: "Resume",
+  security: "Security",
+  notifications: "Notifications",
+  settings: "Settings",
+}
 
-const VALID_TABS: TabKey[] = ["profile", "resume", "security", "notifications", "settings", "data", "activity"]
+const MAX_SKILLS = 20
+const MAX_SKILL_LENGTH = 40
 
 function ProfilePageInner() {
   const { data: session, status, update } = useSession()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const tabParam = searchParams.get("tab")
-  const activeTab: TabKey = tabParam && (VALID_TABS as string[]).includes(tabParam) ? (tabParam as TabKey) : "profile"
+  const activeTab = profileTab(searchParams.get("tab"))
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [profile, setProfile] = useState<ProfileRecord | null>(null)
   const [counts, setCounts] = useState<ProfileCounts>(EMPTY_COUNTS)
-  const [adminStats, setAdminStats] = useState({ uploads: 0, approved: 0, pendingReview: 0 })
+  const [adminStats, setAdminStats] = useState<AdminStats>({ uploads: 0, approved: 0, pendingReview: 0 })
   const [resume, setResume] = useState<ResumeState | null>(null)
-  const [resumeLoading, setResumeLoading] = useState(true)
-  const [prefs, setPrefs] = useState<Record<string, boolean | string> | null>(null)
+  const [prefs, setPrefs] = useState<Preferences | null>(null)
   const [prefsLoading, setPrefsLoading] = useState(true)
   const [twoFactor, setTwoFactor] = useState(false)
+  const [backupCodesLeft, setBackupCodesLeft] = useState<number | null>(null)
   const [sessions, setSessions] = useState<SessionItem[]>([])
   const [signIns, setSignIns] = useState<SignInItem[]>([])
   const [sessionsLoading, setSessionsLoading] = useState(true)
   const [events, setEvents] = useState<ActivityEvent[]>([])
-  const [eventsLoading, setEventsLoading] = useState(false)
 
   const form = useForm<ProfileUpdateInput>({
     resolver: zodResolver(profileUpdateSchema),
@@ -115,41 +109,19 @@ function ProfilePageInner() {
     },
   })
   const { reset, handleSubmit, formState } = form
-  const dirty = formState.isDirty
-  const canSave = formState.isValid
+  const { isDirty: dirty, dirtyFields, errors } = formState
+  // Read by the loaders below, which must not run again on every keystroke.
+  const edited = useRef(dirtyFields)
+  useEffect(() => {
+    edited.current = dirtyFields
+  })
 
   const admin = isAdminRole(profile?.role ?? session?.user?.role)
 
-  const stats: ProfileStats = useMemo(
-    () => ({
-      applications: counts.applications,
-      bookmarks: counts.bookmarks,
-      savedJobs: counts.savedJobs,
-      comments: counts.comments,
-      uploads: adminStats.uploads,
-      approved: adminStats.approved,
-      pendingReview: adminStats.pendingReview,
-    }),
-    [counts, adminStats]
-  )
-
   const steps = useMemo(() => buildStrengthSteps(profile, counts), [profile, counts])
-  const strength = useMemo(() => strengthFromSteps(steps), [steps])
-  const milestones = useMemo(() => buildMilestones(profile, counts), [profile, counts])
 
-  function setTab(next: TabKey) {
-    const params = new URLSearchParams(searchParams.toString())
-    params.set("tab", next)
-    router.replace(`/profile?${params.toString()}`, { scroll: false })
-  }
-
-  function applyProfile(p: ProfileRecord, c: ProfileCounts) {
-    setProfile(p)
-    setCounts(c)
-    reset(toFormValues(p), { keepDirty: false })
-  }
-
-  const fetchMe = useCallback(async () => {
+  /** Loads the account. Edits that are not saved yet stay in the form, except the fields named in `refresh`. */
+  const fetchMe = useCallback(async (refresh: "all" | (keyof ProfileUpdateInput)[] = []) => {
     const res = await fetch("/api/users/me")
     const json = await res.json()
     if (!res.ok || !json.success) throw new Error(json.error || "Failed to load profile")
@@ -165,20 +137,22 @@ function ProfilePageInner() {
       comments: c?.comments ?? 0,
     }
     if (a) setAdminStats({ uploads: a.uploads ?? 0, approved: a.approved ?? 0, pendingReview: a.pendingReview ?? 0 })
-    applyProfile(p, nextCounts)
+    setProfile(p)
+    setCounts(nextCounts)
+    const typed = form.getValues()
+    const keep = refresh === "all" ? [] : (Object.keys(edited.current) as (keyof ProfileUpdateInput)[]).filter((k) => !refresh.includes(k))
+    reset(toFormValues(p))
+    for (const key of keep) form.setValue(key, typed[key], { shouldDirty: true, shouldValidate: true })
     const r = (json.data as { resume?: { fileName?: string; fileType?: string; fileSize?: number; updatedAt?: string } | null }).resume
-    if (r?.fileName) {
-      setResume({ fileName: r.fileName, fileType: r.fileType ?? "application/pdf", fileSize: r.fileSize ?? 0, updatedAt: (r.updatedAt as string) ?? new Date().toISOString() })
-    }
-    setResumeLoading(false)
-    return p
-  }, [reset])
+    setResume(r?.fileName ? { fileName: r.fileName, fileType: r.fileType ?? "application/pdf", fileSize: r.fileSize ?? 0, updatedAt: r.updatedAt ?? new Date().toISOString() } : null)
+  }, [form, reset])
 
   const fetchPrefs = useCallback(async () => {
+    setPrefsLoading(true)
     try {
       const res = await fetch("/api/user/notifications/preferences")
       const json = await res.json()
-      if (res.ok && json.success) setPrefs(json.data as Record<string, boolean | string>)
+      if (res.ok && json.success) setPrefs(json.data as Preferences)
     } catch { /* ignore */ } finally {
       setPrefsLoading(false)
     }
@@ -188,7 +162,10 @@ function ProfilePageInner() {
     try {
       const res = await fetch("/api/users/me/two-factor")
       const json = await res.json()
-      if (res.ok && json.success) setTwoFactor((json.data as { enabled?: boolean }).enabled === true)
+      if (!res.ok || !json.success) return
+      const data = json.data as { enabled?: boolean; backupCodesLeft?: number }
+      setTwoFactor(data.enabled === true)
+      setBackupCodesLeft(data.backupCodesLeft ?? null)
     } catch { /* ignore */ }
   }, [])
 
@@ -206,19 +183,17 @@ function ProfilePageInner() {
       }
     } catch { /* ignore */ } finally {
       setSessionsLoading(false)
-      setEventsLoading(false)
     }
   }, [])
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login")
+      router.push(`/login?callbackUrl=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`)
       return
     }
     if (status !== "authenticated") return
     let cancelled = false
-    setEventsLoading(true)
-    Promise.all([fetchMe().catch(() => null), fetchPrefs(), fetchTwoFactor(), fetchSessions()]).finally(() => {
+    Promise.all([fetchMe().catch(() => undefined), fetchPrefs(), fetchTwoFactor(), fetchSessions()]).finally(() => {
       if (!cancelled) setLoading(false)
     })
     return () => {
@@ -226,9 +201,16 @@ function ProfilePageInner() {
     }
   }, [status, router, fetchMe, fetchPrefs, fetchTwoFactor, fetchSessions])
 
+  const usedToken = useRef<string | null>(null)
   useEffect(() => {
+    if (status !== "authenticated") return
     const emailVerify = searchParams.get("emailVerify")
     const emailConfirm = searchParams.get("emailConfirm")
+    const token = emailVerify ?? emailConfirm
+    // A link works once: use it once, then take it out of the address.
+    if (!token || usedToken.current === token) return
+    usedToken.current = token
+    router.replace(tabHref("profile"), { scroll: false })
     if (emailVerify) {
       fetch("/api/users/me/email-verify", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: emailVerify }) })
         .then((r) => r.json())
@@ -251,20 +233,32 @@ function ProfilePageInner() {
         })
         .catch(() => toast("Email change failed", "destructive"))
     }
-  }, [searchParams, fetchMe])
+  }, [status, searchParams, router, fetchMe])
 
   useEffect(() => {
     if (!dirty) return
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault()
     }
+    // Links inside the site do not trigger the browser's own warning.
+    const onLink = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null
+      if (!link || link.target === "_blank" || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (link.origin !== window.location.origin || link.pathname === window.location.pathname) return
+      if (window.confirm("Leave without saving your changes?")) return
+      e.preventDefault()
+      e.stopPropagation()
+    }
     window.addEventListener("beforeunload", handler)
-    return () => window.removeEventListener("beforeunload", handler)
+    document.addEventListener("click", onLink, true)
+    return () => {
+      window.removeEventListener("beforeunload", handler)
+      document.removeEventListener("click", onLink, true)
+    }
   }, [dirty])
 
-  async function onAvatarChange(url: string | null) {
-    if (!profile) return
-    setProfile({ ...profile, avatarUrl: url })
+  async function onPhotoChange(url: string | null) {
+    setProfile((p) => p && { ...p, avatarUrl: url })
     await update({ image: url }).catch(() => undefined)
   }
 
@@ -278,7 +272,9 @@ function ProfilePageInner() {
         return
       }
       await update({ name: data.name }).catch(() => undefined)
-      await fetchMe().catch(() => undefined)
+      // Saved values are the new starting point even if the reload below fails.
+      reset(data)
+      await fetchMe("all").catch(() => undefined)
       toast("Changes saved", "success")
     } catch {
       toast("Failed to save changes", "destructive")
@@ -289,54 +285,47 @@ function ProfilePageInner() {
 
   function onDiscard() {
     if (!profile) return
-    reset(toFormValues(profile), { keepDirty: false })
+    reset(toFormValues(profile))
   }
 
-  const pendingJump = useRef<{ tab: TabKey; anchor: string } | null>(null)
+  const pendingAnchor = useRef<string | null>(null)
 
-  function scrollToAnchor(anchor: string): boolean {
-    const el = document.getElementById(anchor)
-    if (!el) return false
-    el.scrollIntoView({ behavior: "smooth", block: "center" })
-    const input = el.querySelector("input, select, button") as HTMLElement | null
-    ;(input ?? (el as HTMLElement)).focus?.()
-    return true
+  function openStep(step: StrengthStep) {
+    if (!step.targetTab || !step.targetAnchor) return
+    pendingAnchor.current = step.targetAnchor
+    router.push(tabHref(step.targetTab as ProfileTab))
   }
 
-  function onJump(step: { targetTab?: string; targetAnchor?: string }) {
-    if (!step.targetAnchor) return
-    if (step.targetTab && (VALID_TABS as string[]).includes(step.targetTab)) {
-      const next = step.targetTab as TabKey
-      if (next !== activeTab) {
-        pendingJump.current = { tab: next, anchor: step.targetAnchor }
-        setTab(next)
-        return
-      }
-    }
-    if (!scrollToAnchor(step.targetAnchor)) {
-      pendingJump.current = { tab: activeTab, anchor: step.targetAnchor }
-    }
-  }
-
+  // A step of the overview opens its section, then its field.
   useEffect(() => {
-    const pending = pendingJump.current
-    if (!pending || pending.tab !== activeTab) return
-    let attempts = 0
-    let raf = 0
-    const tick = () => {
-      attempts += 1
-      if (scrollToAnchor(pending.anchor) || attempts >= 12) {
-        if (attempts >= 12 && !document.getElementById(pending.anchor)) {
-          toast("That section is not available for your account", "default")
-        }
-        pendingJump.current = null
-        return
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    const anchor = pendingAnchor.current
+    if (!anchor || activeTab === "overview") return
+    pendingAnchor.current = null
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(anchor)
+      if (!el) return
+      el.scrollIntoView({ block: "center" })
+      ;(el.querySelector<HTMLElement>("input:not([type=file]), select, button") ?? el).focus({ preventScroll: true })
+    }, 80)
+    return () => window.clearTimeout(timer)
   }, [activeTab])
+
+  function chooseFocus(focus: JobFocus) {
+    setFocus(form, focus)
+    router.push(tabHref("preferences"))
+  }
+
+  function addSkills(found: string[]) {
+    const have = form.getValues("skills") ?? []
+    const known = new Set(have.map((s) => s.toLowerCase()))
+    const added = found.filter((s) => s.length <= MAX_SKILL_LENGTH && !known.has(s.toLowerCase())).slice(0, MAX_SKILLS - have.length)
+    if (added.length === 0) {
+      toast("These skills are already in your profile")
+      return
+    }
+    form.setValue("skills", [...have, ...added], { shouldDirty: true, shouldValidate: true })
+    toast(`${added.length} ${added.length === 1 ? "skill" : "skills"} added. Save to keep them.`, "success")
+  }
 
   async function handleEmailVerify() {
     const res = await fetch("/api/users/me/email-verify", { method: "POST" })
@@ -371,168 +360,114 @@ function ProfilePageInner() {
       toast(json.error || "Invalid code", "destructive")
       return false
     }
-    toast("Phone verified", "success")
-    await fetchMe().catch(() => undefined)
+    toast("Mobile number verified", "success")
+    // The server keeps the number in its own format; take that one into the form.
+    await fetchMe(["phone"]).catch(() => undefined)
     return true
   }
 
-  async function handleChangeEmail(next: string) {
+  async function handleChangeEmail(next: string): Promise<boolean> {
     const res = await fetch("/api/users/me/email-change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ newEmail: next }) })
     const json = await res.json()
     if (!res.ok) {
       toast(json.error || "Could not request email change", "destructive")
-      return
+      return false
     }
     toast(`Confirmation link sent to ${next}`, "success")
+    return true
   }
 
-  function handlePrefsChange(key: string, value: boolean | string) {
-    const next = { ...prefs, [key]: value }
-    setPrefs(next)
-    fetch("/api/user/notifications/preferences", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const json = await res.json().catch(() => ({}))
-          toast((json as { error?: string }).error || "Could not save preference", "destructive")
-        }
-      })
-      .catch(() => toast("Could not save preference", "destructive"))
+  async function changePrefs(patch: Preferences) {
+    if (!prefs) return
+    const before = Object.fromEntries(Object.keys(patch).map((k) => [k, prefs[k]]))
+    setPrefs((p) => p && { ...p, ...patch })
+    try {
+      const res = await fetch("/api/user/notifications/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) })
+      if (res.ok) return
+      const json = await res.json().catch(() => ({}))
+      toast((json as { error?: string }).error || "Could not save this alert", "destructive")
+    } catch {
+      toast("Could not save this alert. Check your connection.", "destructive")
+    }
+    // Show what is really stored.
+    setPrefs((p) => p && { ...p, ...before })
   }
 
-  if (loading || !profile) {
+  if (loading) return <AccountSkeleton />
+
+  if (!profile) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6">
-        <Skeleton className="h-36 rounded-xl" />
-        <Skeleton className="mt-4 h-16 rounded-xl" />
-        <div className="mt-4 grid gap-4 lg:grid-cols-[220px_1fr]">
-          <Skeleton className="hidden h-64 rounded-xl lg:block" />
-          <Skeleton className="h-96 rounded-xl" />
-        </div>
-      </div>
+      <ListMessage icon={UserX} title="Could not load your account" text="Check your connection and try again.">
+        <button
+          type="button"
+          className="cj-btn cj-btn-primary"
+          onClick={() => {
+            setLoading(true)
+            fetchMe()
+              .catch(() => undefined)
+              .finally(() => setLoading(false))
+          }}
+        >
+          Try again
+        </button>
+      </ListMessage>
     )
   }
 
-  const sidebarItems: SidebarItem[] = [
-    { key: "profile", label: "Profile", icon: User },
-    { key: "resume", label: "Resume", icon: FileText },
-    { key: "security", label: "Security", icon: Shield, dot: !twoFactor },
-    { key: "notifications", label: "Notifications", icon: Bell },
-    { key: "settings", label: "Settings", icon: Settings },
-    { key: "data", label: "Data & Privacy", icon: Database },
-    ...(admin ? [{ key: "activity" as TabKey, label: "Activity", icon: ListChecks }] : []),
-  ]
+  const p = profile
 
-  const p = profile!
-
-  function renderContent() {
+  function renderSection() {
     switch (activeTab) {
+      case "overview":
+        return <ProfileOverview profile={p} counts={counts} adminStats={adminStats} steps={steps} twoFactor={twoFactor} onPhotoChange={onPhotoChange} onFocusChosen={chooseFocus} onStep={openStep} />
       case "profile":
         return (
-          <div className="min-w-0 space-y-8">
-            {!admin ? <CareerPaths form={form} /> : null}
-            <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-              <div className="min-w-0 space-y-6">
-                <PersonalInfoForm
-                  form={form}
-                  email={p.email}
-                  emailVerified={!!p.emailVerifiedAt}
-                  phoneVerified={!!p.phoneVerifiedAt}
-                  onRequestEmailVerify={handleEmailVerify}
-                  onSendPhoneCode={handleSendPhoneCode}
-                  onConfirmPhoneCode={handleConfirmPhoneCode}
-                  onChangeEmail={handleChangeEmail}
-                />
-                {admin ? <RoleAccessCard role={p.role} sections={p.editableSections} /> : null}
-              </div>
-              <div className="min-w-0 space-y-6">
-                <ProfileStrengthCard pct={strength.pct} done={strength.done} total={strength.total} steps={steps} onJump={onJump} />
-                <AccountDetailsCard accountType={p.role} signInMethod={p.signInMethod} emailVerified={!!p.emailVerifiedAt} memberSince={p.memberSince} />
-                {!admin ? <MilestonesCard milestones={milestones} /> : null}
-              </div>
-            </div>
-          </div>
+          <PersonalDetails
+            form={form}
+            profile={p}
+            onPhotoChange={onPhotoChange}
+            onRequestEmailVerify={handleEmailVerify}
+            onChangeEmail={handleChangeEmail}
+            onSendPhoneCode={handleSendPhoneCode}
+            onConfirmPhoneCode={handleConfirmPhoneCode}
+          />
         )
+      case "preferences":
+        return <JobPreferences form={form} />
       case "resume":
         return (
           <ResumeCard
             resume={resume}
-            loading={resumeLoading}
             onChanged={(next) => {
               setResume(next)
               fetchMe().catch(() => undefined)
             }}
+            onUseSkills={admin ? undefined : addSkills}
           />
         )
       case "security":
-        return (
-          <div className="space-y-4">
-            <TwoFactorCard enabled={twoFactor} admin={admin} onChanged={setTwoFactor} />
-            <PasswordForm passwordChangedAt={p.passwordChangedAt} hasPassword={p.signInMethod === "Password"} onChanged={() => fetchMe().catch(() => undefined)} />
-            <SessionList sessions={sessions} signIns={signIns} loading={sessionsLoading} onRefresh={fetchSessions} />
-            <DeleteAccountCard admin={admin} />
-          </div>
-        )
+        return <SecurityTab profile={p} twoFactor={twoFactor} backupCodesLeft={backupCodesLeft} onTwoFactorChanged={fetchTwoFactor} sessions={sessions} signIns={signIns} events={events} loading={sessionsLoading} onRefresh={fetchSessions} />
       case "notifications":
-        return <NotificationMatrix admin={admin} initial={prefs} loading={prefsLoading} />
+        return <NotificationSettings prefs={prefs} loading={prefsLoading} sides={focusSides(p)} onChange={changePrefs} onRetry={fetchPrefs} />
       case "settings":
-        return (
-          <SettingsTab
-            prefs={prefs}
-            onPrefsChange={handlePrefsChange}
-          />
-        )
-      case "data":
-        return (
-          <DataPrivacyTab
-            profile={p}
-            stats={stats}
-            prefs={prefs}
-            onPrefsChange={handlePrefsChange}
-          />
-        )
-      case "activity":
-        return admin ? <ActivityList events={events} loading={eventsLoading} userId={p.id} /> : null
-      default:
-        return null
+        return <SettingsPanel admin={admin} />
     }
   }
 
+  const problem = Object.values(errors).find((e) => e?.message)?.message
+
   return (
-    <div className="home-saas mx-auto w-full max-w-6xl min-w-0 px-4 py-6 pb-24">
-      <ProfileHeader profile={profile} strengthPct={strength.pct} onAvatarChange={onAvatarChange} />
-
-      <div className="mt-6">
-        {admin ? (
-          <div className="space-y-3">
-            <StatsStrip admin stats={stats} />
-            <QuickActions admin counts={counts} />
-          </div>
-        ) : (
-          <TrackerShelf counts={counts} />
-        )}
-      </div>
-
-      <div className="mt-8">
-        <ProfileMobileTabs items={sidebarItems} active={activeTab} onSelect={(k) => setTab(k as TabKey)} />
-      </div>
-
-      <div className="mt-4 grid min-w-0 gap-6 lg:mt-8 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-8">
-        <ProfileSidebar items={sidebarItems} active={activeTab} onSelect={(k) => setTab(k as TabKey)} />
-        <div className="min-w-0">{renderContent()}</div>
-      </div>
-
-      <UnsavedChangesBar visible={dirty} saving={saving} canSave={canSave} onDiscard={onDiscard} onSave={handleSubmit(onSave)} />
-    </div>
+    <>
+      {activeTab !== "overview" && <h1 className="cj-title mb-5 text-foreground">{TITLES[activeTab]}</h1>}
+      {renderSection()}
+      {dirty && <SaveBar saving={saving} problem={problem ? String(problem) : undefined} onDiscard={onDiscard} onSave={() => void handleSubmit(onSave)()} />}
+    </>
   )
 }
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<div className="mx-auto w-full max-w-6xl px-4 py-6"><Skeleton className="h-36 rounded-xl" /></div>}>
+    <Suspense fallback={<AccountSkeleton />}>
       <ProfilePageInner />
     </Suspense>
   )

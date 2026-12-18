@@ -1,15 +1,14 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Link from "next/link"
-import { Search, AlertCircle, ArrowRight, X, LayoutGrid, Rows3, Rss } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { handFont, typeFont } from "@/components/home/fonts"
-import "@/app/home.css"
-import { ClipSkeleton, ContentsPage, CoverStory, LibraryCard, MagazineClip, ReadingDeskArt } from "./reading-desk"
+import { LayoutGrid, Rows3, Rss, SearchX, TriangleAlert } from "lucide-react"
+import { BlogCard, BlogCardSkeleton } from "@/components/blog/BlogCard"
+import { ListSearchBar } from "@/components/listing/ListFilters"
+import { ListMessage } from "@/components/listing/ListMessage"
 import { getReadingTimeMinutes } from "@/lib/blog-prose"
-import { Button } from "@/components/ui/button"
 import { cleanTitle, filterValidItems } from "@/lib/card-helpers"
+import { formatCompact } from "@/lib/utils"
 import {
  useInfiniteScroll,
  appendUnique,
@@ -44,6 +43,14 @@ interface BlogPost {
 }
 
 type SortKey = "latest" | "popular" | "quick"
+
+const SORTS: { key: SortKey; label: string }[] = [
+ { key: "latest", label: "Latest" },
+ { key: "popular", label: "Most read" },
+ { key: "quick", label: "Quick reads" },
+]
+
+const GRID = "grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
 
 export function BlogClient() {
  const dataVersion = useDataVersion()
@@ -178,245 +185,174 @@ export function BlogClient() {
  }, [posts])
 
  const toCard = (p: BlogPost) => ({
-  id: p.id,
-  title: cleanTitle(p.title),
-  slug: p.slug,
-  excerpt: p.excerpt,
-  image: p.image,
-  views: p.views,
-  createdAt: p.createdAt,
-  readingTime: getReadingTimeMinutes(p.content),
-  category: p.category,
+  ...p,
+  readingTime: p.content ? getReadingTimeMinutes(p.content) : undefined,
+  category: p.category && { ...p.category, icon: categories.find((c) => c.id === p.category?.id)?.icon },
  })
 
- const topicTabs = [{ id: "all", name: "All topics", slug: null as string | null, color: null as string | null }, ...categories]
- const activeCategoryName = categories.find((c) => c.slug === activeCategory)?.name
+ const heading = categories.find((c) => c.slug === activeCategory)?.name ?? (search ? `“${search}”` : "Latest articles")
+ const clearFilters = () => {
+  setInput("")
+  setActiveCategory(null)
+ }
 
  return (
-  <div className="home-saas pb-16 text-foreground">
-   {/* Masthead: the reading desk */}
-   <header>
-    <div className="container mx-auto max-w-7xl px-4 pb-10 pt-10 sm:pt-12">
-     <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-      <div className="min-w-0">
-       <p className={cn(handFont.className, "text-[1.25rem] text-[var(--color-brick)]")}>
-        the ChayanJobs journal{total ? <span className="text-foreground/50"> · {total} articles</span> : null}
-       </p>
-       <h1 className="mt-1 font-display text-[2.5rem] font-black leading-[1.04] text-foreground sm:text-[3.6rem]">
-        Guides worth{" "}
-        <span className="relative inline-block">
-         underlining.
-         <svg viewBox="0 0 300 16" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full" aria-hidden>
-          <path className="hs-draw" style={{ ["--len" as string]: 320 } as CSSProperties} d="M3 10 C 60 4, 140 14, 200 7 S 280 6, 297 9" fill="none" stroke="var(--color-brick)" strokeWidth="3" strokeLinecap="round" />
-         </svg>
-        </span>
-       </h1>
-       <p className="mt-5 max-w-xl text-[16px] leading-7 text-muted-foreground sm:text-[17px]">
-        Exam strategy, career playbooks, AI and money skills. Practical, fact-checked and updated every week. Read
-        slowly, keep a pencil close.
-       </p>
-       <div className="mt-6 max-w-md">
-        <div className="group relative flex h-12 items-center rounded-full border border-[var(--hs-border-strong)] bg-[var(--hs-surface)] pl-4 pr-1.5 transition-[border-color,box-shadow] focus-within:border-[var(--hs-trust)] focus-within:shadow-[0_0_0_4px_var(--hs-trust-soft)]">
-         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-         <input
-          placeholder="Search guides, topics, tags…"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent px-3 text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
-          aria-label="Search articles"
-         />
-         {input && (
-          <button type="button" onClick={() => setInput("")} aria-label="Clear search" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-paper-2 hover:text-brick">
-           <X className="h-4 w-4" />
-          </button>
-         )}
-        </div>
-        <Link href="/rss/blog" className={cn(handFont.className, "mt-3 inline-flex items-center gap-1.5 text-[1.02rem] text-muted-foreground hover:text-[var(--color-brick)]")}>
-         <Rss className="h-3.5 w-3.5" /> get new pieces by RSS
-        </Link>
-       </div>
-      </div>
-      <ReadingDeskArt />
+  <div className="cj-home cj-soft text-foreground">
+   <div className="cj-container pb-16 pt-6 sm:pt-10">
+    <header className="flex items-end justify-between gap-4">
+     <div className="min-w-0">
+      <h1 className="cj-title text-foreground">Guides and tips</h1>
+      <p className="mt-1 max-w-2xl text-muted-foreground">Help with exams, careers, skills and money.</p>
      </div>
+     <Link href="/rss/blog" className="cj-btn cj-btn-outline shrink-0 !px-4">
+      <Rss className="h-4 w-4" aria-hidden />
+      RSS
+     </Link>
+    </header>
+
+    <div className="mt-5">
+     <ListSearchBar label="Search articles" search={input} onSearchChange={setInput} placeholder="Article, topic or tag" />
     </div>
 
-    {/* Topic ribbons, hanging from the top edge like bookmarks */}
     {categories.length > 0 && (
-     <nav aria-label="Topics" className="sticky top-16 z-20 border-y border-[var(--hs-border-strong)] bg-[var(--hs-surface)]/95 backdrop-blur">
-      <div className="container mx-auto max-w-7xl px-4">
-       <div className="-mx-1 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {topicTabs.map((cat) => {
-         const active = cat.slug === activeCategory
-         const color = cat.color || (cat.slug ? "var(--color-brick)" : "var(--color-ink)")
-         return (
-          <button
-           key={cat.id}
-           type="button"
-           aria-pressed={active}
-           onClick={() => setActiveCategory(cat.slug && activeCategory === cat.slug ? null : cat.slug)}
-           className="group relative shrink-0 px-1 pt-0"
-          >
-           <span
-            className={cn("block px-3.5 pb-3 text-[13px] font-bold transition-all", active ? cn("pt-3", cat.slug ? "text-[oklch(98%_0.01_90)]" : "text-background") : "pt-1.5 text-foreground/80 group-hover:pt-2.5")}
-            style={{
-             background: active ? color : `color-mix(in oklch, ${color} 14%, transparent)`,
-             clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%)",
-            }}
-           >
-            {cat.name}
-           </span>
-          </button>
-         )
-        })}
-       </div>
-      </div>
-     </nav>
+     <div role="group" aria-label="Topics" className="cj-scroll -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
+      <button type="button" aria-pressed={!activeCategory} onClick={() => setActiveCategory(null)} className="cj-chip !h-11 shrink-0 !px-4 !text-sm">
+       All topics
+      </button>
+      {categories.map((cat) => (
+       <button
+        key={cat.id}
+        type="button"
+        data-tint={cat.color ?? undefined}
+        aria-pressed={cat.slug === activeCategory}
+        onClick={() => setActiveCategory(cat.slug === activeCategory ? null : cat.slug)}
+        className="cj-chip !h-11 shrink-0 !px-4 !text-sm"
+       >
+        <span className="cj-dot" aria-hidden />
+        {cat.name}
+       </button>
+      ))}
+     </div>
     )}
-   </header>
 
-   <div className="container mx-auto max-w-7xl px-4 pt-12">
-    {/* Cover story + contents */}
     {featured && (
-     <section className="mb-14 grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" aria-label="Featured article">
-      <CoverStory post={{ ...toCard(featured), title: featured.title }} excerpt={featured.excerpt} />
-      <div>
-       <p className={cn(handFont.className, "mb-3 text-[1.15rem] text-foreground/70")}>also in this issue</p>
-       <ContentsPage posts={posts.slice(1, 5).map(toCard)} />
-      </div>
+     <section aria-label="Featured" className="mt-6 grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <BlogCard post={toCard(featured)} variant="lead" />
+      {popular.length > 0 && <MostRead posts={popular} />}
      </section>
     )}
 
-    {/* Toolbar */}
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-dashed border-[var(--hs-border-strong)] pb-4">
-     <div>
-      <p className={cn(handFont.className, "text-[1.1rem] text-[var(--color-brick)]")}>{search ? "you looked for" : activeCategoryName ? "filed under" : "on the desk"}</p>
-      <h2 className="font-display text-[1.8rem] font-black leading-tight text-foreground">
-       {activeCategoryName ?? (search ? `"${search}"` : "Latest articles")}
-      </h2>
-     </div>
-     <div className="flex flex-wrap items-center gap-3">
-      <p className={cn(typeFont.className, "hidden text-[11.5px] text-muted-foreground sm:block")} role="status">
-       {loading ? "loading…" : <>{posts.length} of {total}</>}
+    <div className="mb-4 mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+     <div className="min-w-0">
+      <h2 className="cj-h2 break-words text-foreground">{heading}</h2>
+      <p className="cj-small mt-0.5 text-muted-foreground" role="status">
+       {loading ? "Loading articles" : `${total.toLocaleString("en-IN")} ${total === 1 ? "article" : "articles"}`}
       </p>
-      <div className="flex items-center gap-1" role="tablist" aria-label="Sort articles">
-       {(["latest", "popular", "quick"] as SortKey[]).map((k, i) => (
-        <button
-         key={k}
-         type="button"
-         role="tab"
-         aria-selected={sort === k}
-         onClick={() => setSort(k)}
-         className={cn("relative px-3 py-1.5 text-[13.5px] transition-colors", sort === k ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
-        >
-         {sort === k && (
-          <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-           <path className="hs-draw" d={i % 2 ? "M55 3 C 84 2, 98 10, 97 20 C 96 31, 74 37, 50 37 C 24 37, 3 31, 3 20 C 3 9, 22 3, 46 3 C 58 3, 68 4, 76 7" : "M45 3 C 16 3, 2 10, 3 20 C 4 31, 26 37, 50 37 C 76 37, 97 30, 97 19 C 97 9, 78 3, 54 3 C 42 3, 32 4, 24 7"} fill="none" stroke="var(--color-brick)" strokeWidth="1.8" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ ["--len" as string]: 280, animationDuration: ".5s" } as CSSProperties} />
-          </svg>
-         )}
-         {k === "latest" ? "Latest" : k === "popular" ? "Most read" : "Quick reads"}
-        </button>
+     </div>
+     <div className="flex max-w-full items-center gap-2">
+      <div role="group" aria-label="Sort articles" className="cj-scroll min-w-0 overflow-x-auto">
+       <div className="cj-tabs">
+        {SORTS.map((s) => (
+         <button key={s.key} type="button" aria-pressed={sort === s.key} onClick={() => setSort(s.key)} className="cj-tab">
+          {s.label}
+         </button>
+        ))}
+       </div>
+      </div>
+      <button
+       type="button"
+       onClick={() => setView(view === "grid" ? "list" : "grid")}
+       aria-label={view === "grid" ? "Show as a list" : "Show as a grid"}
+       title={view === "grid" ? "Show as a list" : "Show as a grid"}
+       className="cj-icon-btn shrink-0 max-sm:!hidden"
+      >
+       {view === "grid" ? <Rows3 className="h-5 w-5" aria-hidden /> : <LayoutGrid className="h-5 w-5" aria-hidden />}
+      </button>
+     </div>
+    </div>
+
+    {loading ? (
+     <div className={GRID}>
+      {Array.from({ length: 6 }).map((_, i) => (
+       <BlogCardSkeleton key={i} />
+      ))}
+     </div>
+    ) : error ? (
+     <ListMessage icon={TriangleAlert} title="We couldn't load the articles" text={error}>
+      <button type="button" onClick={retryInitial} className="cj-btn cj-btn-primary">
+       Try again
+      </button>
+     </ListMessage>
+    ) : gridPosts.length === 0 && !featured ? (
+     <ListMessage icon={SearchX} title="No articles found" text={isFiltered ? "Try another word or topic." : "There is nothing here right now. Please check again later."}>
+      {isFiltered && (
+       <button type="button" onClick={clearFilters} className="cj-btn cj-btn-primary">
+        Clear filters
+       </button>
+      )}
+     </ListMessage>
+    ) : (
+     <>
+      <ul className={view === "grid" ? GRID : "grid gap-3 sm:gap-4"}>
+       {gridPosts.map((post) => (
+        <li key={post.id} className="min-w-0">
+         <BlogCard post={toCard(post)} variant={view === "grid" ? "card" : "row"} />
+        </li>
+       ))}
+      </ul>
+      {/* The shared footer keeps square buttons on other pages; round them here. */}
+      <div className="[&_button]:rounded-full [&_button]:border">
+       <InfiniteListFooter
+        sentinelRef={sentinelRef}
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+        loadMoreError={loadMoreError}
+        onLoadMore={loadMore}
+        onRetry={loadMore}
+        loadedCount={posts.length}
+        total={total}
+        label={total === 1 ? "article" : "articles"}
+       />
+      </div>
+     </>
+    )}
+
+    {tagCloud.length > 0 && (
+     <nav aria-label="Popular tags" className="mt-12 border-t border-[var(--cj-border)] pt-8">
+      <h2 className="cj-h3 text-foreground">Popular tags</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+       {tagCloud.map(([tag]) => (
+        <Link key={tag} href={`/blog/tag/${tag.toLowerCase().replace(/\s+/g, "-")}`} className="cj-chip">
+         {tag}
+        </Link>
        ))}
       </div>
-      <div className="hidden items-center gap-1 sm:flex" aria-label="Change view">
-       <button type="button" onClick={() => setView("grid")} aria-label="Grid view" aria-pressed={view === "grid"} className={cn("flex h-9 w-9 items-center justify-center rounded-full border", view === "grid" ? "border-foreground bg-foreground text-background" : "border-[var(--hs-border-strong)] text-muted-foreground hover:text-foreground")}>
-        <LayoutGrid className="h-4 w-4" />
-       </button>
-       <button type="button" onClick={() => setView("list")} aria-label="List view" aria-pressed={view === "list"} className={cn("flex h-9 w-9 items-center justify-center rounded-full border", view === "list" ? "border-foreground bg-foreground text-background" : "border-[var(--hs-border-strong)] text-muted-foreground hover:text-foreground")}>
-        <Rows3 className="h-4 w-4" />
-       </button>
-      </div>
-     </div>
-    </div>
+     </nav>
+    )}
+   </div>
+  </div>
+ )
+}
 
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
-     <div className="min-w-0">
-      {loading ? (
-       <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-         <ClipSkeleton key={i} />
-        ))}
-       </div>
-      ) : error ? (
-       <div className="flex flex-col items-center rounded-[3px] border border-dashed border-[var(--hs-border-strong)] bg-[var(--hs-paper-slip)] px-6 py-14 text-center">
-        <AlertCircle className="mb-3 h-9 w-9 text-brick" />
-        <p className={cn(handFont.className, "text-[1.5rem] text-foreground")}>The pages got shuffled for a second.</p>
-        <p className="mb-5 mt-1 text-sm text-muted-foreground">{error}</p>
-        <Button onClick={retryInitial}>Try again</Button>
-       </div>
-      ) : gridPosts.length === 0 ? (
-       <div className="flex flex-col items-center rounded-[3px] border border-dashed border-[var(--hs-border-strong)] bg-[var(--hs-paper-slip)] px-6 py-14 text-center">
-        <p className={cn(handFont.className, "text-[1.5rem] text-foreground")}>Nothing on the desk for that.</p>
-        <p className="mb-5 mt-1 max-w-sm text-sm text-muted-foreground">Try a different word, or another topic ribbon.</p>
-        <Button variant="outline" onClick={() => { setInput(""); setActiveCategory(null) }}>Clear filters</Button>
-       </div>
-      ) : view === "grid" ? (
-       <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
-        {gridPosts.map((post, i) => (
-         <div key={post.id} className="hs-fade-up" style={{ animationDelay: `${(i % 6) * 60}ms` }}>
-          <MagazineClip post={toCard(post)} index={i} />
-         </div>
-        ))}
-       </div>
-      ) : (
-       <div>
-        {gridPosts.map((post, i) => (
-         <MagazineClip key={post.id} post={toCard(post)} index={i} wide />
-        ))}
-       </div>
-      )}
-      {!loading && !error && gridPosts.length > 0 && (
-       <>
-        {loadingMore && (
-         <div className="mt-7 grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 2 }).map((_, i) => (
-           <ClipSkeleton key={i} />
-          ))}
-         </div>
-        )}
-        <InfiniteListFooter
-         sentinelRef={sentinelRef}
-         hasMore={hasMore}
-         loadingMore={loadingMore}
-         loadMoreError={loadMoreError}
-         onLoadMore={loadMore}
-         onRetry={loadMore}
-         loadedCount={posts.length}
-         total={total}
-         label="articles"
-        />
-       </>
-      )}
-     </div>
-
-     <aside className="space-y-9 lg:sticky lg:top-36 lg:self-start">
-      {/* a bookmark slipped out of the book */}
-      <Link href="/jobs" className="group relative block -rotate-[1deg] overflow-hidden rounded-[2px] bg-[var(--color-ink)] px-6 pb-7 pt-6 text-[var(--color-paper)] transition-transform hover:rotate-0" style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%)" }}>
-       <span className="absolute left-1/2 top-3 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--color-paper)]/60" aria-hidden />
-       <p className={cn(handFont.className, "mt-3 text-[1.1rem] text-[var(--hs-marigold)]")}>done reading?</p>
-       <p className="font-display text-[1.35rem] font-bold leading-tight">Close the book. Start applying.</p>
-       <p className="mt-2 text-sm leading-6 opacity-80">Fresh government and private jobs, updated daily, matched to these guides.</p>
-       <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brick)] px-4 py-2 text-sm font-bold text-brick-ink transition-transform group-hover:translate-x-0.5">
-        Browse jobs <ArrowRight className="h-4 w-4" />
+function MostRead({ posts }: { posts: BlogPost[] }) {
+ return (
+  <div className="cj-card p-2">
+   <h2 className="cj-h3 px-3 pb-1 pt-3 text-foreground">Most read</h2>
+   <ol>
+    {filterValidItems(posts).slice(0, 5).map((p, i) => (
+     <li key={p.id}>
+      <Link href={`/blog/${p.slug}`} className="cj-row flex items-start gap-3 px-3 py-2.5">
+       <span className="w-4 shrink-0 font-semibold tabular-nums text-muted-foreground" aria-hidden>
+        {i + 1}
+       </span>
+       <span className="min-w-0">
+        <span className="line-clamp-2 font-semibold leading-snug text-foreground">{cleanTitle(p.title)}</span>
+        <span className="cj-small mt-0.5 block text-muted-foreground">{formatCompact(p.views)} views</span>
        </span>
       </Link>
-
-      <LibraryCard posts={popular.slice(0, 5).map((p) => ({ id: p.id, slug: p.slug, title: cleanTitle(p.title), views: p.views }))} />
-
-      {tagCloud.length > 0 && (
-       <div>
-        <p className={cn(handFont.className, "mb-2 text-[1.2rem] text-foreground/75")}>written in the margins:</p>
-        <div className="flex flex-wrap gap-x-3 gap-y-1.5">
-         {tagCloud.map(([tag], i) => (
-          <Link key={tag} href={`/blog/tag/${tag.toLowerCase().replace(/\s+/g, "-")}`} className={cn(handFont.className, "text-[1.05rem] text-[var(--hs-trust)] hover:text-[var(--color-brick)] hover:underline", i % 2 ? "rotate-[2deg]" : "-rotate-[2deg]")}>
-           #{tag}
-          </Link>
-         ))}
-        </div>
-       </div>
-      )}
-     </aside>
-    </div>
-   </div>
+     </li>
+    ))}
+   </ol>
   </div>
  )
 }

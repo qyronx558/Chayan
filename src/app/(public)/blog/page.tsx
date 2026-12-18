@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { BlogClient } from "./blog-client"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
 import { renderVersion } from "@/lib/data-version"
+import "@/app/landing.css"
 
 export const metadata: Metadata = {
   title: "Blog - Career Guides, Exam Tips & Job Updates",

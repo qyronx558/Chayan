@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 interface ApplicationFocusDockProps {
  officialUrl: string
  hostname: string
- /** Label for the primary action when there is no PDF, e.g. "Apply Now". */
+ /** Label for the primary action when there is no PDF, e.g. "Apply now". */
  applyLabel: string
  downloadUrl?: string | null
  downloadFilename?: string
@@ -65,8 +65,8 @@ export function ApplicationFocusDock({
    onClick={onDownload}
    aria-label="Download PDF"
    className={cn(
-    "flex items-center justify-center gap-2 bg-foreground font-semibold text-background transition-colors hover:bg-brick hover:text-brick-ink",
-    compact ? "h-12 w-12 rounded-full shadow-xl" : "h-11 rounded-xl px-5 text-sm"
+    "cj-btn cj-btn-primary",
+    compact && "!h-12 !w-12 !px-0 shadow-[0_12px_32px_-12px_rgb(30_25_20/0.5)]"
    )}
   >
    <Download className="h-5 w-5" />
@@ -80,8 +80,8 @@ export function ApplicationFocusDock({
    onClick={onApply}
    aria-label={`${applyLabel} on ${hostname}`}
    className={cn(
-    "flex items-center justify-center gap-2 bg-foreground font-semibold text-background transition-colors hover:bg-brick hover:text-brick-ink",
-    compact ? "h-12 w-12 rounded-full shadow-xl" : "h-11 rounded-xl px-5 text-sm"
+    "cj-btn cj-btn-primary",
+    compact && "!h-12 !w-12 !px-0 shadow-[0_12px_32px_-12px_rgb(30_25_20/0.5)]"
    )}
   >
    <ArrowUpRight className="h-5 w-5" />
@@ -90,7 +90,7 @@ export function ApplicationFocusDock({
  )
 
  const mini =
-  "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+  "cj-icon-btn !h-10 !w-10"
 
  return (
   <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 sm:right-6">
@@ -98,12 +98,12 @@ export function ApplicationFocusDock({
     {compact ? (
      <div className="flex items-center gap-2">
       {primary}
-      <button type="button" onClick={toggle} aria-label="Expand actions" title="Expand actions" className="flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-card shadow-lg hover:bg-muted">
+      <button type="button" onClick={toggle} aria-label="Expand actions" title="Expand actions" className="cj-icon-btn !h-10 !w-10 border border-[var(--cj-border-strong)] bg-background">
        <ChevronUp className="h-4 w-4" />
       </button>
      </div>
     ) : (
-     <div className="flex items-center gap-1.5 rounded-2xl border border-rule bg-card/95 p-1.5 shadow-2xl backdrop-blur">
+     <div className="flex items-center gap-0.5 rounded-full border border-[var(--cj-border-strong)] bg-background p-1.5 shadow-[0_16px_40px_-12px_rgb(30_25_20/0.4)]">
       {primary}
       <button type="button" onClick={onInfo} title="Details" aria-label="Details" className={mini}><Info className="h-4 w-4" /></button>
       <button type="button" onClick={onReload} title="Reload" aria-label="Reload" className={mini}><RefreshCw className="h-4 w-4" /></button>
@@ -112,7 +112,7 @@ export function ApplicationFocusDock({
      </div>
     )}
     {!compact && (
-     <p className="rounded-full bg-card/90 px-2.5 py-0.5 text-[11px] text-muted-foreground shadow-sm backdrop-blur">
+     <p className="mr-2 rounded-full bg-background px-3 py-1 text-xs text-muted-foreground">
       Official source · {hostname}
      </p>
     )}

@@ -1,12 +1,12 @@
+import "@/app/landing.css"
 import Link from "next/link"
 import type { Metadata } from "next"
-import { MapPin } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { prisma } from "@/lib/prisma"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import { statePagePath } from "@/lib/locations"
 import { getStateJobCounts } from "@/lib/location-pages"
-import { Card, CardContent } from "@/components/ui/card"
-import { Breadcrumb } from "@/components/ui/breadcrumb"
+import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 
 export const revalidate = 86400
 
@@ -58,54 +58,54 @@ export default async function StatesIndexPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 py-8">
+    <div className="cj-home cj-soft text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }} />
-      <Breadcrumb className="mb-4" segments={[{ label: "Jobs", href: "/jobs" }, { label: "By state", href: "/jobs/states" }]} />
-      <h1 className="mb-2 text-3xl font-bold text-foreground">Government Jobs by State</h1>
-      <p className="mb-8 max-w-3xl text-muted-foreground">
-        Pick your state or union territory to see the state and district jobs you can apply for, together with{" "}
-        <Link href="/jobs?level=central" className="text-brick underline-offset-2 hover:underline">
-          {counts.central} central government jobs
-        </Link>{" "}
-        open to candidates from anywhere in India.
-      </p>
+      <div className="cj-container pb-16 pt-5 sm:pt-8">
+        <BreadcrumbNav className="mb-5" segments={[{ label: "Jobs", href: "/jobs" }, { label: "By state", href: "/jobs/states" }]} />
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="cj-title">Government jobs by state</h1>
+            <p className="mt-1 max-w-2xl text-muted-foreground">Choose your state or union territory to see the jobs you can apply for.</p>
+          </div>
+          <Link href="/jobs?level=central" className="cj-btn cj-btn-outline self-start lg:self-auto">
+            Central jobs, open to all
+            <span className="cj-badge">{counts.central.toLocaleString("en-IN")}</span>
+          </Link>
+        </header>
 
-      {states.length === 0 ? (
-        <p className="text-muted-foreground">State listings are being prepared. Please check back shortly.</p>
-      ) : (
-        groups.map((group) =>
-          group.items.length ? (
-            <section key={group.title} className="mb-10" aria-labelledby={`h-${group.title}`}>
-              <h2 id={`h-${group.title}`} className="mb-4 text-xl font-semibold text-foreground">
-                {group.title} <span className="text-muted-foreground">({group.items.length})</span>
-              </h2>
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {group.items.map((s) => {
-                  const jobs = counts.byState.get(s.id) ?? 0
-                  return (
-                    <li key={s.id}>
-                      <Link href={statePagePath(s.slug)} className="block h-full">
-                        <Card className="h-full transition-colors hover:border-brick">
-                          <CardContent className="flex items-start gap-3 p-4">
-                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brick" aria-hidden />
-                            <div className="min-w-0">
-                              <p className="font-semibold text-foreground">{s.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {s._count.districts} {s._count.districts === 1 ? "district" : "districts"} ·{" "}
-                                {jobs} active {jobs === 1 ? "job" : "jobs"}
-                              </p>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ) : null
-        )
-      )}
+        {states.length === 0 ? (
+          <p className="cj-card mt-8 p-6 text-muted-foreground">State listings are being prepared. Please check back shortly.</p>
+        ) : (
+          groups.map((group) =>
+            group.items.length ? (
+              <section key={group.title} className="mt-10" aria-labelledby={`h-${group.title}`}>
+                <h2 id={`h-${group.title}`} className="cj-h2 mb-4">
+                  {group.title}
+                </h2>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {group.items.map((s) => {
+                    const jobs = counts.byState.get(s.id) ?? 0
+                    return (
+                      <li key={s.id} className="min-w-0">
+                        <Link href={statePagePath(s.slug)} className="cj-card cj-card-link flex h-full items-center gap-3 p-4">
+                          <span className="min-w-0 flex-1">
+                            <span className="cj-h3 block text-foreground">{s.name}</span>
+                            <span className="cj-small block text-muted-foreground">
+                              {jobs > 0 ? `${jobs.toLocaleString("en-IN")} active ${jobs === 1 ? "job" : "jobs"}` : "No active jobs"} · {s._count.districts}{" "}
+                              {s._count.districts === 1 ? "district" : "districts"}
+                            </span>
+                          </span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ) : null
+          )
+        )}
+      </div>
     </div>
   )
 }

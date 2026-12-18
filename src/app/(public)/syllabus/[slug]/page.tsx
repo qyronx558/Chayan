@@ -5,11 +5,13 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
+import { cleanTitle } from "@/lib/card-helpers"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import "@/app/landing.css"
 
 export const revalidate = 86400
 
@@ -72,49 +74,51 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
-      <BreadcrumbNav
-        segments={[
-          { label: "Syllabus", href: "/syllabus" },
-          { label: syllabus.title, href: `/syllabus/${syllabus.slug}` },
-        ]}
-        className="mb-6"
-      />
-      <SeoSummary entityType="SYLLABUS" entityId={syllabus.id} />
-<DocumentDetail
-        journey={journey}
-        kind="syllabus"
-        tracking={{ entityType: "SYLLABUS", entityId: syllabus.id }}
-        title={syllabus.title}
-        department={syllabus.department.name}
-        category={syllabus.category.name}
-        description={syllabus.description}
-        rows={[
-          { label: "Department", value: syllabus.department.name },
-          { label: "Category", value: syllabus.category.name },
-          { label: "Status", value: syllabus.status },
-        ]}
-        linkRows={syllabus.job ? [{ label: "Related Job", value: syllabus.job.title, href: `/apply/${syllabus.job.slug}` }] : []}
-        list={syllabus.subjects
-          ? { label: "Subjects / Topics", items: syllabus.subjects.split("\n").map((s) => s.trim()).filter(Boolean) }
-          : null}
-        downloadUrl={syllabus.pdfUrl}
-        downloadLabel="Download Syllabus PDF"
-        viewerHref={`/syllabus/${syllabus.slug}/view`}
-        bookmarkSyllabusId={syllabus.id}
-        publishedAt={syllabus.createdAt.toISOString()}
-        relatedTitle="Related Syllabus"
-        relatedItems={relatedSyllabus.map((rs) => ({
-          href: `/syllabus/${rs.slug}`,
-          title: rs.title,
-          department: rs.department.name,
-          meta: rs.subjects ? `${rs.subjects.split("\n")[0].slice(0, 80)}${rs.subjects.includes("\n") ? "â€¦" : ""}` : null,
-        }))}
-      />
+    <div className="cj-home cj-soft text-foreground">
+      <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
+        <BreadcrumbNav
+          segments={[
+            { label: "Syllabus", href: "/syllabus" },
+            { label: cleanTitle(syllabus.title), href: `/syllabus/${syllabus.slug}` },
+          ]}
+          className="mb-5"
+        />
+        <SeoSummary entityType="SYLLABUS" entityId={syllabus.id} />
+        <DocumentDetail
+          journey={journey}
+          kind="syllabus"
+          tracking={{ entityType: "SYLLABUS", entityId: syllabus.id }}
+          title={syllabus.title}
+          department={syllabus.department.name}
+          category={syllabus.category.name}
+          description={syllabus.description}
+          rows={[
+            { label: "Department", value: syllabus.department.name },
+            { label: "Category", value: syllabus.category.name },
+            { label: "Status", value: syllabus.status },
+          ]}
+          linkRows={syllabus.job ? [{ label: "Related Job", value: syllabus.job.title, href: `/apply/${syllabus.job.slug}` }] : []}
+          list={syllabus.subjects
+            ? { label: "Subjects / Topics", items: syllabus.subjects.split("\n").map((s) => s.trim()).filter(Boolean) }
+            : null}
+          downloadUrl={syllabus.pdfUrl}
+          downloadLabel="Download Syllabus PDF"
+          viewerHref={`/syllabus/${syllabus.slug}/view`}
+          bookmarkSyllabusId={syllabus.id}
+          publishedAt={syllabus.createdAt.toISOString()}
+          relatedTitle="Related Syllabus"
+          relatedItems={relatedSyllabus.map((rs) => ({
+            href: `/syllabus/${rs.slug}`,
+            title: rs.title,
+            department: rs.department.name,
+            meta: rs.subjects ? `${rs.subjects.split("\n")[0].slice(0, 80)}${rs.subjects.includes("\n") ? "…" : ""}` : null,
+          }))}
+        />
 
-      <SeoFaq entityType="SYLLABUS" entityId={syllabus.id} />
-      <DiscussionSection postType="SYLLABUS" postId={syllabus.id} path={`/syllabus/${syllabus.slug}`} />
-</div>
+        <SeoFaq entityType="SYLLABUS" entityId={syllabus.id} />
+        <DiscussionSection postType="SYLLABUS" postId={syllabus.id} path={`/syllabus/${syllabus.slug}`} />
+      </div>
+    </div>
   )
 }

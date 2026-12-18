@@ -6,214 +6,185 @@ import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import {
  Home,
- Briefcase,
+ Landmark,
  Building2,
  Award,
- CreditCard,
- FileText,
+ IdCard,
+ KeyRound,
  BookOpen,
  GraduationCap,
  Bell,
  CalendarDays,
- LogIn,
- UserPlus,
- User,
+ Newspaper,
  LogOut,
- Bookmark,
- ClipboardList,
- LayoutDashboard,
+ ArrowUpRight,
  Menu,
- X,
  Wrench,
  LifeBuoy,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
-import { mainNav } from "@/lib/constants"
 import { isAdmin } from "@/lib/roles"
 import { ThemeToggle } from "./ThemeToggle"
 import { LogoSmall } from "@/components/layout/LogoSmall"
+import { ACCOUNT_LINKS, ADMIN_LINK, AccountSummary } from "./AccountMenu"
 
-const navIconMap: Record<string, React.ElementType> = {
- Home,
- Jobs: Briefcase,
- "Private Jobs": Building2,
- Results: Award,
- "Admit Cards": CreditCard,
- "Answer Keys": FileText,
- "Free Tools": Wrench,
- Syllabus: BookOpen,
- Admissions: GraduationCap,
- "Exam Calendar": CalendarDays,
- Notifications: Bell,
- Careers: Briefcase,
- "Help Centre": LifeBuoy,
+const SECTIONS: { title: string; links: { title: string; href: string; icon: React.ElementType }[] }[] = [
+ {
+  title: "Browse",
+  links: [
+   { title: "Home", href: "/", icon: Home },
+   { title: "Government jobs", href: "/jobs", icon: Landmark },
+   { title: "Private jobs", href: "/private-jobs", icon: Building2 },
+   { title: "Results", href: "/results", icon: Award },
+   { title: "Admit cards", href: "/admit-cards", icon: IdCard },
+   { title: "Answer keys", href: "/answer-keys", icon: KeyRound },
+  ],
+ },
+ {
+  title: "More",
+  links: [
+   { title: "Syllabus", href: "/syllabus", icon: BookOpen },
+   { title: "Admissions", href: "/admissions", icon: GraduationCap },
+   { title: "Exam calendar", href: "/exam-calendar", icon: CalendarDays },
+   { title: "Free tools", href: "/tools", icon: Wrench },
+   { title: "Notifications", href: "/notifications", icon: Bell },
+   { title: "Guides", href: "/blog", icon: Newspaper },
+   { title: "Help centre", href: "/docs", icon: LifeBuoy },
+  ],
+ },
+]
+
+const ROW = "flex h-11 items-center gap-3 rounded-[12px] px-3 text-[0.9375rem] font-medium transition-colors"
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+ return <p className="px-3 pb-1 pt-4 text-[0.75rem] font-semibold text-muted-foreground">{children}</p>
 }
-
-// "Gov Jobs" uses Jobs' href (/jobs) - not a separate mainNav entry
 
 export function MobileNav() {
  const pathname = usePathname()
  const { data: session } = useSession()
  const [open, setOpen] = React.useState(false)
+ const user = session?.user
+
+ const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href))
 
  return (
   <Sheet open={open} onOpenChange={setOpen}>
    <SheetTrigger asChild>
-    <Button variant="ghost" size="icon" className="xl:hidden">
-     {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-     <span className="sr-only">Toggle navigation menu</span>
+    <Button variant="ghost" size="icon" className="rounded-full xl:hidden">
+     <Menu className="h-5 w-5" />
+     <span className="sr-only">Open menu</span>
     </Button>
    </SheetTrigger>
-   <SheetContent side="left" className="w-[300px] p-0">
+   <SheetContent side="left" className="w-[min(320px,88vw)] p-0 font-[family-name:var(--font-outlier)]">
+    <SheetTitle className="sr-only">Menu</SheetTitle>
     <div className="flex h-full flex-col">
-     <div className="flex items-center justify-between border-b border-rule py-4 pl-4 pr-14">
-      <div onClick={() => setOpen(false)}>
+     <div className="flex h-16 items-center border-b border-rule/60 pl-4 pr-14">
+      <SheetClose asChild>
        <LogoSmall />
-      </div>
-      <ThemeToggle />
+      </SheetClose>
      </div>
 
-     <div className="flex-1 overflow-y-auto py-2">
-      <div className="px-3 py-2">
-       <p className="agate px-2 text-xs text-muted-foreground">Menu</p>
-      </div>
-      <nav className="space-y-0.5 px-2">
-       {mainNav.map((link) => {
-        const Icon = navIconMap[link.title] || Briefcase
-        const isActive =
-         link.href === "/"
-          ? pathname === "/"
-          : pathname.startsWith(link.href)
-        return (
-         <SheetClose key={link.href} asChild>
-          <Link
-           href={link.href}
-           className={cn(
-            "flex items-center gap-3 border-l-2 px-3 py-2.5 text-sm font-medium transition-colors",
-            isActive
-             ? "border-brick bg-paper-2 text-foreground"
-             : "border-transparent text-muted-foreground hover:bg-paper-2 hover:text-foreground"
-           )}
-          >
-           <Icon className="h-4 w-4" />
-           {link.title}
-          </Link>
-         </SheetClose>
-        )
-       })}
+     <div className="flex-1 overflow-y-auto px-2 pb-4">
+      {user && (
+       <div className="mx-1 mt-3 rounded-[16px] border border-rule/60 bg-paper-2/60 p-3">
+        <AccountSummary user={user} />
+        <ul className="mt-3 space-y-0.5">
+         {isAdmin(user.role) && (
+          <li>
+           <SheetClose asChild>
+            <Link href={ADMIN_LINK.href} target="_blank" rel="noopener noreferrer" className={cn(ROW, "text-foreground hover:bg-paper-3")}>
+             <ADMIN_LINK.icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+             {ADMIN_LINK.label}
+             <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" aria-label="opens in a new tab" />
+            </Link>
+           </SheetClose>
+          </li>
+         )}
+         {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (
+          <li key={href}>
+           <SheetClose asChild>
+            <Link href={href} className={cn(ROW, "text-foreground hover:bg-paper-3")}>
+             <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+             {label}
+            </Link>
+           </SheetClose>
+          </li>
+         ))}
+        </ul>
+       </div>
+      )}
+
+      <nav aria-label="Mobile">
+       {SECTIONS.map((section) => (
+        <div key={section.title}>
+         <SectionTitle>{section.title}</SectionTitle>
+         <ul className="space-y-0.5">
+          {section.links.map(({ title, href, icon: Icon }) => {
+           const active = isActive(href)
+           return (
+            <li key={href}>
+             <SheetClose asChild>
+              <Link
+               href={href}
+               aria-current={active ? "page" : undefined}
+               className={cn(
+                ROW,
+                active ? "bg-paper-2 text-foreground" : "text-muted-foreground hover:bg-paper-2 hover:text-foreground"
+               )}
+              >
+               <Icon className="h-4 w-4" aria-hidden />
+               {title}
+              </Link>
+             </SheetClose>
+            </li>
+           )
+          })}
+         </ul>
+        </div>
+       ))}
       </nav>
+     </div>
 
-      <Separator className="my-3" />
-
-      <div className="px-3 py-2">
-       <p className="agate px-2 text-xs text-muted-foreground">
-        Quick categories
-       </p>
+     <div className="space-y-3 border-t border-rule/60 p-4">
+      <div className="flex items-center justify-between">
+       <span className="text-[0.875rem] font-medium text-muted-foreground">Theme</span>
+       <ThemeToggle />
       </div>
-      <div className="space-y-0.5 px-2">
-       {[
-        { label: "Central Govt Jobs", href: "/category/central" },
-        { label: "State Govt Jobs", href: "/category/state" },
-        { label: "Bank Jobs", href: "/category/bank" },
-        { label: "Railway Jobs", href: "/category/railway" },
-        { label: "Defence Jobs", href: "/category/defence" },
-       ].map((cat) => (
-        <SheetClose key={cat.href} asChild>
+      {user ? (
+       <button
+        type="button"
+        onClick={() => {
+         setOpen(false)
+         signOut()
+        }}
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-rule-2/60 text-[0.875rem] font-semibold text-foreground transition-colors hover:border-foreground"
+       >
+        <LogOut className="h-4 w-4" aria-hidden />
+        Sign out
+       </button>
+      ) : (
+       <div className="grid grid-cols-2 gap-2">
+        <SheetClose asChild>
          <Link
-          href={cat.href}
-          className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-paper-2 hover:text-foreground"
+          href="/login"
+          className="flex h-11 items-center justify-center rounded-full border border-rule-2/60 text-[0.875rem] font-semibold text-foreground transition-colors hover:border-foreground"
          >
-          {cat.label}
+          Log in
          </Link>
         </SheetClose>
-       ))}
-      </div>
-
-      <Separator className="my-3" />
-
-      <div className="space-y-0.5 px-2">
-       {session?.user ? (
-        <>
-         {isAdmin(session.user.role) && (
-          <SheetClose asChild>
-           <Link
-            href="/admin/dashboard"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-brick transition-colors hover:bg-paper-2"
-           >
-            <LayoutDashboard className="h-4 w-4" />
-            Admin panel
-            <span className="ml-auto border border-rule px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-             New tab
-            </span>
-           </Link>
-          </SheetClose>
-         )}
-         <SheetClose asChild>
-          <Link
-           href="/profile"
-           className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-paper-2"
-          >
-           <User className="h-4 w-4" />
-           My Profile
-          </Link>
-         </SheetClose>
-         <SheetClose asChild>
-          <Link
-           href="/applications"
-           className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-paper-2"
-          >
-           <ClipboardList className="h-4 w-4" />
-           My Applications
-          </Link>
-         </SheetClose>
-         <SheetClose asChild>
-          <Link
-           href="/bookmarks"
-           className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-paper-2"
-          >
-           <Bookmark className="h-4 w-4" />
-           Bookmarks
-          </Link>
-         </SheetClose>
-         <button
-          onClick={() => {
-           signOut()
-           setOpen(false)
-          }}
-          className="flex w-full items-center gap-3 px-3 py-2.5 text-sm font-medium text-brick transition-colors hover:bg-paper-2"
+        <SheetClose asChild>
+         <Link
+          href="/register"
+          className="flex h-11 items-center justify-center rounded-full bg-brick text-[0.875rem] font-semibold text-brick-ink transition-colors hover:bg-brick/90"
          >
-          <LogOut className="h-4 w-4" />
-          Sign Out
-         </button>
-        </>
-       ) : (
-        <>
-         <SheetClose asChild>
-          <Link
-           href="/login"
-           className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-paper-2"
-          >
-           <LogIn className="h-4 w-4" />
-           Login
-          </Link>
-         </SheetClose>
-         <SheetClose asChild>
-          <Link
-           href="/register"
-           className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-brick transition-colors hover:bg-paper-2"
-          >
-           <UserPlus className="h-4 w-4" />
-           Register
-          </Link>
-         </SheetClose>
-        </>
-       )}
-      </div>
+          Register
+         </Link>
+        </SheetClose>
+       </div>
+      )}
      </div>
     </div>
    </SheetContent>

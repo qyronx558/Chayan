@@ -45,16 +45,6 @@ export interface ProfileCounts {
   comments: number
 }
 
-export interface ProfileStats {
-  applications: number
-  bookmarks: number
-  savedJobs: number
-  comments: number
-  uploads: number
-  approved: number
-  pendingReview: number
-}
-
 export interface StrengthStep {
   key: string
   label: string
@@ -62,13 +52,8 @@ export interface StrengthStep {
   actionLabel?: string
   targetTab?: string
   targetAnchor?: string
-}
-
-export interface Milestone {
-  key: string
-  label: string
-  unlocked: boolean
-  unlockHint: string
+  /** Leaves the profile instead of opening one of its sections. */
+  href?: string
 }
 
 export const PROFILE_LANGUAGES = ["English", "Hindi", "Tamil", "Telugu", "Bengali"] as const
@@ -100,12 +85,6 @@ export const PROFILE_CATEGORIES = [
   "UPSC",
   "Court",
 ] as const
-
-export const CAREER_INTERESTS: { value: CareerInterest; label: string }[] = [
-  { value: "active", label: "All in" },
-  { value: "open", label: "Keeping an eye" },
-  { value: "paused", label: "Not now" },
-]
 
 export const WORK_MODES = [
   { value: "REMOTE", label: "Remote" },
@@ -179,23 +158,34 @@ export function rupeesFromLakhs(v: string): number | null {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100000) : null
 }
 
-export function journeySentence(gov: CareerInterest | null, priv: CareerInterest | null): string {
-  const g = gov ?? "open"
-  const p = priv ?? "open"
-  if (g === "paused" && p === "paused") return "Taking a breather for now. Everything here will wait for you."
-  if (g === "active" && p === "active") return "Preparing for government exams and chasing company offers, both at once."
-  if (g === "active") return p === "paused" ? "Focused on the government road." : "Preparing for government exams, with an eye on company jobs."
-  if (p === "active") return g === "paused" ? "Focused on company jobs." : "Chasing company offers, with an eye on government exams."
-  if (g === "paused") return "Looking around company jobs, no rush."
-  if (p === "paused") return "Looking around government jobs, no rush."
-  return "Keeping both roads open. Tell us which way you lean, any time."
+export type JobFocus = "government" | "private" | "both"
+
+type Interests = Pick<ProfileRecord, "govInterest" | "privateInterest">
+
+/** What the member looks for, or null while they have not said (or paused both). */
+export function jobFocus({ govInterest, privateInterest }: Interests): JobFocus | null {
+  if (!govInterest && !privateInterest) return null
+  const government = govInterest !== "paused"
+  const company = privateInterest !== "paused"
+  if (government && company) return "both"
+  if (government) return "government"
+  return company ? "private" : null
 }
 
-export const PROFILE_DIGESTS = [
-  { value: "INSTANT", label: "Instant" },
-  { value: "DAILY", label: "Daily at 8:00" },
-  { value: "WEEKLY", label: "Weekly" },
-] as const
+/** The interests to store for a choice. */
+export function interestsFor(focus: JobFocus): Interests {
+  return {
+    govInterest: focus === "private" ? "paused" : "active",
+    privateInterest: focus === "government" ? "paused" : "active",
+  }
+}
+
+/** Sides to show, the one the member leans on first. Until they choose, both. */
+export function focusSides(interests: Interests): ("government" | "private")[] {
+  const focus = jobFocus(interests)
+  if (focus === "government" || focus === "private") return [focus]
+  return interestRank(interests.privateInterest) > interestRank(interests.govInterest) ? ["private", "government"] : ["government", "private"]
+}
 
 export function isAdminRole(role: string | null | undefined): boolean {
   return role === "ADMIN" || role === "SUPER_ADMIN"
@@ -233,17 +223,25 @@ export function buildStrengthSteps(profile: ProfileRecord | null, counts: Counts
   const hasGovPath = !!profile.qualification && (profile.preferredStates.length > 0 || profile.interestedCategories.length > 0)
   const hasPrivatePath = profile.experienceYears !== null && profile.skills.length > 0
   const steps: StrengthStep[] = [
-    { key: "name", label: "Add your full name", done: hasName, actionLabel: "Edit", targetTab: "profile", targetAnchor: "profile-name" },
+    { key: "name", label: "Add your full name", done: hasName, actionLabel: "Add", targetTab: "profile", targetAnchor: "profile-name" },
     { key: "email", label: "Verify your email", done: emailVerified, actionLabel: "Verify", targetTab: "profile", targetAnchor: "profile-email" },
-    { key: "phone", label: "Verify your phone", done: phoneVerified, actionLabel: "Verify phone", targetTab: "profile", targetAnchor: "profile-phone" },
-    { key: "avatar", label: "Upload a profile photo", done: hasAvatar, actionLabel: "Upload", targetTab: "profile", targetAnchor: "profile-avatar" },
-    { key: "resume", label: "Upload your resume", done: hasResume, actionLabel: "Upload", targetTab: "resume", targetAnchor: "resume-card" },
+    { key: "phone", label: "Verify your mobile number", done: phoneVerified, actionLabel: "Verify", targetTab: "profile", targetAnchor: "profile-phone" },
+    { key: "avatar", label: "Add a profile photo", done: hasAvatar, actionLabel: "Add", targetTab: "profile", targetAnchor: "profile-avatar" },
   ]
+  // Only ask for what fits the jobs this member looks for.
+  const sides = focusSides(profile)
   if (!isAdminRole(profile.role)) {
-    steps.push({ key: "gov-path", label: "Sketch your government road", done: hasGovPath, actionLabel: "Fill in", targetTab: "profile", targetAnchor: "path-gov" })
-    steps.push({ key: "private-path", label: "Sketch your company road", done: hasPrivatePath, actionLabel: "Fill in", targetTab: "profile", targetAnchor: "path-private" })
+    if (sides.includes("government")) steps.push({ key: "gov-path", label: "Add your qualification and states", done: hasGovPath, actionLabel: "Add", targetTab: "preferences", targetAnchor: "path-gov" })
+    if (sides.includes("private")) steps.push({ key: "private-path", label: "Add your experience and skills", done: hasPrivatePath, actionLabel: "Add", targetTab: "preferences", targetAnchor: "path-private" })
   }
-  steps.push({ key: "tracker", label: "Track one application", done: counts.applications + (counts.privateApplications ?? 0) >= 1, actionLabel: "View jobs", targetTab: "profile", targetAnchor: "profile-strength" })
+  if (sides.includes("private")) steps.push({ key: "resume", label: "Upload your resume", done: hasResume, actionLabel: "Upload", targetTab: "resume", targetAnchor: "resume-card" })
+  steps.push({
+    key: "tracker",
+    label: "Track your first application",
+    done: counts.applications + (counts.privateApplications ?? 0) >= 1,
+    actionLabel: "Browse jobs",
+    href: sides[0] === "private" ? "/private-jobs" : "/jobs",
+  })
   return steps
 }
 
@@ -251,21 +249,6 @@ export function strengthFromSteps(steps: StrengthStep[]): { pct: number; done: n
   const total = steps.length
   const done = steps.filter((s) => s.done).length
   return { pct: total === 0 ? 0 : Math.round((done / total) * 100), done, total }
-}
-
-export function buildMilestones(profile: ProfileRecord | null, counts: CountsLike): Milestone[] {
-  const emailDone = !!profile?.emailVerifiedAt
-  const trackerDone = counts.applications + (counts.privateApplications ?? 0) >= 1
-  const bookmarkerDone = counts.bookmarks >= 1
-  const resumeDone = !!profile?.resumeUrl || !!profile?.resumeFileName
-  const voiceDone = counts.comments >= 1
-  return [
-    { key: "email", label: "Verified email", unlocked: emailDone, unlockHint: "Verify your email from the Profile tab to unlock." },
-    { key: "tracker", label: "Career tracker", unlocked: trackerDone, unlockHint: "Track one application from any job page to unlock." },
-    { key: "bookmarker", label: "Bookmarker", unlocked: bookmarkerDone, unlockHint: "Bookmark one job to unlock." },
-    { key: "resume", label: "Resume ready", unlocked: resumeDone, unlockHint: "Upload a PDF or DOCX resume under 5 MB to unlock." },
-    { key: "voice", label: "Community voice", unlocked: voiceDone, unlockHint: "Post one comment to unlock." },
-  ]
 }
 
 export function normalizeProfileResponse(raw: Record<string, unknown>): ProfileRecord | null {

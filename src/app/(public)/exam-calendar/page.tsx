@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { ExamCalendarClient } from "./exam-calendar-client"
+import "@/app/landing.css"
 
 export const metadata: Metadata = {
   title: "Exam Calendar | Upcoming Deadlines, Exams, Admit Cards & Results",

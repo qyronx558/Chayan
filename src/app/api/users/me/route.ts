@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { isSchemaMismatchError } from "@/lib/prisma-errors"
 import { isAdmin } from "@/lib/roles"
 import { toErrorResponse } from "@/lib/errors"
+import { invalidateAuthState } from "@/lib/auth-state"
 
 const db = prisma as unknown as Record<string, never> & {
   user: {
@@ -187,19 +188,23 @@ export async function DELETE(request: Request) {
     if ((body as { confirm?: string }).confirm !== "DELETE") {
       return NextResponse.json({ success: false, error: 'Type DELETE to confirm' }, { status: 400 })
     }
+    // Everything that belongs to the account is removed with it (onDelete in the
+    // schema). If anything stands in the way the person is told, not thanked.
+    await prisma.user.delete({ where: { id: session.user.id } })
+    invalidateAuthState(session.user.id)
     const { writeAuditEvent } = await import("@/lib/audit")
     await writeAuditEvent({
       action: "DELETE",
       entityType: "User",
       entityId: session.user.id,
-      actorId: session.user.id,
+      // The account is gone, so it can no longer be linked as the actor.
+      actorId: null,
       actorRole: role,
       summary: `Account deleted by owner ${session.user.id}`,
       source: "API",
     }).catch(() => undefined)
-    await (prisma.user.delete({ where: { id: session.user.id } }) as Promise<unknown>).catch(() => undefined)
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
-    return toErrorResponse(error, "Failed to delete account")
+    return toErrorResponse(error, "Your account was not deleted. Please try again or contact support.")
   }
 }
