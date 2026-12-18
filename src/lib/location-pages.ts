@@ -61,3 +61,9 @@ export async function getDistrictJobCounts(stateId: string) {
   })
   return new Map(rows.filter((r) => r.districtId).map((r) => [r.districtId as string, r._count._all]))
 }
+
+/** True when a district has live district-level jobs; without them its page repeats the state page. */
+export async function hasDistrictJobs(districtId: string): Promise<boolean> {
+  const job = await prisma.job.findFirst({ where: { ...LIVE_JOB_WHERE, jobLevel: "DISTRICT", districtId }, select: { id: true } })
+  return job !== null
+}

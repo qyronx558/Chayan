@@ -10,6 +10,7 @@ import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
 export const revalidate = 86400
@@ -34,10 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = getBaseUrl()
 
   return withSeoOverrides({
-    title: admission.title,
+    title: cleanTitle(admission.title),
     description: `${admission.title} - ${admission.department.name}${admission.startDate ? ` | Apply from: ${formatDate(admission.startDate)}` : ""}${admission.lastDate ? ` to ${formatDate(admission.lastDate)}` : ""}`,
     alternates: { canonical: `${baseUrl}/admission/${admission.slug}` },
-    robots: robotsFor(admission.moderation, false),
+    robots: robotsFor(admission.moderation, isThinDocument(admission.description)),
     twitter: { card: "summary_large_image", title: `${admission.title} | ChayanJobs`, description: `${admission.department.name} - ${admission.lastDate ? `Last date: ${formatDate(admission.lastDate)}` : ""}` },
   }, "ADMISSION", admission.id)
 }
@@ -88,7 +89,7 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
           title={admission.title}
           department={admission.department.name}
           category={admission.category.name}
-          description={admission.description}
+          description={stripTemplateText(admission.description)}
           rows={[
             { label: "Start Date", value: admission.startDate ? formatDate(admission.startDate) : null },
             { label: "Last Date", value: admission.lastDate ? formatDate(admission.lastDate) : null },

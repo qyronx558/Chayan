@@ -11,6 +11,7 @@ import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
 export const revalidate = 86400
@@ -35,10 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = getBaseUrl()
 
   return withSeoOverrides({
-    title: syllabus.title,
-    description: `${syllabus.title} - ${syllabus.department.name}${syllabus.subjects ? ` | Subjects: ${syllabus.subjects}` : ""}${syllabus.description ? ` | ${syllabus.description}` : ""}`,
+    title: cleanTitle(syllabus.title),
+    description: `${syllabus.title} - ${syllabus.department.name}${syllabus.subjects ? ` | Subjects: ${syllabus.subjects}` : ""}${syllabus.description ? ` | ${excerpt(stripTemplateText(syllabus.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/syllabus/${syllabus.slug}` },
-    robots: robotsFor(syllabus.moderation, false),
+    robots: robotsFor(syllabus.moderation, isThinDocument(syllabus.description)),
     twitter: { card: "summary_large_image", title: `${syllabus.title} | ChayanJobs`, description: `${syllabus.department.name} - ${syllabus.subjects ? `Subjects: ${syllabus.subjects}` : "Download syllabus"}` },
   }, "SYLLABUS", syllabus.id)
 }
@@ -92,7 +93,7 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
           title={syllabus.title}
           department={syllabus.department.name}
           category={syllabus.category.name}
-          description={syllabus.description}
+          description={stripTemplateText(syllabus.description)}
           rows={[
             { label: "Department", value: syllabus.department.name },
             { label: "Category", value: syllabus.category.name },

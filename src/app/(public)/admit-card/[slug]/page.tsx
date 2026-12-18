@@ -11,6 +11,7 @@ import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
 export const revalidate = 86400
@@ -35,10 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = getBaseUrl()
 
   return withSeoOverrides({
-    title: admitCard.title,
-    description: `${admitCard.title} - ${admitCard.department.name}${admitCard.examDate ? ` | Exam Date: ${formatDate(admitCard.examDate)}` : ""}${admitCard.description ? ` | ${admitCard.description}` : ""}`,
+    title: cleanTitle(admitCard.title),
+    description: `${admitCard.title} - ${admitCard.department.name}${admitCard.examDate ? ` | Exam Date: ${formatDate(admitCard.examDate)}` : ""}${admitCard.description ? ` | ${excerpt(stripTemplateText(admitCard.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/admit-card/${admitCard.slug}` },
-    robots: robotsFor(admitCard.moderation, false),
+    robots: robotsFor(admitCard.moderation, isThinDocument(admitCard.description)),
     twitter: { card: "summary_large_image", title: `${admitCard.title} | ChayanJobs`, description: `${admitCard.department.name}${admitCard.examDate ? ` - Exam: ${formatDate(admitCard.examDate)}` : ""}` },
   }, "ADMIT_CARD", admitCard.id)
 }
@@ -92,7 +93,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
           title={admitCard.title}
           department={admitCard.department.name}
           category={admitCard.category.name}
-          description={admitCard.description}
+          description={stripTemplateText(admitCard.description)}
           rows={[
             { label: "Exam Date", value: admitCard.examDate ? formatDate(admitCard.examDate) : null },
             { label: "Department", value: admitCard.department.name },

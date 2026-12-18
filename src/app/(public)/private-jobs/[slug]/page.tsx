@@ -10,7 +10,8 @@ import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import "@/app/landing.css"
-import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { isPubliclyVisible } from "@/lib/public-visibility"
+import { isIndexablePrivateJob } from "@/lib/private-jobs/indexing"
 import { RelatedPrivateJobs } from "@/components/private/RelatedPrivateJobs"
 import { buildPrivateJobPostingLd } from "@/lib/private-jobs/seo"
 import { cleanJobDescription } from "@/lib/private-jobs/description"
@@ -39,8 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${job.title} - ${job.company.name}`,
     description: `Apply for ${job.title} at ${job.company.name}. ${job.location ? `Location: ${job.location}.` : ""} ${job.salary ? `Salary: ${job.salary}.` : ""}`,
     alternates: { canonical: `${baseUrl}/private-jobs/${job.slug}` },
-    // Closed or unreviewed postings stay out of search indexes.
-    robots: job.status === "ACTIVE" ? robotsFor(job.moderation) : { index: false, follow: true },
+    // Closed, unreviewed and feed-copied postings stay out of search indexes.
+    robots: isIndexablePrivateJob(job) ? undefined : { index: false, follow: true },
     twitter: { card: "summary_large_image", title: `${job.title} at ${job.company.name} | ChayanJobs`, description: `${job.company.name} - ${job.location || "India"} | ${job.salary || "As per company"}` },
     openGraph: {
       title: `${job.title} - ${job.company.name}`,

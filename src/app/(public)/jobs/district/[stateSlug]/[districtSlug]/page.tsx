@@ -6,7 +6,7 @@ import type { Metadata } from "next"
 import { ArrowLeft } from "lucide-react"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import { districtPagePath, statePagePath } from "@/lib/locations"
-import { getDistrictBySlugs } from "@/lib/location-pages"
+import { getDistrictBySlugs, hasDistrictJobs } from "@/lib/location-pages"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { JobsClient } from "../../../jobs-client"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
@@ -28,10 +28,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `Government Jobs in ${district.name}, ${state.name} — Chayan Jobs`
   const description = `Latest government jobs for ${district.name} district, ${state.name}: district-level vacancies (Zilla Parishad, Anganwadi, district court and more), ${state.name} state jobs and central government jobs.`
   const url = `${getBaseUrl()}${districtPagePath(state.slug, district.slug)}`
+  const ownJobs = await hasDistrictJobs(district.id)
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
+    ...(ownJobs ? {} : { robots: { index: false, follow: true } }),
     openGraph: { title, description, url },
     twitter: { card: "summary_large_image", title, description },
   }
