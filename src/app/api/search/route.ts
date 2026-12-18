@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { runSearch } from "@/lib/search-engine"
 import type { SearchHit, SearchKind } from "@/lib/search-types"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const searchSelect = {
   id: true,
@@ -137,7 +138,7 @@ export async function GET(request: NextRequest) {
     if (q.trim()) {
       (prisma as unknown as { searchQuery: { create: (a: unknown) => Promise<unknown> } }).searchQuery
         .create({ data: { term: q.trim().toLowerCase().slice(0, 200), resultCount: totalCount } })
-        .catch(() => null);
+        .catch(logAndReturn("api/search", null));
     }
     return NextResponse.json(
       {

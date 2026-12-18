@@ -1,18 +1,14 @@
-import { timingSafeEqual } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { deliverContactTicket } from "@/lib/contact-delivery"
+import { requireSecret } from "@/lib/ingest/auth"
 import { prisma } from "@/lib/prisma"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET
-  const actual = Buffer.from(request.headers.get("authorization") || "")
-  const expected = Buffer.from(`Bearer ${secret}`)
-  if (!secret || actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
-  }
+  const denied = requireSecret(request, "CRON_SECRET")
+  if (denied) return denied
   try {
     const now = new Date()
     const tickets = await prisma.contactTicket.findMany({

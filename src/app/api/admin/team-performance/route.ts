@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isSuperAdmin } from "@/lib/roles";
 import { toErrorResponse } from "@/lib/errors";
+import { logAndReturn } from "@/lib/log-fallback";
 
 const delegates = ["job", "result", "admitCard", "answerKey", "admission", "syllabus"] as const;
 
@@ -32,14 +33,14 @@ export async function GET(request: NextRequest) {
           delegates.map((d) =>
             (prisma as unknown as Record<string, { count: (a: unknown) => Promise<number> }>)[d]
               .count({ where: { createdById: a.id, createdAt: { gte: since } } })
-              .catch(() => 0)
+              .catch(logAndReturn("api/admin/team-performance", 0))
           )
         );
         const pending = await Promise.all(
           delegates.map((d) =>
             (prisma as unknown as Record<string, { count: (a: unknown) => Promise<number> }>)[d]
               .count({ where: { createdById: a.id, moderation: "PENDING" } })
-              .catch(() => 0)
+              .catch(logAndReturn("api/admin/team-performance", 0))
           )
         );
         const total = counts.reduce((s, n) => s + n, 0);

@@ -11,6 +11,7 @@ import { normalizeWebsite } from "@/lib/companies"
 import { sendCompanyVerificationOtp } from "@/lib/email"
 import { writeAuditLog } from "@/lib/moderation"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Step 1 of inbox-proof verification: validate ownership intent + send OTP.
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
       // Already verified by this user? No need for another OTP.
       const already = await prisma.companyMember.findUnique({
         where: { companyId_userId: { companyId: company.id, userId: session.user.id } },
-      }).catch(() => null)
+      }).catch(logAndReturn("api/employer/verify/send", null))
       if (already?.verified && company.verifiedStatus === "VERIFIED") {
         return NextResponse.json({ success: true, alreadyVerified: true, message: "This company is already verified for you" })
       }
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       pendingDescription = v.data.description?.trim() || null
       companyName = pendingName
       companyWebsite = pendingWebsite
-      const taken = await prisma.company.findUnique({ where: { name: pendingName } }).catch(() => null)
+      const taken = await prisma.company.findUnique({ where: { name: pendingName } }).catch(logAndReturn("api/employer/verify/send", null))
       if (taken) {
         return NextResponse.json({ success: false, error: "This company already exists - please claim it instead", data: { companyId: taken.id } }, { status: 409 })
       }
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
     // Send inbox proof. Failures must not leak the code - code only goes via email.
     const sent = await sendCompanyVerificationOtp(workEmail, otp, companyName)
     if (!sent.success) {
-      await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(() => {})
+      await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(logAndReturn("api/employer/verify/send", undefined))
       return NextResponse.json({ success: false, error: "Could not send the code. Check the inbox address and retry." }, { status: 502 })
     }
 
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
       entityId: companyId || `pending:${pendingName}`,
       userId: session.user.id,
       details: `Verification code sent to ${logEmail(workEmail)}`,
-    }).catch(() => {})
+    }).catch(logAndReturn("api/employer/verify/send", undefined))
 
     return NextResponse.json({
       success: true,

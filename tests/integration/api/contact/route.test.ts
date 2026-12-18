@@ -11,6 +11,7 @@ process.env.RESEND_API_KEY = "re_contact_tests"
 process.env.RESEND_FROM_EMAIL = "test@example.com"
 process.env.NEXT_PUBLIC_APP_URL = "https://example.com"
 process.env.AUTH_SECRET = "contact-test-secret"
+process.env.CRON_SECRET = "contact-cron-secret"
 
 const input = { name: "Test User", email: "sender@example.com", topic: "general", subject: "Test subject", message: "Please help with my account.", website: "" }
 const key = "12345678-1234-4234-8234-123456789abc"

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { sendOTPSMS, formatPhoneNumber, isValidIndianPhoneNumber, isDevSmsMode } from "@/lib/sms"
 import { createHash, randomInt } from "crypto"
 import { rateLimit } from "@/lib/rate-limit"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const db = prisma as unknown as Record<string, {
   findUnique: (a: unknown) => Promise<Record<string, unknown> | null>
@@ -29,18 +30,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Enter a valid 10-digit mobile number" }, { status: 400 })
     }
     const formattedPhone = formatPhoneNumber(phone)
-    const otherUser = await db.user.findFirst({ where: { phone: formattedPhone } }).catch(() => null)
+    const otherUser = await db.user.findFirst({ where: { phone: formattedPhone } }).catch(logAndReturn("api/auth/phone-verify/send", null))
     if (otherUser && String(otherUser["id"]) !== session.user.id) {
       return NextResponse.json({ success: false, error: "Phone number already registered with another account" }, { status: 400 })
     }
     try {
       const recent = await db.phoneVerificationCode.count({
         where: { userId: session.user.id, createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) } },
-      }).catch(() => 0)
+      }).catch(logAndReturn("api/auth/phone-verify/send", 0))
       if (recent >= 3) {
         return NextResponse.json({ success: false, error: "Too many codes requested. Try again in 10 minutes." }, { status: 429 })
       }
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/auth/phone-verify/send] db.phoneVerificationCode.count failed:", error) }
     // Works even when the code table is missing, so SMS cost cannot be run up.
     if (!(await rateLimit([{ key: `phone-send:user:${session.user.id}`, max: 5, windowSec: 600 }])).ok) {
       return NextResponse.json({ success: false, error: "Too many codes requested. Try again in 10 minutes." }, { status: 429 })
@@ -59,9 +60,9 @@ export async function POST(request: NextRequest) {
       await db.user.update({
         where: { id: session.user.id },
         data: { phone: formattedPhone, resetToken: otp, resetTokenExpiry: expiresAt },
-      }).catch(() => undefined)
+      }).catch(logAndReturn("api/auth/phone-verify/send", undefined))
     } else {
-      await db.user.update({ where: { id: session.user.id }, data: { phone: formattedPhone } }).catch(() => undefined)
+      await db.user.update({ where: { id: session.user.id }, data: { phone: formattedPhone } }).catch(logAndReturn("api/auth/phone-verify/send", undefined))
     }
     const smsResult = await sendOTPSMS(formattedPhone, otp)
     if (!smsResult.success) {

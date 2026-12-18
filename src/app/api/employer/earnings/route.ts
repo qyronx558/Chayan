@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { COIN_RULES, coinsToPaise, formatINR } from "@/lib/employer-earnings"
 import { evaluateCompanyMilestones } from "@/lib/employer-earnings"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Coin wallet: PENDING (in review) vs APPROVED (withdrawable).
@@ -43,7 +44,7 @@ export async function GET() {
     // Auto-check milestones on wallet open (idempotent; new awards land as PENDING).
     const progress: Record<string, unknown> = {}
     for (const id of companyIds.slice(0, 10)) {
-      const r = await evaluateCompanyMilestones(id).catch(() => null)
+      const r = await evaluateCompanyMilestones(id).catch(logAndReturn("api/employer/earnings", null))
       if (r?.progress) progress[id] = { ...r.progress }
     }
 

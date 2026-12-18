@@ -1,5 +1,6 @@
 import { randomBytes, createHash } from "crypto"
 import { prisma } from "@/lib/prisma"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * ChayanJobsJobs coin rewards (pilot).
@@ -187,7 +188,7 @@ export async function evaluateCompanyMilestones(companyId: string): Promise<{ aw
     awarded.push({ kind: "THREE_APPS", coins: COIN_RULES.THREE_APPS_COINS })
     progress.appsDone = true
 
-    const ref = await prisma.employerReferral.findFirst({ where: { companyId, status: { in: ["PENDING", "CONFIRMED"] } } }).catch(() => null)
+    const ref = await prisma.employerReferral.findFirst({ where: { companyId, status: { in: ["PENDING", "CONFIRMED"] } } }).catch(logAndReturn("employer-earnings", null))
     if (ref) {
       const refPaid = await hasCoin("REFERRAL_BONUS", companyId, jobId)
       if (!refPaid) {

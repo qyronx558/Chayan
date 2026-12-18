@@ -1,3 +1,4 @@
+import { logAndReturn } from "@/lib/log-fallback"
 /** "Run now": start the content-ingest GitHub workflow (no server imports - unit-testable). */
 
 /** GitHub workflow that runs the bot. */
@@ -47,7 +48,7 @@ export async function dispatchWorkflow(
     headers: { ...githubHeaders(cfg.token), "content-type": "application/json" },
     body: JSON.stringify({ ref: cfg.ref, inputs }),
     signal: AbortSignal.timeout(15_000),
-  }).catch(() => null)
+  }).catch(logAndReturn("ingest/dispatch", null))
   if (res?.status === 204) return { ok: true }
   if (!res) return { ok: false, error: "Could not reach GitHub" }
   const why: Record<number, string> = {
@@ -119,7 +120,7 @@ export async function listWorkflowRuns(
     headers: githubHeaders(cfg.token),
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
-  }).catch(() => null)
+  }).catch(logAndReturn("ingest/dispatch", null))
   if (!res) return { ok: false, error: "Could not reach GitHub" }
   if (!res.ok) return { ok: false, error: `GitHub answered HTTP ${res.status} - check the token's repository access and Actions permission` }
   const json = (await res.json().catch(() => ({}))) as { workflow_runs?: GhRun[] }
@@ -134,14 +135,14 @@ export async function cancelWorkflowRun(
   fetchFn: typeof fetch = fetch,
 ): Promise<{ ok: true } | { ok: false; error: string; status?: number }> {
   const base = `https://api.github.com/repos/${cfg.repo}/actions/runs/${runId}`
-  const lookup = await fetchFn(base, { headers: githubHeaders(cfg.token), cache: "no-store", signal: AbortSignal.timeout(10_000) }).catch(() => null)
+  const lookup = await fetchFn(base, { headers: githubHeaders(cfg.token), cache: "no-store", signal: AbortSignal.timeout(10_000) }).catch(logAndReturn("ingest/dispatch", null))
   if (!lookup) return { ok: false, error: "Could not reach GitHub" }
   if (lookup.status === 404) return { ok: false, error: "Run not found", status: 404 }
   if (!lookup.ok) return { ok: false, error: `GitHub answered HTTP ${lookup.status}` }
   const run = (await lookup.json().catch(() => null)) as GhRun | null
   if (!run?.path?.endsWith(`/${workflowFile}`)) return { ok: false, error: "That run belongs to another workflow", status: 400 }
   if (run.status === "completed") return { ok: false, error: "That run has already finished", status: 409 }
-  const res = await fetchFn(`${base}/cancel`, { method: "POST", headers: githubHeaders(cfg.token), signal: AbortSignal.timeout(10_000) }).catch(() => null)
+  const res = await fetchFn(`${base}/cancel`, { method: "POST", headers: githubHeaders(cfg.token), signal: AbortSignal.timeout(10_000) }).catch(logAndReturn("ingest/dispatch", null))
   if (!res) return { ok: false, error: "Could not reach GitHub" }
   if (res.status === 202) return { ok: true }
   if (res.status === 409) return { ok: false, error: "That run can no longer be cancelled", status: 409 }

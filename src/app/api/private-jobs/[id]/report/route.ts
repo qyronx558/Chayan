@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { jobReportSchema } from "@/lib/validations"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       },
     })
     // Lower trust slightly on each report so risky jobs sink fast; recomputed fully on admin edit.
-    await prisma.privateJob.update({ where: { id }, data: { trustScore: { decrement: 5 } } }).catch(() => {})
+    await prisma.privateJob.update({ where: { id }, data: { trustScore: { decrement: 5 } } }).catch(logAndReturn("api/private-jobs/[id]/report", undefined))
     return NextResponse.json({ success: true, data: report }, { status: 201 })
   } catch (e) {
     return toErrorResponse(e, "Failed")

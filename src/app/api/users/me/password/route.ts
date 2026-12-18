@@ -7,6 +7,7 @@ import { compare, hash } from "bcryptjs"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
 import { invalidateAuthState } from "@/lib/auth-state"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -58,9 +59,9 @@ export async function PUT(request: NextRequest) {
         session: { deleteMany: (a: unknown) => Promise<unknown> }
         userSession: { deleteMany: (a: unknown) => Promise<unknown> }
       }
-      await client.session.deleteMany({ where: { userId: user.id } }).catch(() => undefined)
-      await client.userSession.deleteMany({ where: { userId: user.id } }).catch(() => undefined)
-    } catch { /* ignore */ }
+      await client.session.deleteMany({ where: { userId: user.id } }).catch(logAndReturn("api/users/me/password", undefined))
+      await client.userSession.deleteMany({ where: { userId: user.id } }).catch(logAndReturn("api/users/me/password", undefined))
+    } catch (error) { console.error("[api/users/me/password] client.session.deleteMany failed:", error) }
     try {
       const { writeAuditEvent } = await import("@/lib/audit")
       await writeAuditEvent({
@@ -68,7 +69,7 @@ export async function PUT(request: NextRequest) {
         actorId: user.id, actorRole: session.user.role ?? "USER",
         summary: "Password changed, other sessions signed out", source: "API",
       })
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/users/me/password] writeAuditEvent failed:", error) }
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
     return toErrorResponse(error, "Failed to change password")

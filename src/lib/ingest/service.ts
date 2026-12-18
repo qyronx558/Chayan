@@ -324,7 +324,7 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
     try {
       if (kind === "jobs") await revalidateJobsByIds(approvedJobIds)
       else revalidatePublicContent(REVALIDATE_KIND[kind as ContentModule])
-    } catch {}
+    } catch (error) { console.error("[ingest/service] revalidateJobsByIds failed:", error) }
   }
 
   const count = (s: ItemStatus) => results.filter((r) => r.status === s).length

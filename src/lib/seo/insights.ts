@@ -129,8 +129,8 @@ export async function refreshTrends(fetchFn: typeof fetch = fetch) {
         if (title) items.push({ title, traffic, related: JOB_WORDS.test(`${title} ${news}`), at: new Date().toISOString() })
       }
     }
-  } catch {
-    // Trends feed is best-effort.
+  } catch (error) {
+    console.error("[seo/insights] fetchFn failed:", error)
   }
   const trends = { fetchedAt: new Date().toISOString(), items: items.slice(0, 40) }
   await recordSeoState({ trends: trends as unknown as Prisma.InputJsonValue })

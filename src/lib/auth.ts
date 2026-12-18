@@ -8,6 +8,7 @@ import { clientIp, loginRules, rateLimit } from "./rate-limit"
 import { loadAuthState } from "./auth-state"
 import { CHALLENGE_COOKIE, CHALLENGE_SECONDS, checkSecondFactor, openNote, sealNote } from "./two-factor"
 import { isSessionLive, recordSignIn, revokeSession, sessionIdOf, startSession } from "./user-sessions"
+import { logAndReturn } from "@/lib/log-fallback"
 
 type Role = "USER" | "ADMIN" | "SUPER_ADMIN"
 
@@ -202,7 +203,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Keep long-lived tokens in step with the database. Skipped in the edge
       // middleware (no database there); API routes and pages run this check.
       if (!user && typeof token.id === "string" && process.env.NEXT_RUNTIME !== "edge") {
-        const state = await loadAuthState(token.id).catch(() => null)
+        const state = await loadAuthState(token.id).catch(logAndReturn("auth", null))
         if (state === "deleted") return null
         if (state) {
           token.role = state.role
@@ -257,7 +258,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signOut(message) {
       const token = "token" in message ? message.token : null
       const sid = token && (await sessionIdOf(token))
-      if (sid && typeof token.id === "string") await revokeSession(token.id, sid).catch(() => undefined)
+      if (sid && typeof token.id === "string") await revokeSession(token.id, sid).catch(logAndReturn("auth", undefined))
     },
   },
 })

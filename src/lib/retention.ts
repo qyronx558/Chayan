@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Deletes job postings that expired long ago. A posting is kept while anything
@@ -250,7 +251,7 @@ export async function purgeExpiredContent(opts: {
         create: { id: "default", ...RETENTION_DEFAULTS, lastRunAt: now, lastResult: stored as unknown as Prisma.InputJsonValue },
         update: { lastRunAt: now, lastResult: stored as unknown as Prisma.InputJsonValue },
       })
-      .catch(() => null)
+      .catch(logAndReturn("retention", null))
   }
   return result
 }

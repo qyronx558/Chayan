@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export async function GET() {
   try {
@@ -36,24 +37,24 @@ export async function GET() {
       (prisma.bookmark as unknown as { findMany: (a: unknown) => Promise<Record<string, unknown>[]> }).findMany({
         where: { userId },
         select: { id: true, jobId: true, resultId: true, admitCardId: true, createdAt: true },
-      }).catch(() => []),
+      }).catch(logAndReturn("api/users/me/export", [])),
       (prisma.application as unknown as { findMany: (a: unknown) => Promise<Record<string, unknown>[]> }).findMany({
         where: { userId },
         select: { id: true, jobId: true, status: true, appliedAt: true, createdAt: true },
-      }).catch(() => []),
+      }).catch(logAndReturn("api/users/me/export", [])),
       (prisma.comment as unknown as { findMany: (a: unknown) => Promise<Record<string, unknown>[]> }).findMany({
         where: { userId },
         select: { id: true, body: true, createdAt: true },
         orderBy: { createdAt: "desc" },
         take: 200,
-      }).catch(() => []),
+      }).catch(logAndReturn("api/users/me/export", [])),
       (prisma.resume as unknown as { findUnique: (a: unknown) => Promise<Record<string, unknown> | null> }).findUnique({
         where: { userId },
         select: { fileName: true, fileType: true, fileSize: true, skills: true, education: true, experience: true, updatedAt: true },
-      }).catch(() => null),
+      }).catch(logAndReturn("api/users/me/export", null)),
       (prisma.notificationPreference as unknown as { findUnique: (a: unknown) => Promise<Record<string, unknown> | null> }).findUnique({
         where: { userId },
-      }).catch(() => null),
+      }).catch(logAndReturn("api/users/me/export", null)),
     ])
 
     if (!user) {

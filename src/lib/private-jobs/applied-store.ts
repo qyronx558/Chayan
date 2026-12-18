@@ -11,6 +11,7 @@
 
 import { useEffect, useSyncExternalStore } from "react"
 import { useSession } from "next-auth/react"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export interface AppliedEntry {
   /** ISO time the application was first opened. */
@@ -117,7 +118,7 @@ export function markApplied(job: { id: string; title?: string; company?: string;
  */
 export function unmarkApplied(id: string, opts: { server?: boolean } = {}) {
   if (opts.server !== false && server[id]) {
-    void fetch(`/api/private-applications?privateJobId=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => undefined)
+    void fetch(`/api/private-applications?privateJobId=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(logAndReturn("private-jobs/applied-store", undefined))
   }
   const map = readLocal()
   delete map[id]

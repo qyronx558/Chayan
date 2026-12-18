@@ -40,8 +40,8 @@ export async function jobViewSums(since: Date): Promise<Map<string, number>> {
       _sum: { views: true },
     })
     for (const r of rows) map.set(r.jobId, num(r._sum.views))
-  } catch {
-    /* ignore */
+  } catch (error) {
+    console.error("[trending/queries] prisma.jobView.groupBy failed:", error)
   }
   return map
 }
@@ -56,8 +56,8 @@ export async function privateJobViewSums(since: Date): Promise<Map<string, numbe
       _sum: { views: true },
     })
     for (const r of rows) map.set(r.privateJobId, num(r._sum.views))
-  } catch {
-    /* ignore */
+  } catch (error) {
+    console.error("[trending/queries] prisma.privateJobView.groupBy failed:", error)
   }
   return map
 }
@@ -117,8 +117,8 @@ export async function outboundClickCounts(since: Date): Promise<Map<string, numb
       _count: { _all: true },
     })
     for (const r of rows) if (r.jobId) map.set(r.jobId, r._count._all)
-  } catch {
-    /* ignore */
+  } catch (error) {
+    console.error("[trending/queries] prisma.outboundClick.groupBy failed:", error)
   }
   return map
 }
@@ -133,8 +133,8 @@ export async function privateJobClickCounts(since: Date): Promise<Map<string, nu
       _count: { _all: true },
     })
     for (const r of rows) map.set(r.privateJobId, r._count._all)
-  } catch {
-    /* ignore */
+  } catch (error) {
+    console.error("[trending/queries] prisma.jobClick.groupBy failed:", error)
   }
   return map
 }
@@ -148,8 +148,8 @@ export async function blogViewsAllTime(): Promise<Map<string, number>> {
       select: { id: true, views: true },
     })
     for (const r of rows) map.set(r.id, num(r.views))
-  } catch {
-    /* ignore */
+  } catch (error) {
+    console.error("[trending/queries] prisma.blogPost.findMany failed:", error)
   }
   return map
 }

@@ -7,6 +7,7 @@ import { applySourceOverrides, customSourceId, customSourceSchema } from "@/lib/
 import { getSourceOverrides } from "@/lib/ingest/settings"
 import type { SourceDef } from "@/lib/ingest/types"
 import { writeAuditLog } from "@/lib/moderation"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export const dynamic = "force-dynamic"
 
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
           _count: { _all: true },
           _max: { createdAt: true },
         })
-        .catch(() => [])
+        .catch(logAndReturn("api/admin/content-bot/sources", []))
     : []
   const stats = new Map<string, { posted: number; duplicate: number; skipped: number; failed: number; lastActivity: Date | null }>()
   for (const g of groups) {

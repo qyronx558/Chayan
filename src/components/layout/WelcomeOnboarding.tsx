@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { X, ChevronRight, ChevronLeft, Search, CalendarDays, ClipboardList, Bookmark, Bell, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -145,6 +146,7 @@ const steps = [
  * Kept for reference only - not mounted in `src/app/layout.tsx` anymore.
  */
 export function WelcomeOnboarding() {
+ const router = useRouter()
  const [isOpen, setIsOpen] = useState(false)
  const [currentStep, setCurrentStep] = useState(0)
  const [mounted, setMounted] = useState(false)
@@ -178,15 +180,15 @@ export function WelcomeOnboarding() {
    setCurrentStep((c) => c + 1)
   } else {
    close()
-   window.location.href = "/register"
+   router.push("/register")
   }
- }, [currentStep, close])
+ }, [currentStep, close, router])
 
  const prev = useCallback(() => {
   if (currentStep > 0) {
    setCurrentStep((c) => c - 1)
   }
- }, [])
+ }, [currentStep])
 
  if (!mounted || !isOpen) return null
 

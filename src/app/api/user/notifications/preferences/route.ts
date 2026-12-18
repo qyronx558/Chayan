@@ -86,7 +86,7 @@ export async function PUT(request: NextRequest) {
         actorId: session.user.id, actorRole: session.user.role ?? "USER",
         summary: "Notification preferences updated", source: "API",
       })
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/user/notifications/preferences] writeAuditEvent failed:", error) }
     return NextResponse.json({ success: true, data: prefs })
   } catch (error) {
     return toErrorResponse(error, "Failed to save preferences")

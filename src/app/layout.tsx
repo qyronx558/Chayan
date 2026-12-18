@@ -125,9 +125,6 @@ export default function RootLayout({
         {isProduction() && <script dangerouslySetInnerHTML={{ __html: consentDefaultScript() }} />}
       </head>
       <body>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         {process.env.NEXT_PUBLIC_GA_ID && (
           <>
             <link rel="preconnect" href="https://www.googletagmanager.com" />

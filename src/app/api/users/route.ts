@@ -142,7 +142,7 @@ export async function PUT(request: NextRequest) {
             where: { userId: session.user.id },
             data: { phoneVerified: false },
           })
-        } catch { /* ignore */ }
+        } catch (error) { console.error("[api/users] notificationPreference.updateMany failed:", error) }
       }
     }
     const select = { id: true, name: true, email: true, image: true, role: true, phone: true, createdAt: true, updatedAt: true }
@@ -167,7 +167,7 @@ export async function PUT(request: NextRequest) {
         diff: { after: { name: data.name, language: data.language, phoneChanged } },
         source: "API",
       })
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/users] writeAuditEvent failed:", error) }
     return NextResponse.json({ success: true, data: user })
   } catch (error) {
     return toErrorResponse(error, "Failed to update profile")

@@ -86,8 +86,8 @@ export async function buildLlmsTxt(full = false): Promise<string> {
     block("Latest admit cards", admits.map((r) => line(r.title, `/admit-card/${r.slug}`, [r.department.name, r.examDate ? `exam ${formatDate(r.examDate)}` : ""].filter(Boolean).join(" · "))))
     block("Answer keys", keys.map((r) => line(r.title, `/answer-key/${r.slug}`, r.department.name)))
     block("Guides", blogs.map((b) => line(b.title, `/blog/${b.slug}`, b.excerpt ?? "")))
-  } catch {
-    // Database unavailable: the static part is still useful.
+  } catch (error) {
+    console.error("[seo/llms] buildLlmsTxt failed:", error)
   }
 
   lines.push("## Optional", "", `- [Full index for AI assistants](${base}/llms-full.txt)`, `- [XML sitemap](${base}/sitemap.xml)`, `- [News sitemap](${base}/news-sitemap.xml)`, `- [RSS](${base}/rss)`)

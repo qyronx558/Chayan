@@ -5,6 +5,7 @@ import { isAdmin, isSuperAdmin } from "@/lib/roles";
 import { REVIEWABLE_META, defaultModerationForRole, writeAuditLog, type ReviewableEntity } from "@/lib/moderation";
 import { revalidatePublicContent } from "@/lib/cache";
 import { toErrorResponse } from "@/lib/errors";
+import { logAndReturn } from "@/lib/log-fallback";
 
 /**
  * Generic clone/duplicate for all reviewable modules.
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
     for (let i = 0; i < 20; i++) {
       const clash = await (prisma as unknown as Record<string, { findUnique: (a: unknown) => Promise<unknown> }>)[
         meta.delegate
-      ].findUnique({ where: { slug }, select: { id: true } }).catch(() => null);
+      ].findUnique({ where: { slug }, select: { id: true } }).catch(logAndReturn("api/admin/clone", null));
       if (!clash) break;
       slug = `${baseSlug}-copy-${n++}`;
     }
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
       userId: session.user.id,
       details: `Cloned ${entity} ${id} -> ${slug} by ${session.user.email}`,
     });
-    try { if (created.slug) revalidatePublicContent(meta.revalidateKey, created.slug); } catch { /* best-effort */ }
+    try { if (created.slug) revalidatePublicContent(meta.revalidateKey, created.slug); } catch (error) { console.error("[api/admin/clone] revalidatePublicContent failed:", error); }
 
     return NextResponse.json({ success: true, data: created }, { status: 201 });
   } catch (error) {

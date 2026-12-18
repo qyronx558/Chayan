@@ -6,6 +6,7 @@ import { revertProposal, metricsOf } from "./apply"
 import { AGENTS } from "./registry"
 import { recordAgentState, type AgentSettingsView } from "./settings"
 import type { AgentId, Eligibility, EligibilityRules } from "./types"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Learning loop. After `measureDays`, every applied change is judged against its
@@ -91,7 +92,7 @@ export async function notifyAdmins(text: string): Promise<boolean> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: chat, text: `SEO autopilot · ${text}\n${siteBase()}/admin/seo`.slice(0, 4000) }),
     signal: AbortSignal.timeout(10_000),
-  }).catch(() => null)
+  }).catch(logAndReturn("seo-agent/outcomes", null))
   return !!res?.ok
 }
 

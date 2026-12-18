@@ -51,8 +51,8 @@ export async function POST() {
     try {
       if (r.jobs.deleted) for (const slug of r.slugs.job.slice(0, 300)) revalidatePublicContent("job", slug)
       if (r.privateJobs.deleted) for (const slug of r.slugs.privateJob.slice(0, 300)) revalidatePublicContent("private-job", slug)
-    } catch {
-      // best-effort
+    } catch (error) {
+      console.error("[api/admin/retention] POST failed:", error)
     }
     await writeAuditLog({
       action: "DELETE",

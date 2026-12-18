@@ -10,6 +10,7 @@ import { ANSWER_SYSTEM, META_SYSTEM } from "./prompts"
 import { AGENT_BY_ID } from "./registry"
 import type { AgentSettingsView } from "./settings"
 import type { AgentId } from "./types"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Gemini Batch API mode for large backfills (about half the price of live calls,
@@ -51,7 +52,7 @@ export async function submitBatches(groups: { agent: AgentId; pages: AgentPage[]
           input_config: { requests: { requests: chunks.map((c) => ({ request: geminiRequest({ system, prompt: build(c.pages), maxTokens: 900 * c.pages.length + 200 }), metadata: { key: c.key } })) } },
         },
       }),
-    }).catch(() => null)
+    }).catch(logAndReturn("seo-agent/batch", null))
     const body = (await res?.json().catch(() => null)) as { name?: string; error?: { message?: string } } | null
     if (!res?.ok || !body?.name) {
       opts.log?.(`${g.agent}: batch submit failed (${body?.error?.message ?? res?.status ?? "no response"}), tasks stay queued`)
@@ -112,7 +113,7 @@ export async function collectBatches(settings: AgentSettingsView, budget: Budget
       opts.log?.(`${job.name}: ${error}`)
     }
     if (!key) break
-    const res = await fetchFn(`${API}/${job.name}`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(30_000) }).catch(() => null)
+    const res = await fetchFn(`${API}/${job.name}`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(30_000) }).catch(logAndReturn("seo-agent/batch", null))
     const status = (await res?.json().catch(() => null)) as BatchStatus | null
     if (!res?.ok || !status) continue
     const state = batchState(status)

@@ -5,6 +5,7 @@ import { MIGRATION_REQUIRED_MESSAGE, isSchemaMismatchError } from "@/lib/prisma-
 import { randomBytes } from "crypto"
 import { rateLimit, TOO_MANY_ATTEMPTS } from "@/lib/rate-limit"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 const db = prisma as unknown as {
   user: {
@@ -35,9 +36,9 @@ export async function POST(request: NextRequest) {
     try {
       const { writeAuditEvent } = await import("@/lib/audit")
       await writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: session.user.id, actorId: session.user.id, actorRole: session.user.role ?? "USER", summary: `Email change requested to ${newEmail}`, source: "API" })
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/users/me/email-change] writeAuditEvent failed:", error) }
     const { sendEmailChangeConfirmation } = await import("@/lib/email")
-    await sendEmailChangeConfirmation(newEmail, token).catch(() => undefined)
+    await sendEmailChangeConfirmation(newEmail, token).catch(logAndReturn("api/users/me/email-change", undefined))
     // The token proves inbox ownership, so it only ever travels by email.
     return NextResponse.json({ success: true, data: { pendingEmail: newEmail } })
   } catch (error) {
@@ -74,7 +75,7 @@ export async function PUT(request: NextRequest) {
     try {
       const { writeAuditEvent } = await import("@/lib/audit")
       await writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: session.user.id, actorId: session.user.id, actorRole: session.user.role ?? "USER", summary: `Email changed to ${pending} after confirmation`, source: "API" })
-    } catch { /* ignore */ }
+    } catch (error) { console.error("[api/users/me/email-change] writeAuditEvent failed:", error) }
     return NextResponse.json({ success: true, data: { email: pending } })
   } catch (error) {
     if (isSchemaMismatchError(error)) {

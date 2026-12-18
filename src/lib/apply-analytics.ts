@@ -42,7 +42,7 @@ export function trackApplyEvent(event: ApplyAnalyticsEvent, payload: ApplyAnalyt
         destination_domain: payload.destination_domain,
       }
     )
-  } catch {
-    // Analytics must never break the application flow.
+  } catch (error) {
+    console.error("[apply-analytics] trackApplyEvent failed:", error)
   }
 }

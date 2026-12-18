@@ -4,6 +4,7 @@ import { requireSuperAdmin } from "@/lib/analytics/guards";
 import { getAnalytics } from "@/lib/analytics/service";
 import { parseRangeKey } from "@/lib/analytics/types";
 import { toErrorResponse } from "@/lib/errors";
+import { logAndReturn } from "@/lib/log-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export async function GET() {
   const { error } = await requireSuperAdmin();
   if (error) return error;
   const store = prisma as unknown as { healthCheckResult: { findMany: (a: unknown) => Promise<unknown> } };
-  const rows = await store.healthCheckResult.findMany({ orderBy: { key: "asc" } }).catch(() => []);
+  const rows = await store.healthCheckResult.findMany({ orderBy: { key: "asc" } }).catch(logAndReturn("api/admin/analytics/health", []));
   return NextResponse.json({ success: true, data: rows });
 }
 
@@ -27,7 +28,7 @@ export async function POST() {
           where: { key: h.key },
           create: { key: h.key, status: h.status, detail: h.detail, checkedAt: new Date() },
           update: { status: h.status, detail: h.detail, checkedAt: new Date() },
-        }).catch(() => null)
+        }).catch(logAndReturn("api/admin/analytics/health", null))
       )
     );
     return NextResponse.json({ success: true, data: payload.monitoring.health });

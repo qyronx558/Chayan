@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -16,7 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
     // Access: owner/member of company OR creator OR admin
     const [member, isAdmin] = await Promise.all([
-      prisma.companyMember.findUnique({ where: { companyId_userId: { companyId: job.companyId, userId: session.user.id } } }).catch(() => null),
+      prisma.companyMember.findUnique({ where: { companyId_userId: { companyId: job.companyId, userId: session.user.id } } }).catch(logAndReturn("api/employer/monitor/[id]", null)),
       Promise.resolve(session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN"),
     ])
     const isOwner = job.createdById === session.user.id

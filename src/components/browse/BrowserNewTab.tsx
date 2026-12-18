@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowLeft, Briefcase, FileText, Search } from "lucide-react"
 import { LogoMark } from "@/components/layout/LogoSmall"
 import { isSafeExternalUrl, looksLikeUrl, normalizeExternalUrl } from "@/lib/apply-room"
@@ -17,6 +18,7 @@ interface BrowserNewTabProps {
  * quick links. URLs open in this tab; plain text goes to /search.
  */
 export function BrowserNewTab({ backHref, backLabel, onNavigate }: BrowserNewTabProps) {
+ const router = useRouter()
  const [value, setValue] = useState("")
  const [error, setError] = useState<string | null>(null)
 
@@ -37,7 +39,7 @@ export function BrowserNewTab({ backHref, backLabel, onNavigate }: BrowserNewTab
    onNavigate(normalized)
    return
   }
-  window.location.href = `/search?q=${encodeURIComponent(input)}`
+  router.push(`/search?q=${encodeURIComponent(input)}`)
  }
 
  return (

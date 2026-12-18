@@ -7,6 +7,7 @@ import { COIN_RULES } from "@/lib/employer-earnings"
 import { slugify } from "@/lib/utils"
 import { writeAuditLog } from "@/lib/moderation"
 import { toErrorResponse } from "@/lib/errors"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Step 2 of inbox-proof verification: code belongs to this user+company+email,
@@ -26,11 +27,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Invalid or expired code" }, { status: 400 })
     }
     if (challenge.expiresAt.getTime() < Date.now()) {
-      await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(() => {})
+      await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(logAndReturn("api/employer/verify/confirm", undefined))
       return NextResponse.json({ success: false, error: "Code expired. Request a new one." }, { status: 400 })
     }
     if (challenge.attempts >= (challenge.maxAttempts || OTP_MAX_ATTEMPTS)) {
-      await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(() => {})
+      await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(logAndReturn("api/employer/verify/confirm", undefined))
       return NextResponse.json({ success: false, error: "Too many wrong tries. Request a new code." }, { status: 429 })
     }
 
@@ -39,9 +40,9 @@ export async function POST(request: NextRequest) {
       const attempts = challenge.attempts + 1
       const locked = attempts >= (challenge.maxAttempts || OTP_MAX_ATTEMPTS)
       if (locked) {
-        await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(() => {})
+        await prisma.companyOtpChallenge.delete({ where: { id: challenge.id } }).catch(logAndReturn("api/employer/verify/confirm", undefined))
       } else {
-        await prisma.companyOtpChallenge.update({ where: { id: challenge.id }, data: { attempts } }).catch(() => {})
+        await prisma.companyOtpChallenge.update({ where: { id: challenge.id }, data: { attempts } }).catch(logAndReturn("api/employer/verify/confirm", undefined))
       }
       await writeAuditLog({
         action: locked ? "OTP_LOCKED" : "OTP_FAIL",
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
         entityId: challenge.companyId || `pending:${challenge.pendingName}`,
         userId: session.user.id,
         details: `Wrong code for ${maskEmail(challenge.workEmail)} (attempt ${attempts})`,
-      }).catch(() => {})
+      }).catch(logAndReturn("api/employer/verify/confirm", undefined))
       return NextResponse.json(
         { success: false, error: locked ? "Too many wrong tries. Request a new code." : "Invalid or expired code" },
         { status: locked ? 429 : 400 }
@@ -62,12 +63,12 @@ export async function POST(request: NextRequest) {
     if (!companyId) {
       const name = (challenge.pendingName || "").trim()
       if (!name) return NextResponse.json({ success: false, error: "Invalid or expired code" }, { status: 400 })
-      const taken = await prisma.company.findUnique({ where: { name } }).catch(() => null)
+      const taken = await prisma.company.findUnique({ where: { name } }).catch(logAndReturn("api/employer/verify/confirm", null))
       if (taken) {
         companyId = taken.id
       } else {
         const baseSlug = slugify(name) || `company-${Date.now().toString(36)}`
-        const slugTaken = await prisma.company.findUnique({ where: { slug: baseSlug } }).catch(() => null)
+        const slugTaken = await prisma.company.findUnique({ where: { slug: baseSlug } }).catch(logAndReturn("api/employer/verify/confirm", null))
         const created = await prisma.company.create({
           data: {
             name,
@@ -96,7 +97,7 @@ export async function POST(request: NextRequest) {
     ])
 
     // Invalidate any other pending challenges for this user+email (single-use hygiene).
-    await prisma.companyOtpChallenge.deleteMany({ where: { userId: session.user.id, workEmail: challenge.workEmail } }).catch(() => {})
+    await prisma.companyOtpChallenge.deleteMany({ where: { userId: session.user.id, workEmail: challenge.workEmail } }).catch(logAndReturn("api/employer/verify/confirm", undefined))
 
     await writeAuditLog({
       action: "OTP_VERIFY",
@@ -104,7 +105,7 @@ export async function POST(request: NextRequest) {
       entityId: companyId as string,
       userId: session.user.id,
       details: `Inbox verified for ${maskEmail(challenge.workEmail)}`,
-    }).catch(() => {})
+    }).catch(logAndReturn("api/employer/verify/confirm", undefined))
 
     const company = await prisma.company.findUnique({ where: { id: companyId as string } })
 
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
     let referralLinked = false
     try {
       const count = await prisma.rewardEnrollment.count()
-      const existing = await prisma.rewardEnrollment.findUnique({ where: { companyId: companyId as string } }).catch(() => null)
+      const existing = await prisma.rewardEnrollment.findUnique({ where: { companyId: companyId as string } }).catch(logAndReturn("api/employer/verify/confirm", null))
       if (existing) {
         enrolled = true
       } else if (count < COIN_RULES.PILOT_MAX_COMPANIES) {
@@ -127,8 +128,8 @@ export async function POST(request: NextRequest) {
       }
       const refCode = request.cookies.get("emp_ref")?.value?.toUpperCase().trim() || null
       if (enrolled && refCode) {
-        const codeRow = await prisma.employerReferralCode.findUnique({ where: { code: refCode } }).catch(() => null)
-        const existingRef = await prisma.employerReferral.findUnique({ where: { referredUserId: session.user.id } }).catch(() => null)
+        const codeRow = await prisma.employerReferralCode.findUnique({ where: { code: refCode } }).catch(logAndReturn("api/employer/verify/confirm", null))
+        const existingRef = await prisma.employerReferral.findUnique({ where: { referredUserId: session.user.id } }).catch(logAndReturn("api/employer/verify/confirm", null))
         if (codeRow && codeRow.userId !== session.user.id && !existingRef) {
           await prisma.employerReferral.create({
             data: {
@@ -143,7 +144,7 @@ export async function POST(request: NextRequest) {
           referralLinked = true
         }
       }
-    } catch { /* rewards must never block verification */ }
+    } catch (error) { console.error("[api/employer/verify/confirm] prisma.rewardEnrollment.count failed:", error) }
 
     return NextResponse.json({
       success: true,

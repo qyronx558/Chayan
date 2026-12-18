@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { siteBase } from "./indexnow"
 import { recordSeoState } from "./settings"
 import { cred } from "./credentials"
+import { logAndReturn } from "@/lib/log-fallback"
 
 /**
  * Google Search Console sync through a service account (no SDK: a signed JWT and
@@ -147,7 +148,7 @@ export async function syncSearchConsole(fetchFn: typeof fetch = fetch): Promise<
     })
   }
 
-  const inspected = await inspectTopPages(token, fetchFn).catch(() => 0)
+  const inspected = await inspectTopPages(token, fetchFn).catch(logAndReturn("seo/gsc", 0))
 
   await recordSeoState({
     lastGscAt: new Date(),
