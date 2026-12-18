@@ -10,7 +10,8 @@ name: Release to production
 # Roll back: Actions > "Release to production" > Run workflow > enter an older tag.
 #
 # Needs (Settings > Environments > "Production", with "Required reviewers" on):
-#   secret   DATABASE_URL   the production database
+#   secret   DATABASE_URL          the production database (pooled -pooler host is fine)
+#   secret   DIRECT_DATABASE_URL   optional, the same database's direct host, for migrations
 # Needs (Settings > Secrets and variables > Actions):
 #   secret   VERCEL_TOKEN
 #   VERCEL_ORG_ID, VERCEL_PROJECT_ID (as variables or secrets)
@@ -118,6 +119,10 @@ jobs:
 
       - name: Apply database migrations (production database)
         run: npx prisma migrate deploy
+        env:
+          # Migrations take advisory locks, which Neon's pooler (PgBouncer) cannot hold:
+          # use the direct host when the Production environment has one.
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL || secrets.DATABASE_URL }}
 
       - name: Build and deploy to production
         id: deploy
