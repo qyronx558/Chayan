@@ -2,7 +2,8 @@ import type { PostType } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 
 const PREVIEW_LENGTH = 140
-const MENTION = /@([\w\s.-]{2,40})@?(?=\s|$)/g
+const HAS_MENTION = /@\w/
+const MIN_MENTION_LENGTH = 2
 
 export interface PostedComment {
   threadId: string
@@ -27,19 +28,24 @@ export async function notifyCommentPosted(posted: PostedComment): Promise<void> 
 }
 
 async function mentionedParticipantIds({ content, postType, postId, authorId }: PostedComment): Promise<string[]> {
-  const mentions = [...content.matchAll(MENTION)].map((match) => match[1].trim().toLowerCase())
-  if (mentions.length === 0) return []
+  if (!HAS_MENTION.test(content)) return []
   const participants = await prisma.comment.findMany({
     where: { postType, postId, userId: { not: authorId } },
     select: { user: { select: { id: true, name: true } } },
     distinct: ["userId"],
   })
-  return participants
-    .filter(({ user }) => {
-      const name = (user.name || "").toLowerCase()
-      return name !== "" && user.id !== authorId && mentions.some((mention) => mention === name || name.includes(mention))
-    })
-    .map(({ user }) => user.id)
+  const text = content.toLowerCase()
+  return participants.filter(({ user }) => user.id !== authorId && isMentioned(text, user.name)).map(({ user }) => user.id)
+}
+
+export function isMentioned(lowercaseText: string, name: string | null): boolean {
+  const fullName = (name ?? "").trim().toLowerCase()
+  const firstName = fullName.split(/\s+/)[0]
+  return [fullName, firstName].some((handle) => handle.length >= MIN_MENTION_LENGTH && new RegExp(`@${escapeRegExp(handle)}(?![\\w])`).test(lowercaseText))
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
 async function sendNotifications(userIds: string[], title: string, { content, path }: PostedComment): Promise<void> {

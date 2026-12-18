@@ -153,7 +153,7 @@ describe("POST /api/comments", () => {
     prismaMock.comment.findUnique.mockResolvedValue({ id: "p1", postId: "j1", postType: "JOB", userId: "parent-author" })
     prismaMock.comment.findMany.mockResolvedValue([{ user: { id: "meera", name: "Meera" } }])
 
-    const res = await post({ ...valid, parentId: "p1", content: "Thanks for the link @Meera" })
+    const res = await post({ ...valid, parentId: "p1", content: "Thanks @Meera for the link" })
 
     expect(res.status).toBe(201)
     expect(prismaMock.comment.create.mock.calls[0][0].data).toMatchObject({ parentId: "p1", kind: "ANSWER", status: "APPROVED" })
@@ -169,7 +169,7 @@ describe("POST /api/comments", () => {
     prismaMock.comment.findMany.mockResolvedValue([{ user: { id: "meera", name: "Meera" } }])
     prismaMock.commentFollow.findMany.mockResolvedValue([{ userId: "meera" }, { userId: "follower" }])
 
-    await post({ ...valid, content: "Ping about this @Meera" })
+    await post({ ...valid, content: "Ping @Meera about this" })
 
     const batches = prismaMock.userNotification.createMany.mock.calls.map((call) => call[0].data.map((n: { userId: string }) => n.userId))
     expect(batches).toEqual([["meera"], ["follower"]])
