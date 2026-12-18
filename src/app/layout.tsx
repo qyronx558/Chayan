@@ -15,6 +15,8 @@ import { ExternalLinkInterceptor } from "@/components/shared/ExternalLinkInterce
 import { CookieConsent } from "@/components/layout/CookieConsent"
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics"
 import { AdSenseScript } from "@/components/ads/AdSenseScript"
+import { ADSENSE_PUBLISHER_ID } from "@/lib/ads/config"
+import { consentDefaultScript } from "@/lib/ads/consent-default"
 import { siteConfig } from "@/lib/constants"
 import { EnvironmentBanner } from "@/components/layout/EnvironmentBanner"
 import { isProduction } from "@/lib/app-env"
@@ -69,8 +71,7 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: siteConfig.url },
   other: {
-    "google-adsense-account":
-      process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-6200474851569598",
+    "google-adsense-account": ADSENSE_PUBLISHER_ID,
   },
   verification: process.env.GOOGLE_SEARCH_CONSOLE_ID
     ? { google: process.env.GOOGLE_SEARCH_CONSOLE_ID }
@@ -120,6 +121,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${zilla.variable} ${spectral.variable} ${franklin.variable}`}
     >
+      <head>
+        {isProduction() && <script dangerouslySetInnerHTML={{ __html: consentDefaultScript() }} />}
+      </head>
       <body>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

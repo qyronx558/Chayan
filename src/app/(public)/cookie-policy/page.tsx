@@ -54,7 +54,7 @@ export default function CookiePolicyPage() {
           You can control and manage cookies in several ways:
         </p>
         <ul>
-          <li><strong>Cookie Consent Banner:</strong> When you first visit our site, a banner allows you to accept or decline non-essential cookies.</li>
+          <li><strong>Cookie Consent Banner:</strong> When you first visit our site, a banner lets you accept or decline. If you decline, Google Analytics stops storing cookies and Google AdSense shows only non-personalised ads. Visitors in the EEA, the UK and Switzerland see Google&apos;s consent message instead, which lets you choose per purpose and per vendor.</li>
           <li><strong>Browser Settings:</strong> Most browsers allow you to view, block, or delete cookies through their settings. You can typically find these options under the "Privacy" or "Security" section.</li>
           <li><strong>Opt-Out Tools:</strong> You can opt out of Google Analytics by installing the{" "}
             <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics Opt-Out Browser Add-on</a>.
@@ -70,15 +70,22 @@ export default function CookiePolicyPage() {
           We use Google AdSense to serve advertisements on our website. Google and its partners may use cookies
           to serve ads based on your previous visits to our site or other websites. You can manage your Google
           ad personalization preferences at{" "}
-          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings</a>.
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings</a>,
+          or opt out of many third-party vendors at{" "}
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>{" "}
+          and{" "}
+          <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer">youronlinechoices.eu</a>.
+          See{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.
         </p>
       </Clause>
 
       <Clause title="Your Consent">
         <p>
-          By using our website, you consent to the use of cookies as described in this policy. If you decline
-          cookies, we will only use essential cookies required for the website to function. You can change your
-          cookie preferences at any time by clearing your browser cookies and reloading our site.
+          Essential cookies are always on because the site cannot work without them. Analytics and
+          personalised advertising depend on your choice in the cookie banner (or in Google&apos;s consent
+          message in the EEA, UK and Switzerland). Declining still shows ads, but they are not personalised.
+          To change your choice, clear this site&apos;s data in your browser and reload the page; the banner will ask again.
         </p>
       </Clause>
 

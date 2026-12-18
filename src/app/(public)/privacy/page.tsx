@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: July 1, 2026">
+    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 18, 2026">
 
       <Clause title="Information We Collect">
         <p>
@@ -49,6 +49,49 @@ export default function PrivacyPage() {
           You can control cookie preferences through your browser settings. Disabling cookies may affect
           certain features of our website. We use both session cookies (which expire when you close your
           browser) and persistent cookies (which remain until deleted).
+        </p>
+      </Clause>
+
+      <Clause title="Advertising (Google AdSense)">
+        <p>
+          ChayanJobs is free because it shows ads served by Google AdSense. Third-party vendors, including
+          Google, use cookies to serve ads based on your prior visits to this website or other websites.
+          Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on
+          your visits to this site and/or other sites on the Internet.
+        </p>
+        <p>
+          You may opt out of personalised advertising by visiting{" "}
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.
+          You can also opt out of some third-party vendors&apos; use of cookies for personalised advertising at{" "}
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>{" "}
+          or{" "}
+          <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer">www.youronlinechoices.eu</a>.
+          Read{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.
+        </p>
+        <p>
+          Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent
+          through Google&apos;s certified consent message before any personalised ads or analytics cookies are used.
+          Elsewhere, our cookie banner lets you decline; you will then see only non-personalised ads and
+          analytics cookies are turned off. See our <Link href="/cookie-policy">Cookie Policy</Link>.
+        </p>
+      </Clause>
+
+      <Clause title="Site Analytics">
+        <p>
+          We use Google Analytics to understand how the site is used. On our own servers we keep only
+          daily totals, such as how many times a page was viewed and which kind of site referred visitors.
+          We do not store your IP address, browser details or a visitor identifier for this purpose.
+        </p>
+      </Clause>
+
+      <Clause title="Your Rights">
+        <p>
+          Depending on where you live, laws such as India&apos;s Digital Personal Data Protection Act, 2023,
+          the EU and UK GDPR, and US state privacy laws give you rights to access, correct or delete your
+          personal data and to withdraw consent. If you have an account you can download or delete your data
+          from your profile settings. For anything else, <Link href="/contact">contact us</Link> and we will
+          respond within 30 days.
         </p>
       </Clause>
 
