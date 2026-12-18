@@ -40,6 +40,17 @@ export function isThinJob(job: JobLike): boolean {
   return substantiveCount(job) < 3 && summaryLen < 160
 }
 
+/** Days after the last date that a closed job page stays in search (readers still look for its result). */
+export const CLOSED_JOB_INDEX_DAYS = 30
+const DAY_MS = 86_400_000
+
+/** A job whose application window ended long ago: kept for visitors, but out of search and ads. */
+export function isLongClosedJob(job: { status?: string | null; lastDate?: Date | null }, now: Date = new Date()): boolean {
+  if (job.status === "EXPIRED") return true
+  if (!job.lastDate) return false
+  return now.getTime() - job.lastDate.getTime() > CLOSED_JOB_INDEX_DAYS * DAY_MS
+}
+
 /** Word 6-gram shingles. */
 function shingles(text: string, n = 6): Set<string> {
   const words = normForMatch(text).split(" ").filter(Boolean)

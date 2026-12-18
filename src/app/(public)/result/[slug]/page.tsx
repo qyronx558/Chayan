@@ -11,6 +11,7 @@ import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
 export const revalidate = 86400
@@ -35,10 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = getBaseUrl()
 
   return withSeoOverrides({
-    title: result.title,
-    description: `${result.title} - ${result.department.name}${result.resultDate ? ` | Result Date: ${formatDate(result.resultDate)}` : ""}${result.description ? ` | ${result.description}` : ""}`,
+    title: cleanTitle(result.title),
+    description: `${result.title} - ${result.department.name}${result.resultDate ? ` | Result Date: ${formatDate(result.resultDate)}` : ""}${result.description ? ` | ${excerpt(stripTemplateText(result.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/result/${result.slug}` },
-    robots: robotsFor(result.moderation, false),
+    robots: robotsFor(result.moderation, isThinDocument(result.description)),
     twitter: { card: "summary_large_image", title: `${result.title} | ChayanJobs`, description: `${result.department.name} - ${result.resultDate ? `Result: ${formatDate(result.resultDate)}` : ""}` },
   }, "RESULT", result.id)
 }
@@ -77,7 +78,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
     "@context": "https://schema.org",
     "@type": "Article",
     headline: result.title,
-    description: result.description || result.title,
+    description: excerpt(stripTemplateText(result.description)) || result.title,
     datePublished: result.createdAt,
     publisher: { "@type": "Organization", name: result.department.name },
   }
@@ -103,7 +104,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
           title={result.title}
           department={result.department.name}
           category={result.category.name}
-          description={result.description}
+          description={stripTemplateText(result.description)}
           rows={[
             { label: "Result Date", value: result.resultDate ? formatDate(result.resultDate) : null },
             { label: "Department", value: result.department.name },

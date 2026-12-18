@@ -1,10 +1,16 @@
 import { prisma } from "@/lib/prisma"
 import { DOCS_UPDATED, allDocs } from "@/components/docs/registry"
 import { districtPagePath, statePagePath } from "@/lib/locations"
-import { isThinJob } from "@/lib/ingest/quality"
+import { isLongClosedJob, isThinJob } from "@/lib/ingest/quality"
+import { isThinDocument } from "@/lib/content/document-text"
+import { LIVE_JOB_WHERE } from "@/lib/location-pages"
 import { noindexPaths } from "@/lib/seo/public"
 
 export const revalidate = 86400
+
+function substantial<T extends { slug: string; createdAt: Date; description: string | null }>(rows: T[]) {
+  return rows.filter((r) => !isThinDocument(r.description)).map(({ slug, createdAt }) => ({ slug, createdAt }))
+}
 
 export default async function sitemap() {
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "")
@@ -25,28 +31,33 @@ export default async function sitemap() {
         where: { moderation: "APPROVED" },
         select: {
           slug: true, updatedAt: true, summary: true, totalVacancies: true, education: true, ageLimit: true,
-          applicationFee: true, selectionProcess: true, salary: true, howToApply: true, importantDates: true, lastDate: true,
+          applicationFee: true, selectionProcess: true, salary: true, howToApply: true, importantDates: true, lastDate: true, status: true,
         },
       }),
-      prisma.result.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
-      prisma.admitCard.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
-      prisma.answerKey.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
-      prisma.admission.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
-      prisma.syllabus.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
+      prisma.result.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
+      prisma.admitCard.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
+      prisma.answerKey.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
+      prisma.admission.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
+      prisma.syllabus.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
       prisma.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
       prisma.category.findMany({ select: { slug: true } }),
       prisma.state.findMany({
         where: { districts: { some: {} } },
-        select: { slug: true, updatedAt: true, districts: { select: { slug: true, updatedAt: true } } },
+        select: {
+          slug: true,
+          updatedAt: true,
+          // District pages with no district-level jobs repeat the state page, so only listed ones count.
+          districts: { where: { jobs: { some: { ...LIVE_JOB_WHERE, jobLevel: "DISTRICT" } } }, select: { slug: true, updatedAt: true } },
+        },
       }),
     ])
-    // Thin pages stay out of the sitemap (and carry noindex) - see isThinJob.
-    jobs = data[0].filter((j) => !isThinJob(j)).map(({ slug, updatedAt }) => ({ slug, updatedAt }))
-    results = data[1]
-    admitCards = data[2]
-    answerKeys = data[3]
-    admissions = data[4]
-    syllabi = data[5]
+    // Thin and long-closed pages stay out of the sitemap (and carry noindex) - see quality.ts.
+    jobs = data[0].filter((j) => !isThinJob(j) && !isLongClosedJob(j)).map(({ slug, updatedAt }) => ({ slug, updatedAt }))
+    results = substantial(data[1])
+    admitCards = substantial(data[2])
+    answerKeys = substantial(data[3])
+    admissions = substantial(data[4])
+    syllabi = substantial(data[5])
     blogPosts = data[6]
     categories = data[7]
     states = data[8]

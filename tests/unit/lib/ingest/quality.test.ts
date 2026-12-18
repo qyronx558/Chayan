@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { assessQuality, copiedRatio, isThinJob, substantiveCount, type QualityInput } from "@/lib/ingest/quality"
+import { assessQuality, CLOSED_JOB_INDEX_DAYS, copiedRatio, isLongClosedJob, isThinJob, substantiveCount, type QualityInput } from "@/lib/ingest/quality"
 import { autoApproveConfig, canAutoApprove } from "@/lib/ingest/policy"
 import { NOTICE_TEXT, extraction } from "./fixtures"
 
@@ -107,5 +107,24 @@ describe("old notices", () => {
     expect(assessQuality(input({ lastDate: null, otherDates: ["2026-11-02"] }), today).reject).toBeNull()
     expect(assessQuality(input({ kind: "admit-cards", lastDate: null, otherDates: ["2026-12-01"] }), today).reject).toBeNull()
     expect(assessQuality(input({ lastDate: null, otherDates: [] }), today).reject).toBeNull()
+  })
+})
+
+describe("isLongClosedJob", () => {
+  const now = new Date("2026-12-18T00:00:00Z")
+  const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000)
+
+  it("keeps open jobs and jobs without a last date in search", () => {
+    expect(isLongClosedJob({ status: "ACTIVE", lastDate: daysAgo(-5) }, now)).toBe(false)
+    expect(isLongClosedJob({ status: "ACTIVE", lastDate: null }, now)).toBe(false)
+  })
+
+  it("keeps a job in search until the grace period after its last date ends", () => {
+    expect(isLongClosedJob({ lastDate: daysAgo(CLOSED_JOB_INDEX_DAYS) }, now)).toBe(false)
+    expect(isLongClosedJob({ lastDate: daysAgo(CLOSED_JOB_INDEX_DAYS + 1) }, now)).toBe(true)
+  })
+
+  it("treats an expired job as closed whatever its date", () => {
+    expect(isLongClosedJob({ status: "EXPIRED", lastDate: null }, now)).toBe(true)
   })
 })

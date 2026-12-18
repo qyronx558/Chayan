@@ -11,6 +11,7 @@ import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
 export const revalidate = 86400
@@ -35,10 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = getBaseUrl()
 
   return withSeoOverrides({
-    title: answerKey.title,
-    description: `${answerKey.title} - ${answerKey.department.name}${answerKey.description ? ` | ${answerKey.description}` : ""}`,
+    title: cleanTitle(answerKey.title),
+    description: `${answerKey.title} - ${answerKey.department.name}${answerKey.description ? ` | ${excerpt(stripTemplateText(answerKey.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/answer-key/${answerKey.slug}` },
-    robots: robotsFor(answerKey.moderation, false),
+    robots: robotsFor(answerKey.moderation, isThinDocument(answerKey.description)),
     twitter: { card: "summary_large_image", title: `${answerKey.title} | ChayanJobs`, description: `${answerKey.department.name} - Download answer key` },
   }, "ANSWER_KEY", answerKey.id)
 }
@@ -92,7 +93,7 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
           title={answerKey.title}
           department={answerKey.department.name}
           category={answerKey.category.name}
-          description={answerKey.description}
+          description={stripTemplateText(answerKey.description)}
           rows={[
             { label: "Department", value: answerKey.department.name },
             { label: "Category", value: answerKey.category.name },
