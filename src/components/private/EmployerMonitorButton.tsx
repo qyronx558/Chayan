@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { BarChart3 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 /**
  * Shown just below the tracker/bookmark row on private job detail -
@@ -29,13 +28,13 @@ export function EmployerMonitorButton({ privateJobId }: { privateJobId: string }
 
  if (!allowedId) return null
  return (
-  <div className="mt-3 flex flex-wrap gap-2">
-   <Button size="sm" variant="outline" asChild>
-    <Link href={`/employer/monitor/${allowedId}`} target="_blank" rel="noopener noreferrer"><BarChart3 className="mr-1.5 h-3.5 w-3.5" /> Monitor performance ↗</Link>
-   </Button>
-   <Button size="sm" variant="ghost" asChild>
-    <Link href="/employer" target="_blank" rel="noopener noreferrer">Open studio ↗</Link>
-   </Button>
+  <div className="flex flex-wrap gap-2">
+   <Link href={`/employer/monitor/${allowedId}`} target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-outline flex-1">
+    <BarChart3 className="h-4 w-4" aria-hidden /> Job performance
+   </Link>
+   <Link href="/employer" target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-outline flex-1">
+    Employer studio
+   </Link>
   </div>
  )
 }

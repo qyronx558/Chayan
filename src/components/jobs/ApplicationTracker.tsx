@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import {
- Eye, Send, Ticket, PenLine, Trophy, CheckCheck, Trash2, ChevronDown,
+ Eye, Send, Ticket, PenLine, Trophy, CheckCheck, Trash2, ChevronDown, ListChecks,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -30,7 +30,8 @@ export function statusInfo(status: TrackerStatus | null) {
 interface ApplicationTrackerProps {
  jobId: string
  type?: "job" | "admission"
- variant?: "compact" | "full"
+ /** "pill" is the rounded style of the job pages. */
+ variant?: "compact" | "full" | "pill"
  className?: string
 }
 
@@ -104,10 +105,56 @@ export function ApplicationTracker({
  }
 
  if (checking) {
-  return <div className={cn("inline-block h-8 w-20 animate-pulse bg-paper-3", className)} />
+  return <div className={cn("inline-block animate-pulse bg-paper-3", variant === "pill" ? "h-11 w-28 rounded-full" : "h-8 w-20", className)} />
  }
 
  const info = statusInfo(status)
+
+ if (variant === "pill") {
+  return (
+   <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+     <button
+      type="button"
+      disabled={loading}
+      aria-label={tracked && info ? `Application status: ${info.label}. Change it` : "Track this application"}
+      className={cn(
+       "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-rule px-4 text-sm font-semibold text-foreground transition-colors hover:border-foreground disabled:opacity-60",
+       tracked && "border-foreground",
+       className
+      )}
+     >
+      {tracked && info ? <info.icon className="h-4 w-4" aria-hidden /> : <ListChecks className="h-4 w-4" aria-hidden />}
+      {tracked && info ? info.short : "Track"}
+      <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
+     </button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent
+     align="end"
+     sideOffset={8}
+     className="w-56 rounded-[16px] border-rule/70 p-1.5 font-[family-name:var(--font-outlier)] shadow-[0_1px_2px_rgb(30_25_20/.06),0_20px_40px_-16px_rgb(30_25_20/.3)] dark:shadow-[0_20px_40px_-16px_rgb(0_0_0/.7)]"
+    >
+     <DropdownMenuLabel className="px-2.5 py-2 text-sm font-semibold text-foreground">Application status</DropdownMenuLabel>
+     <DropdownMenuSeparator className="mx-0 my-1 bg-rule/50" />
+     {TRACKER_STATUSES.map((s) => (
+      <DropdownMenuItem key={s.value} onClick={() => updateStatus(s.value)} className={cn("min-h-10 gap-2.5 rounded-[10px] px-2.5 text-sm focus:bg-paper-2", status === s.value && "font-semibold")}>
+       <s.icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+       {s.label}
+       {status === s.value && <CheckCheck className="ml-auto h-4 w-4" aria-label="Current status" />}
+      </DropdownMenuItem>
+     ))}
+     {tracked && (
+      <>
+       <DropdownMenuSeparator className="mx-0 my-1 bg-rule/50" />
+       <DropdownMenuItem onClick={stopTracking} className="min-h-10 gap-2.5 rounded-[10px] px-2.5 text-sm text-brick focus:bg-paper-2 focus:text-brick">
+        <Trash2 className="h-4 w-4" aria-hidden /> Stop tracking
+       </DropdownMenuItem>
+      </>
+     )}
+    </DropdownMenuContent>
+   </DropdownMenu>
+  )
+ }
 
  if (variant === "compact") {
   return (

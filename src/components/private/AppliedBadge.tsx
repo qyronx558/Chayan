@@ -19,7 +19,7 @@ export function AppliedBadge({ jobId, className, compact }: { jobId: string; cla
     <span
       title={`You opened the application on ${new Date(at).toLocaleString("en-IN")}`}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
+        "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-ap-good-soft px-2.5 text-xs font-semibold text-ap-good",
         className
       )}
     >

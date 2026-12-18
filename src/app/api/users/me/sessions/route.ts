@@ -1,65 +1,30 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
-import { prisma } from "@/lib/prisma"
+import { writeAuditEvent } from "@/lib/audit"
 import { toErrorResponse } from "@/lib/errors"
-
-type AnyClient = Record<string, {
-  findMany: (a: unknown) => Promise<Array<Record<string, unknown>>>
-  deleteMany: (a: unknown) => Promise<unknown>
-  delete: (a: unknown) => Promise<unknown>
-}>
-
-function client(): AnyClient {
-  return prisma as unknown as AnyClient
-}
-
-function describeAgent(ua: string | null | undefined): string {
-  if (!ua) return "Unknown device"
-  if (/mobile|android|iphone/i.test(ua)) return "Mobile browser"
-  if (/macintosh|mac os/i.test(ua)) return "Mac browser"
-  if (/windows/i.test(ua)) return "Windows browser"
-  if (/linux/i.test(ua)) return "Linux browser"
-  return "Web browser"
-}
+import { describeDevice, listSessions, revokeOtherSessions, revokeSession } from "@/lib/user-sessions"
 
 export async function GET(request: NextRequest) {
   try {
     const session = await auth()
     if (!session?.user?.id) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
-    const db = client()
-    const [authSessions, tracked] = await Promise.all([
-      db.session ? db.session.findMany({ where: { userId: session.user.id }, orderBy: { expires: "desc" }, take: 20 }).catch(() => []) : Promise.resolve([]),
-      db.userSession ? db.userSession.findMany({ where: { userId: session.user.id }, orderBy: { lastActiveAt: "desc" }, take: 20 }).catch(() => []) : Promise.resolve([]),
-    ])
-    const ua = request.headers.get("user-agent") ?? undefined
-    const currentHint = describeAgent(ua)
-    const seen = new Map<string, Record<string, unknown>>()
-    for (const s of authSessions) {
-      const id = String(s["id"] ?? s["sessionToken"] ?? Math.random())
-      seen.set(id, {
-        id, device: describeAgent(typeof s["userAgent"] === "string" ? (s["userAgent"] as string) : currentHint),
-        location: (s["location"] as string) ?? "Unknown location",
-        lastActiveAt: (s["expires"] as string) ?? new Date().toISOString(),
-        current: false, kind: "auth",
-      })
-    }
-    for (const t of tracked) {
-      const id = String(t["id"])
-      if (!seen.has(id)) {
-        seen.set(id, {
-          id, device: (t["device"] as string) ?? "Unknown device",
-          location: (t["location"] as string) ?? "Unknown location",
-          lastActiveAt: (t["lastActiveAt"] as string) ?? (t["createdAt"] as string) ?? new Date().toISOString(),
-          current: false, kind: "tracked",
-        })
-      }
-    }
-    const list = Array.from(seen.values())
-    if (list.length > 0) list[0]["current"] = true
-    if (list.length === 0) {
-      list.push({ id: "current", device: currentHint, location: "This network", lastActiveAt: new Date().toISOString(), current: true, kind: "current" })
-    }
-    return NextResponse.json({ success: true, data: list })
+
+    const currentId = session.sessionId ?? "current"
+    const rows = await listSessions(session.user.id)
+    const current = rows.find((r) => r.id === currentId)
+    return NextResponse.json({
+      success: true,
+      data: [
+        {
+          id: currentId,
+          device: describeDevice(request.headers.get("user-agent")),
+          location: current?.location ?? null,
+          lastActiveAt: new Date(),
+          current: true,
+        },
+        ...rows.filter((r) => r !== current).map((r) => ({ ...r, current: false })),
+      ],
+    })
   } catch (error) {
     return toErrorResponse(error, "Failed to load sessions")
   }
@@ -69,28 +34,26 @@ export async function DELETE(request: NextRequest) {
   try {
     const session = await auth()
     if (!session?.user?.id) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
-    const body = await request.json().catch(() => ({}))
-    const id = (body as { id?: string }).id
-    const keepCurrent = (body as { exceptCurrent?: boolean }).exceptCurrent === true
-    const db = client()
-    if (keepCurrent) {
-      if (db.userSession) await db.userSession.deleteMany({ where: { userId: session.user.id } }).catch(() => undefined)
-      try {
-        const { writeAuditEvent } = await import("@/lib/audit")
-        await writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: session.user.id, actorId: session.user.id, actorRole: session.user.role ?? "USER", summary: "Signed out other sessions", source: "API" })
-      } catch { /* ignore */ }
+    const body = (await request.json().catch(() => ({}))) as { id?: unknown; exceptCurrent?: unknown }
+    const user = session.user
+
+    const audit = (summary: string) =>
+      writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: user.id, actorId: user.id, actorRole: user.role, summary, source: "API" }).catch(() => undefined)
+
+    if (body.exceptCurrent === true) {
+      await revokeOtherSessions(user.id, session.sessionId ?? null)
+      await audit("Signed out other devices")
       return NextResponse.json({ success: true, data: null })
     }
-    if (!id || id === "current") {
+
+    if (typeof body.id !== "string" || !body.id || body.id === "current" || body.id === session.sessionId) {
       return NextResponse.json({ success: false, error: "Cannot sign out the current session here" }, { status: 400 })
     }
-    if (db.userSession) await db.userSession.delete({ where: { id } }).catch(() => undefined)
-    if (db.session) await db.session.delete({ where: { id } }).catch(() => undefined)
-    try {
-      const { writeAuditEvent } = await import("@/lib/audit")
-      await writeAuditEvent({ action: "UPDATE", entityType: "User", entityId: session.user.id, actorId: session.user.id, actorRole: session.user.role ?? "USER", summary: `Session signed out (${id})`, source: "API" })
-    } catch { /* ignore */ }
-    return NextResponse.json({ success: true, data: { id } })
+    if (!(await revokeSession(user.id, body.id))) {
+      return NextResponse.json({ success: false, error: "This device is already signed out" }, { status: 404 })
+    }
+    await audit("Signed out a device")
+    return NextResponse.json({ success: true, data: { id: body.id } })
   } catch (error) {
     return toErrorResponse(error, "Failed to sign out session")
   }

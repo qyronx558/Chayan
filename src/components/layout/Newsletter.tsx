@@ -107,7 +107,7 @@ export function Newsletter({
     </div>
     <form onSubmit={handleSubmit} className="mt-2.5 flex items-center gap-1.5">
      <div className="relative flex-1">
-      <Mail className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-paper/45" />
+      <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-paper/45" />
       <Input
        type="email"
        placeholder="Email address"
@@ -118,7 +118,7 @@ export function Newsletter({
        }}
        aria-label="Email address"
        className={cn(
-        "h-8 rounded-none border-paper/25 bg-paper/5 pl-6 text-xs text-paper placeholder:text-paper/45",
+        "h-10 rounded-full border-paper/25 bg-paper/5 pl-8 text-sm text-paper placeholder:text-paper/45",
         error && "border-brick"
        )}
       />
@@ -126,7 +126,7 @@ export function Newsletter({
      <Button
       type="submit"
       disabled={loading}
-      className="h-8 shrink-0 rounded-none bg-paper px-3 text-xs text-ink hover:bg-paper-2"
+      className="h-10 shrink-0 rounded-full bg-paper px-4 font-[family-name:var(--font-outlier)] text-sm text-ink hover:bg-paper/90"
      >
       {loading ? (
        <span className="h-3 w-3 animate-spin rounded-full border-2 border-ink border-t-transparent" />
@@ -169,7 +169,7 @@ export function Newsletter({
    <CardContent className="px-4 py-3">
     <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
      <div className="relative flex-1">
-      <Mail className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
+      <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
       <Input
        type="email"
        placeholder="Email address"

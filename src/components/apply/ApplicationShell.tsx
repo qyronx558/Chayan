@@ -1,5 +1,6 @@
 "use client"
 
+import "@/app/landing.css"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { preconnect } from "react-dom"
 import { useRouter } from "next/navigation"
@@ -636,10 +637,10 @@ export function ApplicationShell(props: ApplicationShellProps) {
  // the check has said the frame is allowed.
  const frameVisible = (iframeLoaded || revealed) && !(viewMode === "direct" && frameStatus === "checking")
  const ctaSublabel = isDocument
-  ? "Official Document"
+  ? "Official document"
   : type === "government"
-   ? "Official Website"
-   : "Official Application"
+   ? "Official website"
+   : "Official application"
  const noticeText = isDocument
   ? "You are opening the official document in fullscreen."
   : type === "government"
@@ -647,7 +648,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
    : "You'll complete your application on the company's official careers website."
 
  return (
-  <div className="flex h-[100dvh] overflow-hidden bg-background text-foreground dark:bg-paper dark:text-paper">
+  <div className="cj-home cj-soft flex h-[100dvh] overflow-hidden bg-background text-foreground">
    {/* Desktop left tool rail */}
    <div className={focus ? "hidden" : "hidden shrink-0 md:flex"}>
     <ApplicationToolRail
@@ -726,7 +727,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
      onForward={goForward}
     />
 
-    <div className="relative min-h-0 flex-1 bg-background dark:bg-background">
+    <div className="relative min-h-0 flex-1 bg-background">
      {isBlank ? (
       <BrowserNewTab backHref={backHref} backLabel={backLabel} onNavigate={handleNavigate} />
      ) : showFallback ? (
@@ -771,8 +772,8 @@ export function ApplicationShell(props: ApplicationShellProps) {
        {!isDocument && !isPdf && !hintDismissed && frameVisible &&
         (viewMode === "preview" || info?.sessionInFrame === false || frameStatus === "unknown") && (
         <div className="absolute left-1/2 top-2 z-30 w-[calc(100%-1rem)] max-w-md -translate-x-1/2">
-         <div className="flex items-center gap-2 rounded-xl border border-rule bg-background px-3 py-2 text-xs text-muted-foreground shadow-lg">
-          <Info className="h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
+         <div className="flex items-center gap-2 rounded-[20px] border border-[var(--cj-border-strong)] bg-background py-2 pl-4 pr-2 text-[13px] text-foreground shadow-[0_12px_32px_-12px_rgb(30_25_20/0.35)]">
+          <Info className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="flex-1 leading-relaxed">
            {frameStatus === "unknown" && viewMode === "direct"
             ? `Page not showing? Open ${currentHostname} in its own tab.`
@@ -783,12 +784,12 @@ export function ApplicationShell(props: ApplicationShellProps) {
            target="_blank"
            rel="noopener noreferrer"
            onClick={handleApply}
-           className="inline-flex shrink-0 items-center gap-1 rounded-md bg-foreground px-2 py-1 font-semibold text-background"
+           className="cj-btn cj-btn-primary !h-9 shrink-0 !px-3.5 !text-[13px]"
           >
            Open
            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </a>
-          <button type="button" onClick={() => setHintDismissed(true)} aria-label="Dismiss" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-paper-3">
+          <button type="button" onClick={() => setHintDismissed(true)} aria-label="Dismiss" className="cj-icon-btn !h-9 !w-9">
            <X className="h-3.5 w-3.5" />
           </button>
          </div>
@@ -797,23 +798,23 @@ export function ApplicationShell(props: ApplicationShellProps) {
 
        {/* Loading overlay */}
        {!frameVisible && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background p-8 text-center dark:bg-paper">
-         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink dark:bg-background">
-          <Globe className="h-6 w-6 text-paper dark:text-foreground" aria-hidden="true" />
-         </div>
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background p-8 text-center">
+         <span className="cj-tile h-14 w-14">
+          <Globe className="h-6 w-6" aria-hidden="true" />
+         </span>
          <div
-          className="h-5 w-5 animate-spin rounded-full border-2 border-rule border-t-gray-900 dark:border-ink dark:border-t-white"
+          className="h-5 w-5 animate-spin rounded-full border-2 border-rule !border-t-foreground"
           aria-hidden="true"
          />
-         <p className="text-sm font-medium text-foreground dark:text-muted-foreground">
+         <p className="cj-h3 break-all text-foreground">
           {frameStatus === "checking" && !iframeLoaded
            ? `Checking ${currentHostname}`
            : `Opening ${currentHostname}`}
           {viewMode === "preview" ? " preview" : ""}
          </p>
-         <p className="max-w-sm text-xs text-muted-foreground">
+         <p className="max-w-sm text-sm text-muted-foreground">
           {slowLoad
-           ? "Still loading. The portal may be slow - please wait or try Reload."
+           ? "Still loading. The official site may be slow. Please wait, or reload."
            : viewMode === "preview"
             ? "Loading the in-app preview for you."
             : "Loading the official website for you."}
@@ -822,7 +823,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
           <button
            type="button"
            onClick={reload}
-           className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-lg border border-rule px-3 text-xs font-medium text-foreground transition-colors hover:bg-paper-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:border-ink dark:text-muted-foreground dark:hover:bg-ink"
+           className="cj-btn cj-btn-outline mt-1"
           >
            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
            Reload
@@ -834,7 +835,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
            target="_blank"
            rel="noopener noreferrer"
            onClick={handleApply}
-           className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-foreground px-3 text-xs font-semibold text-background"
+           className="cj-btn cj-btn-primary"
           >
            Open official site
            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -846,13 +847,13 @@ export function ApplicationShell(props: ApplicationShellProps) {
        {/* Preview-mode pill: one-tap switch back to direct */}
        {viewMode === "preview" && iframeLoaded && !isPdf && isDocument && info?.frameable === true && !!directSrc && (
         <div className="absolute left-1/2 top-2 z-20 w-[calc(100%-1rem)] max-w-md -translate-x-1/2">
-         <div className="flex items-center gap-2 rounded-xl border border-rule bg-background px-3 py-2 text-xs text-muted-foreground dark:border-rule dark:bg-ink dark:text-muted-foreground">
-          <Info className="h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden="true" />
+         <div className="flex items-center gap-2 rounded-[20px] border border-[var(--cj-border-strong)] bg-background py-2 pl-4 pr-2 text-[13px] text-foreground shadow-[0_12px_32px_-12px_rgb(30_25_20/0.35)]">
+          <Info className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="flex-1 leading-relaxed">In-app preview. Some buttons may need the direct site.</p>
           <button
            type="button"
            onClick={tryDirect}
-           className="shrink-0 rounded-md bg-paper-3 px-2 py-1 font-semibold text-paper hover:bg-paper-3"
+           className="cj-btn cj-btn-outline !h-9 shrink-0 !px-3.5 !text-[13px]"
           >
            Direct
           </button>
@@ -863,9 +864,9 @@ export function ApplicationShell(props: ApplicationShellProps) {
        {/* One-time informational notice (non-blocking, dismissible) */}
        {noticeVisible && iframeLoaded && viewMode === "direct" && info?.sessionInFrame !== false && (
         <div className="absolute left-1/2 top-2 z-20 w-[calc(100%-1rem)] max-w-md -translate-x-1/2">
-         <div className="flex items-start gap-2 rounded-xl border border-rule bg-background px-3 py-2 text-xs text-muted-foreground dark:border-ink dark:bg-ink dark:text-muted-foreground">
+         <div className="flex items-center gap-2 rounded-[20px] border border-[var(--cj-border-strong)] bg-background py-2 pl-4 pr-2 text-[13px] text-foreground shadow-[0_12px_32px_-12px_rgb(30_25_20/0.35)]">
           <Info
-           className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground"
+           className="h-4 w-4 shrink-0 text-muted-foreground"
            aria-hidden="true"
           />
           <p className="flex-1 leading-relaxed">
@@ -875,7 +876,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
            type="button"
            onClick={dismissNotice}
            aria-label="Dismiss notice"
-           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:hover:bg-ink dark:hover:text-muted-foreground"
+           className="cj-icon-btn !h-9 !w-9"
           >
            <X className="h-3.5 w-3.5" />
           </button>
@@ -894,7 +895,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
        officialUrl={currentUrl}
        hostname={currentHostname}
        sublabel={ctaSublabel}
-       title={isDocument ? (downloadUrl ? "Download PDF" : "Open Document") : undefined}
+       title={isDocument ? (downloadUrl ? "Download PDF" : "Open document") : undefined}
        onApply={handleApply}
        downloadUrl={isDocument || isPdf ? downloadUrl : null}
        downloadFilename={downloadFilename}
@@ -909,7 +910,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
     <ApplicationFocusDock
      officialUrl={currentUrl}
      hostname={currentHostname}
-     applyLabel={isDocument ? "Open original" : "Apply Now"}
+     applyLabel={isDocument ? "Open original" : "Apply now"}
      downloadUrl={isDocument || isPdf ? downloadUrl : null}
      downloadFilename={downloadFilename}
      onDownload={handleDownload}
@@ -927,7 +928,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
      officialUrl={currentUrl}
      hostname={currentHostname}
      sublabel={ctaSublabel}
-     title={isDocument ? (downloadUrl ? "Download PDF" : "Open Document") : undefined}
+     title={isDocument ? (downloadUrl ? "Download PDF" : "Open document") : undefined}
      onApply={handleApply}
      downloadUrl={isDocument || isPdf ? downloadUrl : null}
      downloadFilename={downloadFilename}
@@ -948,7 +949,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
     deadlineLabel={deadlineLabel}
     updatedLabel={updatedLabel}
     infoRows={infoRows}
-    ctaLabel={isDocument ? (downloadUrl ? "Download PDF" : "Open Document") : undefined}
+    ctaLabel={isDocument ? (downloadUrl ? "Download PDF" : "Open document") : undefined}
     downloadUrl={isDocument || isPdf ? downloadUrl : null}
     downloadFilename={downloadFilename}
     onDownload={handleDownload}

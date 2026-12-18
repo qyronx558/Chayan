@@ -46,6 +46,7 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get("category") || ""
     const qualification = searchParams.get("qualification") || ""
     const minVacancies = parseNumber(searchParams.get("minVacancies"), 0)
+    const minTrust = parseNumber(searchParams.get("minTrust"), 0)
     const postedWithin = parsePostedWithin(searchParams.get("postedWithin"))
     const sort = searchParams.get("sort") || "new"
     const tab = searchParams.get("tab") || ""
@@ -99,6 +100,7 @@ export async function GET(request: NextRequest) {
     if (category && category !== "all") where.category = category
     if (qualification) where.qualification = { contains: qualification, mode: "insensitive" }
     if (minVacancies > 0) where.vacancies = { gte: minVacancies }
+    if (minTrust > 0) where.trustScore = { gte: minTrust }
     if (postedWithin > 0) where.createdAt = { gte: postedSince(postedWithin) }
 
     const baseWhere: Prisma.PrivateJobWhereInput = { ...where }

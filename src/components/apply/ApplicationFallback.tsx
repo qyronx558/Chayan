@@ -57,21 +57,21 @@ export function ApplicationFallback({
 }: ApplicationFallbackProps) {
  const handoff = !!onOpenWindow && !notFound && !isPdf
  return (
-  <div className="flex h-full w-full items-center justify-center overflow-y-auto bg-background p-4 pb-28 md:pb-24 dark:bg-paper">
-   <div className="w-full max-w-md rounded-2xl border border-rule bg-background p-6 text-center sm:p-8 dark:border-ink dark:bg-ink">
-    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-ink dark:bg-background">
-     <Globe className="h-6 w-6 text-paper dark:text-foreground" aria-hidden="true" />
-    </div>
+  <div className="flex h-full w-full items-center justify-center overflow-y-auto bg-background p-4 pb-28 md:pb-24">
+   <div className="cj-card m-auto w-full max-w-md p-6 text-center sm:p-8">
+    <span className="cj-tile h-14 w-14">
+     <Globe className="h-6 w-6" aria-hidden="true" />
+    </span>
 
-    <h2 className="mt-4 text-lg font-semibold text-foreground dark:text-paper">
+    <h2 className="cj-h2 mt-4 text-foreground">
      {headline}
     </h2>
-    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
+    <p className="mt-1.5 text-muted-foreground">
      {handoff
       ? windowState === "open"
        ? `The application is open in a secure window from ${hostname}. Fill it there and submit; this page stays here.`
        : windowState === "closed"
-       ? "Welcome back. If you submitted the form, you're done - this job is saved in your applications."
+       ? "Welcome back. If you submitted the form, you're done. This job is saved in your applications."
        : `${hostname} only accepts applications on its own page. It opens in a secure window on top of ChayanJobs, and this job is saved to your applications.`
       : notFound
       ? `${hostname} could not be found. The official address may have changed; you can still try it in a new tab or report the link to us.`
@@ -84,14 +84,14 @@ export function ApplicationFallback({
      <button
       type="button"
       onClick={onOpenWindow}
-      className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-foreground text-[15px] font-semibold text-background transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule focus-visible:ring-offset-2"
+      className="cj-btn cj-btn-primary mt-5 !h-12 w-full"
      >
       <AppWindow className="h-5 w-5" aria-hidden="true" />
       {windowState === "open" ? "Show application window" : windowState === "closed" ? "Open the application again" : "Apply in secure window"}
      </button>
     ) : null}
     {handoff && windowState === "closed" && applicationsHref ? (
-     <a href={applicationsHref} className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-rule text-sm font-medium text-foreground transition hover:bg-paper-2">
+     <a href={applicationsHref} className="cj-btn cj-btn-outline mt-2.5 w-full">
       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
       View my applications
      </a>
@@ -102,7 +102,7 @@ export function ApplicationFallback({
      <button
       type="button"
       onClick={onTryPreview}
-      className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-paper-3 text-[15px] font-semibold text-paper transition hover:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule focus-visible:ring-offset-2"
+      className="cj-btn cj-btn-primary mt-5 !h-12 w-full"
      >
       <Eye className="h-5 w-5" aria-hidden="true" />
       Preview inside ChayanJobs
@@ -114,7 +114,7 @@ export function ApplicationFallback({
       href={downloadUrl}
       download={downloadFilename || "document.pdf"}
       onClick={onDownload}
-      className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-rule text-[15px] font-semibold text-foreground transition hover:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-foreground dark:hover:bg-paper-3"
+      className="cj-btn cj-btn-outline mt-2.5 w-full"
      >
       <Download className="h-5 w-5" aria-hidden="true" />
       Download PDF
@@ -129,8 +129,8 @@ export function ApplicationFallback({
      onClick={onOpenOfficial}
      className={
       (previewUrl && onTryPreview) || handoff
-       ? "mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-rule text-sm font-medium text-muted-foreground transition hover:bg-paper-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:border-ink dark:text-muted-foreground dark:hover:bg-ink"
-       : "mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-foreground text-[15px] font-semibold text-background transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule focus-visible:ring-offset-2"
+       ? "cj-btn cj-btn-outline mt-2.5 w-full"
+       : "cj-btn cj-btn-primary mt-5 !h-12 w-full"
      }
     >
      {handoff ? "Open in a new tab instead" : "Continue on official site"}
@@ -138,13 +138,13 @@ export function ApplicationFallback({
     </a>
 
     {notFound ? null : (
-    <div className="mt-4 space-y-1.5 border-t border-dashed border-rule pt-4 text-xs text-muted-foreground dark:border-ink dark:text-muted-foreground">
-     <p className="flex items-center justify-center gap-1.5 font-medium text-foreground dark:text-foreground">
+    <div className="mt-5 space-y-1.5 border-t border-[var(--cj-border)] pt-4 text-[13px] text-muted-foreground">
+     <p className="flex items-center justify-center gap-1.5 font-semibold text-ap-good">
       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
       Verified destination
      </p>
-     <p className="font-medium text-foreground dark:text-muted-foreground">{organization}</p>
-     <p className="inline-flex items-center gap-1 rounded-full bg-paper-3 px-2.5 py-1 font-mono text-[11px] dark:bg-ink">
+     <p className="font-medium text-foreground">{organization}</p>
+     <p className="cj-badge max-w-full gap-1">
       <Lock className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
       {hostname}
      </p>
@@ -152,23 +152,12 @@ export function ApplicationFallback({
     </div>
     )}
 
-    <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs">
-     <button
-      type="button"
-      onClick={onTryDirect ?? onReload}
-      className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-muted-foreground"
-     >
-      <RefreshCw className="h-3 w-3" aria-hidden="true" />
-      Try direct again
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5">
+     <button type="button" onClick={onTryDirect ?? onReload} className="cj-link min-h-11 !text-[13px] text-muted-foreground">
+      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+      Try again here
      </button>
-     <span aria-hidden="true" className="text-muted-foreground dark:text-muted-foreground">
-      |
-     </span>
-     <button
-      type="button"
-      onClick={onReport}
-      className="font-medium text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-muted-foreground"
-     >
+     <button type="button" onClick={onReport} className="cj-link min-h-11 !text-[13px] text-muted-foreground">
       Report broken link
      </button>
     </div>

@@ -17,7 +17,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
  <SheetPrimitive.Overlay
   className={cn(
-   "fixed inset-0 z-50 bg-ink/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+   "fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
    className
   )}
   {...props}
@@ -61,7 +61,7 @@ const SheetContent = React.forwardRef<
    {...props}
   >
    {children}
-   <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 max-sm:right-2 max-sm:top-2 max-sm:inline-flex max-sm:h-10 max-sm:w-10 max-sm:items-center max-sm:justify-center max-sm:opacity-90 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-rule focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-paper-3">
+   <SheetPrimitive.Close className="absolute right-4 top-4 rounded-full opacity-70 max-sm:right-2 max-sm:top-2 max-sm:inline-flex max-sm:h-10 max-sm:w-10 max-sm:items-center max-sm:justify-center max-sm:opacity-90 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-rule focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-paper-3">
     <X className="h-4 w-4 max-sm:h-5 max-sm:w-5" />
     <span className="sr-only">Close</span>
    </SheetPrimitive.Close>

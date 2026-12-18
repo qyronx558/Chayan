@@ -1,3 +1,4 @@
+import "@/app/landing.css"
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -5,7 +6,7 @@ import type { Metadata } from "next"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import { districtPagePath, statePagePath, STATE_TYPE_LABEL } from "@/lib/locations"
 import { getDistrictJobCounts, getStateBySlug } from "@/lib/location-pages"
-import { Breadcrumb } from "@/components/ui/breadcrumb"
+import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { JobsClient } from "../../jobs-client"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
 import { renderVersion } from "@/lib/data-version"
@@ -53,10 +54,10 @@ export default async function StateJobsPage({ params }: Props) {
   const kind = STATE_TYPE_LABEL[state.type]?.toLowerCase() ?? "state"
 
   return (
-    <>
+    <div className="cj-home cj-soft text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }} />
-      <div className="container mx-auto max-w-7xl px-4 pt-6">
-        <Breadcrumb
+      <div className="cj-container pt-5 sm:pt-8">
+        <BreadcrumbNav
           segments={[
             { label: "Jobs by state", href: "/jobs/states" },
             { label: state.name, href: statePagePath(state.slug) },
@@ -65,33 +66,33 @@ export default async function StateJobsPage({ params }: Props) {
       </div>
 
       <DataVersionProvider version={renderVersion()}>
-        <Suspense fallback={<div className="container mx-auto max-w-7xl px-4 py-8 text-muted-foreground">Loading jobs…</div>}>
+        <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading jobs</p></div>}>
           <JobsClient
             preset={{
               eligibleState: state.slug,
               heading: `Government Jobs in ${state.name}`,
-              intro: `Jobs open to candidates from ${state.name}: ${kind}-level recruitment plus central government jobs open to all of India. Pick a district in the filters (or from the list below) for local district-level jobs.`,
+              intro: `Jobs open to candidates from ${state.name}: ${kind}-level recruitment plus central government jobs open to all of India. Choose a district for local jobs.`,
             }}
           />
         </Suspense>
       </DataVersionProvider>
 
       {state.districts.length > 0 && (
-        <section className="container mx-auto max-w-7xl px-4 pb-12" aria-labelledby="districts-heading">
-          <h2 id="districts-heading" className="mb-4 text-xl font-semibold text-foreground">
-            Districts in {state.name} <span className="text-muted-foreground">({state.districts.length})</span>
+        <section className="cj-container pb-16" aria-labelledby="districts-heading">
+          <h2 id="districts-heading" className="cj-h2 mb-5">
+            Districts in {state.name} <span className="font-normal text-muted-foreground">({state.districts.length})</span>
           </h2>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {state.districts.map((d) => {
               const n = districtJobs.get(d.id) ?? 0
               return (
-                <li key={d.id}>
+                <li key={d.id} className="min-w-0">
                   <Link
                     href={districtPagePath(state.slug, d.slug)}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-rule px-3 py-2 text-sm transition-colors hover:border-brick dark:border-ink"
+                    className="cj-card flex min-h-11 items-center justify-between gap-2 !rounded-[12px] px-3.5 py-2 text-sm !shadow-none transition-colors hover:border-foreground"
                   >
                     <span className="truncate">{d.name}</span>
-                    {n > 0 && <span className="shrink-0 text-xs text-muted-foreground">{n}</span>}
+                    {n > 0 && <span className="cj-badge shrink-0">{n}</span>}
                   </Link>
                 </li>
               )
@@ -99,6 +100,6 @@ export default async function StateJobsPage({ params }: Props) {
           </ul>
         </section>
       )}
-    </>
+    </div>
   )
 }

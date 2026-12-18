@@ -1,5 +1,3 @@
-import type { ReactNode } from "react"
-
 export interface FilterOption {
   id: string
   name: string
@@ -75,21 +73,4 @@ export interface ActiveFilterChip {
   id: string
   label: string
   onRemove: () => void
-}
-
-export interface ListingFiltersProps {
-  search: string
-  onSearchChange: (value: string) => void
-  onSearchSubmit?: () => void
-  searchPlaceholder: string
-  filters?: FilterControl[]
-  quickFilters?: QuickFilter[]
-  onClear: () => void
-  hasActiveFilters: boolean
-  /** Number of active facets, shown as a badge on the mobile Filters button. */
-  activeCount?: number
-  children?: ReactNode
-  /** Extra rail content above / below the facets (desktop rail and mobile sheet). */
-  railTop?: ReactNode
-  railBottom?: ReactNode
 }

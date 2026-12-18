@@ -26,20 +26,8 @@ export async function POST() {
       where: { id: session.user.id },
       data: { resetToken: `email-${token}`, resetTokenExpiry: new Date(Date.now() + 60 * 60 * 1000) },
     }).catch(() => undefined)
-    try {
-      const { Resend } = await import("resend")
-      const key = process.env.RESEND_API_KEY
-      const base = (process.env.NEXT_PUBLIC_APP_URL || "https://ChayanJobs.in").replace(/\/+$/, "")
-      if (key) {
-        const resend = new Resend(key)
-        await resend.emails.send({
-          from: `ChayanJobs <${process.env.RESEND_FROM_EMAIL || "noreply@chayanjobs.com"}>`,
-          to: String(user["email"]),
-          subject: "Verify your ChayanJobs email",
-          html: `<p>Verify your email by opening this link within 1 hour:</p><p><a href="${base}/profile?emailVerify=${token}">Verify email</a></p>`,
-        }).catch(() => undefined)
-      }
-    } catch { /* ignore */ }
+    const { sendEmailVerification } = await import("@/lib/email")
+    await sendEmailVerification(String(user["email"]), token).catch(() => undefined)
     // The token proves inbox ownership, so it only ever travels by email.
     return NextResponse.json({ success: true, data: { sent: true } })
   } catch (error) {

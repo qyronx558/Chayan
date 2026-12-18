@@ -5,11 +5,13 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { formatDate, getBaseUrl, safeJsonLd } from "@/lib/utils"
+import { cleanTitle } from "@/lib/card-helpers"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import "@/app/landing.css"
 
 export const revalidate = 86400
 
@@ -72,53 +74,55 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
-      <BreadcrumbNav
-        segments={[
-          { label: "Admit Cards", href: "/admit-cards" },
-          { label: admitCard.title, href: `/admit-card/${admitCard.slug}` },
-        ]}
-        className="mb-6"
-      />
-      <SeoSummary entityType="ADMIT_CARD" entityId={admitCard.id} />
-<DocumentDetail
-        journey={journey}
-        kind="admit-card"
-        tracking={{ entityType: "ADMIT_CARD", entityId: admitCard.id }}
-        title={admitCard.title}
-        department={admitCard.department.name}
-        category={admitCard.category.name}
-        description={admitCard.description}
-        rows={[
-          { label: "Exam Date", value: admitCard.examDate ? formatDate(admitCard.examDate) : null },
-          { label: "Department", value: admitCard.department.name },
-          { label: "Category", value: admitCard.category.name },
-          { label: "Status", value: admitCard.status },
-        ]}
-        linkRows={admitCard.job ? [{ label: "Related Job", value: admitCard.job.title, href: `/apply/${admitCard.job.slug}` }] : []}
-        downloadUrl={admitCard.downloadUrl}
-        downloadLabel="Download Admit Card"
-        viewerHref={`/admit-card/${admitCard.slug}/view`}
-        countdownDate={admitCard.examDate ? admitCard.examDate.toISOString() : null}
-        countdownLabel="Exam Date"
-        bookmarkId={{ type: "admit-card", id: admitCard.id }}
-        followJob={admitCard.job ? { jobId: admitCard.job.id } : null}
-        primaryDate={admitCard.examDate ? admitCard.examDate.toISOString() : null}
-        primaryDateLabel="Exam date"
-        primaryDateMode="countdown"
-        publishedAt={admitCard.createdAt.toISOString()}
-        relatedTitle="Related Admit Cards"
-        relatedItems={relatedCards.map((rc) => ({
-          href: `/admit-card/${rc.slug}`,
-          title: rc.title,
-          department: rc.department.name,
-          meta: rc.examDate ? `Exam Date: ${formatDate(rc.examDate)}` : null,
-        }))}
-      />
+    <div className="cj-home cj-soft text-foreground">
+      <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
+        <BreadcrumbNav
+          segments={[
+            { label: "Admit Cards", href: "/admit-cards" },
+            { label: cleanTitle(admitCard.title), href: `/admit-card/${admitCard.slug}` },
+          ]}
+          className="mb-5"
+        />
+        <SeoSummary entityType="ADMIT_CARD" entityId={admitCard.id} />
+        <DocumentDetail
+          journey={journey}
+          kind="admit-card"
+          tracking={{ entityType: "ADMIT_CARD", entityId: admitCard.id }}
+          title={admitCard.title}
+          department={admitCard.department.name}
+          category={admitCard.category.name}
+          description={admitCard.description}
+          rows={[
+            { label: "Exam Date", value: admitCard.examDate ? formatDate(admitCard.examDate) : null },
+            { label: "Department", value: admitCard.department.name },
+            { label: "Category", value: admitCard.category.name },
+            { label: "Status", value: admitCard.status },
+          ]}
+          linkRows={admitCard.job ? [{ label: "Related Job", value: admitCard.job.title, href: `/apply/${admitCard.job.slug}` }] : []}
+          downloadUrl={admitCard.downloadUrl}
+          downloadLabel="Download Admit Card"
+          viewerHref={`/admit-card/${admitCard.slug}/view`}
+          countdownDate={admitCard.examDate ? admitCard.examDate.toISOString() : null}
+          countdownLabel="Exam Date"
+          bookmarkId={{ type: "admit-card", id: admitCard.id }}
+          followJob={admitCard.job ? { jobId: admitCard.job.id } : null}
+          primaryDate={admitCard.examDate ? admitCard.examDate.toISOString() : null}
+          primaryDateLabel="Exam date"
+          primaryDateMode="countdown"
+          publishedAt={admitCard.createdAt.toISOString()}
+          relatedTitle="Related Admit Cards"
+          relatedItems={relatedCards.map((rc) => ({
+            href: `/admit-card/${rc.slug}`,
+            title: rc.title,
+            department: rc.department.name,
+            meta: rc.examDate ? `Exam Date: ${formatDate(rc.examDate)}` : null,
+          }))}
+        />
 
-      <SeoFaq entityType="ADMIT_CARD" entityId={admitCard.id} />
-      <DiscussionSection postType="ADMIT_CARD" postId={admitCard.id} path={`/admit-card/${admitCard.slug}`} />
-</div>
+        <SeoFaq entityType="ADMIT_CARD" entityId={admitCard.id} />
+        <DiscussionSection postType="ADMIT_CARD" postId={admitCard.id} path={`/admit-card/${admitCard.slug}`} />
+      </div>
+    </div>
   )
 }

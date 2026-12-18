@@ -12,7 +12,7 @@ interface ApplicationFloatingCTAProps {
  onApply: () => void
  /** Desktop floating card vs mobile bottom bar. */
  variant: "desktop" | "mobile"
- /** Main CTA text. Defaults to "Apply Now". */
+ /** Main CTA text. Defaults to "Apply now". */
  title?: string
  /** When set (PDF mode), CTA downloads from ChayanJobs origin end-to-end. */
  downloadUrl?: string | null
@@ -30,7 +30,7 @@ export function ApplicationFloatingCTA({
  sublabel,
  onApply,
  variant,
- title = "Apply Now",
+ title = "Apply now",
  downloadUrl,
  downloadFilename,
  onDownload,
@@ -46,7 +46,7 @@ export function ApplicationFloatingCTA({
 
  if (variant === "mobile") {
   return (
-   <div className="border-t border-rule bg-background px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+   <div className="border-t border-[var(--cj-border)] bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
     {isDownload ? (
      <a
       href={downloadUrl as string}
@@ -54,9 +54,7 @@ export function ApplicationFloatingCTA({
       onClick={onDownload}
       aria-label={`Download ${title} from ChayanJobs`}
       className={cn(
-       "flex h-12 w-full items-center justify-center gap-2 bg-ink text-base font-medium text-paper",
-       "transition-colors hover:bg-ink-2",
-       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick focus-visible:ring-offset-2",
+       "cj-btn cj-btn-primary !h-12 w-full !text-base",
        intro && "opacity-90"
       )}
      >
@@ -71,9 +69,7 @@ export function ApplicationFloatingCTA({
       onClick={onApply}
       aria-label={`${title} on ${hostname}`}
       className={cn(
-       "flex h-12 w-full items-center justify-center gap-2 bg-ink text-base font-medium text-paper",
-       "transition-colors hover:bg-ink-2",
-       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick focus-visible:ring-offset-2",
+       "cj-btn cj-btn-primary !h-12 w-full !text-base",
        intro && "opacity-90"
       )}
      >
@@ -81,7 +77,7 @@ export function ApplicationFloatingCTA({
       <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
      </a>
     )}
-    <p className="agate mt-1 flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
+    <p className="mt-1.5 flex items-center justify-center gap-1 text-xs text-muted-foreground">
      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
      {sublabel}, {hostname}
     </p>
@@ -97,17 +93,15 @@ export function ApplicationFloatingCTA({
     onClick={onDownload}
     aria-label={`Download ${title} from ChayanJobs`}
     className={cn(
-     "fixed bottom-5 right-5 z-40 hidden w-[200px] flex-col justify-center gap-0.5 bg-ink px-4 py-3 text-paper md:flex",
-     "transition-colors hover:bg-ink-2",
-     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick focus-visible:ring-offset-2",
+     "cj-btn-primary fixed bottom-5 right-5 z-40 hidden w-[220px] flex-col justify-center gap-0.5 rounded-full px-6 py-2.5 shadow-[0_12px_32px_-12px_rgb(30_25_20/0.5)] transition-colors md:flex",
      intro ? "opacity-90" : "opacity-100"
     )}
    >
-    <span className="flex items-center justify-between text-[15px] font-medium leading-tight">
+    <span className="flex items-center justify-between text-[15px] font-semibold leading-tight">
      {title}
      <Download className="h-5 w-5" aria-hidden="true" />
     </span>
-    <span className="text-[11px] font-normal leading-tight text-paper/70">{sublabel}</span>
+    <span className="text-xs font-normal leading-tight opacity-85">{sublabel}</span>
    </a>
   )
  }
@@ -120,17 +114,15 @@ export function ApplicationFloatingCTA({
    onClick={onApply}
    aria-label={`${title} on ${hostname}`}
    className={cn(
-    "fixed bottom-5 right-5 z-40 hidden w-[200px] flex-col justify-center gap-0.5 bg-ink px-4 py-3 text-paper md:flex",
-    "transition-colors hover:bg-ink-2",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brick focus-visible:ring-offset-2",
+    "cj-btn-primary fixed bottom-5 right-5 z-40 hidden w-[220px] flex-col justify-center gap-0.5 rounded-full px-6 py-2.5 shadow-[0_12px_32px_-12px_rgb(30_25_20/0.5)] transition-colors md:flex",
     intro ? "opacity-90" : "opacity-100"
    )}
   >
-   <span className="flex items-center justify-between text-[15px] font-medium leading-tight">
+   <span className="flex items-center justify-between text-[15px] font-semibold leading-tight">
     {title}
     <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
    </span>
-   <span className="text-[11px] font-normal leading-tight text-paper/70">{sublabel}</span>
+   <span className="text-xs font-normal leading-tight opacity-85">{sublabel}</span>
   </a>
  )
 }

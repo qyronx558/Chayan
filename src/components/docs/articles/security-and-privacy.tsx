@@ -34,23 +34,24 @@ export default function Body() {
 
       <DocSection id="two-step" title="Turn on two-step login">
         <p>
-          Two-step login (also called 2FA) means a stolen password is not enough. Signing in needs your password <em>and</em> a
-          6-digit code from an app on your phone.
+          Two-step login (also called 2FA) means a stolen password is not enough. Signing in needs your password or
+          Google account <em>and</em> a 6-digit code from an app on your phone.
         </p>
         <Steps>
           <Step title="Install an authenticator app">Google Authenticator, Microsoft Authenticator or Authy are all free.</Step>
           <Step title="Open Profile, then Security">
-            Go to <UiPath items={["Profile", "Security", "Authenticator app (TOTP)"]} /> and start the setup.
+            Go to <UiPath items={["Profile", "Security", "Two-step verification"]} /> and press Turn on.
           </Step>
           <Step title="Scan the QR code">In the app, tap add (+) and scan the code shown on screen.</Step>
-          <Step title="Enter the 6-digit code">Type the code the app shows to confirm. You will see “Two-factor authentication enabled”.</Step>
+          <Step title="Enter the 6-digit code">Type the code the app shows to confirm.</Step>
+          <Step title="Save your backup codes">You get 10 codes. Each one signs you in once if you lose your phone. Keep them somewhere safe.</Step>
         </Steps>
         <p>
-          To turn it off, use <UiPath items={["Disable 2FA"]} /> and confirm with a current code. Staff accounts must keep it on.
+          To turn it off, press <UiPath items={["Turn off"]} /> and confirm with a current code or a backup code. Staff accounts must keep it on.
         </p>
         <Callout tone="important">
-          Keep your authenticator app on a phone you control. If you change phones, move your accounts to the new phone before
-          wiping the old one.
+          Keep your authenticator app on a phone you control. If you change phones, press <strong>Change phone</strong> in
+          Security before wiping the old one.
         </Callout>
       </DocSection>
 
@@ -63,8 +64,8 @@ export default function Body() {
 
       <DocSection id="sessions" title="Where you are signed in">
         <p>
-          <strong>Active sessions</strong> lists the devices signed in to your account. Sign out any one you do not recognise,
-          or sign out all others at once. <strong>Recent sign-ins</strong> shows successful and failed attempts, so you can spot
+          <strong>Devices</strong> lists the devices signed in to your account. Sign out any one you do not recognise,
+          or sign out all others at once. <strong>Recent activity</strong> shows successful and failed attempts, so you can spot
           someone trying to get in.
         </p>
         <Callout tone="warning" title="See a sign-in that was not you?">

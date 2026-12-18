@@ -5,11 +5,13 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
+import { cleanTitle } from "@/lib/card-helpers"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import "@/app/landing.css"
 
 export const revalidate = 86400
 
@@ -72,46 +74,48 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
-      <BreadcrumbNav
-        segments={[
-          { label: "Answer Keys", href: "/answer-keys" },
-          { label: answerKey.title, href: `/answer-key/${answerKey.slug}` },
-        ]}
-        className="mb-6"
-      />
-      <SeoSummary entityType="ANSWER_KEY" entityId={answerKey.id} />
-<DocumentDetail
-        journey={journey}
-        kind="answer-key"
-        tracking={{ entityType: "ANSWER_KEY", entityId: answerKey.id }}
-        title={answerKey.title}
-        department={answerKey.department.name}
-        category={answerKey.category.name}
-        description={answerKey.description}
-        rows={[
-          { label: "Department", value: answerKey.department.name },
-          { label: "Category", value: answerKey.category.name },
-          { label: "Status", value: answerKey.status },
-        ]}
-        linkRows={answerKey.job ? [{ label: "Related Job", value: answerKey.job.title, href: `/apply/${answerKey.job.slug}` }] : []}
-        downloadUrl={answerKey.pdfUrl}
-        downloadLabel="Download Answer Key PDF"
-        viewerHref={`/answer-key/${answerKey.slug}/view`}
-        followJob={answerKey.job ? { jobId: answerKey.job.id } : null}
-        publishedAt={answerKey.createdAt.toISOString()}
-        relatedTitle="Related Answer Keys"
-        relatedItems={relatedKeys.map((rk) => ({
-          href: `/answer-key/${rk.slug}`,
-          title: rk.title,
-          department: rk.department.name,
-          meta: rk.status || null,
-        }))}
-      />
+    <div className="cj-home cj-soft text-foreground">
+      <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
+        <BreadcrumbNav
+          segments={[
+            { label: "Answer Keys", href: "/answer-keys" },
+            { label: cleanTitle(answerKey.title), href: `/answer-key/${answerKey.slug}` },
+          ]}
+          className="mb-5"
+        />
+        <SeoSummary entityType="ANSWER_KEY" entityId={answerKey.id} />
+        <DocumentDetail
+          journey={journey}
+          kind="answer-key"
+          tracking={{ entityType: "ANSWER_KEY", entityId: answerKey.id }}
+          title={answerKey.title}
+          department={answerKey.department.name}
+          category={answerKey.category.name}
+          description={answerKey.description}
+          rows={[
+            { label: "Department", value: answerKey.department.name },
+            { label: "Category", value: answerKey.category.name },
+            { label: "Status", value: answerKey.status },
+          ]}
+          linkRows={answerKey.job ? [{ label: "Related Job", value: answerKey.job.title, href: `/apply/${answerKey.job.slug}` }] : []}
+          downloadUrl={answerKey.pdfUrl}
+          downloadLabel="Download Answer Key PDF"
+          viewerHref={`/answer-key/${answerKey.slug}/view`}
+          followJob={answerKey.job ? { jobId: answerKey.job.id } : null}
+          publishedAt={answerKey.createdAt.toISOString()}
+          relatedTitle="Related Answer Keys"
+          relatedItems={relatedKeys.map((rk) => ({
+            href: `/answer-key/${rk.slug}`,
+            title: rk.title,
+            department: rk.department.name,
+            meta: rk.status || null,
+          }))}
+        />
 
-      <SeoFaq entityType="ANSWER_KEY" entityId={answerKey.id} />
-      <DiscussionSection postType="ANSWER_KEY" postId={answerKey.id} path={`/answer-key/${answerKey.slug}`} />
-</div>
+        <SeoFaq entityType="ANSWER_KEY" entityId={answerKey.id} />
+        <DiscussionSection postType="ANSWER_KEY" postId={answerKey.id} path={`/answer-key/${answerKey.slug}`} />
+      </div>
+    </div>
   )
 }

@@ -31,7 +31,7 @@ export function ThemeToggle() {
  return (
   <DropdownMenu>
    <DropdownMenuTrigger asChild>
-    <Button variant="ghost" size="icon" className="relative">
+    <Button variant="ghost" size="icon" className="relative rounded-full">
      <span className="transition-transform duration-200">
       {theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
      </span>

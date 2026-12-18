@@ -5,10 +5,12 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { formatDate, getBaseUrl, safeJsonLd } from "@/lib/utils"
+import { cleanTitle } from "@/lib/card-helpers"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import "@/app/landing.css"
 
 export const revalidate = 86400
 
@@ -69,53 +71,55 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
-      <BreadcrumbNav
-        segments={[
-          { label: "Admissions", href: "/admissions" },
-          { label: admission.title, href: `/admission/${admission.slug}` },
-        ]}
-        className="mb-6"
-      />
-      <SeoSummary entityType="ADMISSION" entityId={admission.id} />
-<DocumentDetail
-        kind="admission"
-        tracking={{ entityType: "ADMISSION", entityId: admission.id }}
-        title={admission.title}
-        department={admission.department.name}
-        category={admission.category.name}
-        description={admission.description}
-        rows={[
-          { label: "Start Date", value: admission.startDate ? formatDate(admission.startDate) : null },
-          { label: "Last Date", value: admission.lastDate ? formatDate(admission.lastDate) : null },
-          { label: "Application Fee", value: admission.applicationFee },
-          { label: "Department", value: admission.department.name },
-          { label: "Category", value: admission.category.name },
-          { label: "Status", value: admission.status },
-        ]}
-        downloadUrl={admission.pdfUrl}
-        downloadLabel="Download Notification PDF"
-        viewerHref={`/admission/${admission.slug}/view`}
-        countdownDate={admission.lastDate ? admission.lastDate.toISOString() : null}
-        countdownLabel="Last Date to Apply"
-        application={{ type: "admission", id: admission.id }}
-        primaryDate={admission.lastDate ? admission.lastDate.toISOString() : null}
-        primaryDateLabel="Last date to apply"
-        primaryDateMode="countdown"
-        windowStart={admission.startDate ? admission.startDate.toISOString() : null}
-        publishedAt={admission.createdAt.toISOString()}
-        relatedTitle="Related Admissions"
-        relatedItems={relatedAdmissions.map((ra) => ({
-          href: `/admission/${ra.slug}`,
-          title: ra.title,
-          department: ra.department.name,
-          meta: ra.lastDate ? `Last Date: ${formatDate(ra.lastDate)}` : null,
-        }))}
-      />
+    <div className="cj-home cj-soft text-foreground">
+      <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
+        <BreadcrumbNav
+          segments={[
+            { label: "Admissions", href: "/admissions" },
+            { label: cleanTitle(admission.title), href: `/admission/${admission.slug}` },
+          ]}
+          className="mb-5"
+        />
+        <SeoSummary entityType="ADMISSION" entityId={admission.id} />
+        <DocumentDetail
+          kind="admission"
+          tracking={{ entityType: "ADMISSION", entityId: admission.id }}
+          title={admission.title}
+          department={admission.department.name}
+          category={admission.category.name}
+          description={admission.description}
+          rows={[
+            { label: "Start Date", value: admission.startDate ? formatDate(admission.startDate) : null },
+            { label: "Last Date", value: admission.lastDate ? formatDate(admission.lastDate) : null },
+            { label: "Application Fee", value: admission.applicationFee },
+            { label: "Department", value: admission.department.name },
+            { label: "Category", value: admission.category.name },
+            { label: "Status", value: admission.status },
+          ]}
+          downloadUrl={admission.pdfUrl}
+          downloadLabel="Download Notification PDF"
+          viewerHref={`/admission/${admission.slug}/view`}
+          countdownDate={admission.lastDate ? admission.lastDate.toISOString() : null}
+          countdownLabel="Last Date to Apply"
+          application={{ type: "admission", id: admission.id }}
+          primaryDate={admission.lastDate ? admission.lastDate.toISOString() : null}
+          primaryDateLabel="Last date to apply"
+          primaryDateMode="countdown"
+          windowStart={admission.startDate ? admission.startDate.toISOString() : null}
+          publishedAt={admission.createdAt.toISOString()}
+          relatedTitle="Related Admissions"
+          relatedItems={relatedAdmissions.map((ra) => ({
+            href: `/admission/${ra.slug}`,
+            title: ra.title,
+            department: ra.department.name,
+            meta: ra.lastDate ? `Last Date: ${formatDate(ra.lastDate)}` : null,
+          }))}
+        />
 
-      <SeoFaq entityType="ADMISSION" entityId={admission.id} />
-      <DiscussionSection postType="ADMISSION" postId={admission.id} path={`/admission/${admission.slug}`} />
-</div>
+        <SeoFaq entityType="ADMISSION" entityId={admission.id} />
+        <DiscussionSection postType="ADMISSION" postId={admission.id} path={`/admission/${admission.slug}`} />
+      </div>
+    </div>
   )
 }

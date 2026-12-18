@@ -7,8 +7,9 @@ import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { ConditionalChrome } from "@/components/layout/ConditionalChrome"
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin"
-import { SpotlightTour } from "@/components/onboarding/SpotlightTour"
+import { ProductTour } from "@/components/onboarding/ProductTour"
 import { ActivityTracker } from "@/components/layout/ActivityTracker"
+import { TextSize } from "@/components/layout/TextSize"
 import { Tracker } from "@/components/analytics/Tracker"
 import { ExternalLinkInterceptor } from "@/components/shared/ExternalLinkInterceptor"
 import { CookieConsent } from "@/components/layout/CookieConsent"
@@ -145,8 +146,9 @@ export default function RootLayout({
             {children}
           </ConditionalChrome>
           <HideOnAdmin>
-            <SpotlightTour />
+            <ProductTour />
           </HideOnAdmin>
+          <TextSize />
           <ActivityTracker />
           <ExternalLinkInterceptor />
           <Suspense fallback={null}>

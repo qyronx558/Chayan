@@ -160,7 +160,7 @@ export function SearchBar({
           <Search className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-focus-within:text-[var(--hs-trust)]" aria-hidden />
           <Input
             type="text"
-            placeholder="Search jobs, results, admit cards, exams..."
+            placeholder="What are you looking for?"
             value={searchQuery}
             onChange={(e) => handleChange(e.target.value)}
             onFocus={() => setFocused(true)}

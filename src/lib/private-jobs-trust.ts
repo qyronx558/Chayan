@@ -89,6 +89,17 @@ export interface PrepQuestion {
   hint: string
 }
 
+/** Degrees, seniority and licences the text matcher picks up; "How have you used X?" makes no sense for them. */
+const NOT_A_PRACTICAL_SKILL = /^(.|BE|ME|B\.Tech|M\.Tech|BCA|MCA|MBA|B\.Sc|M\.Sc|PhD|Bachelor|Master|Diploma|(Post )?Graduate|Fresher|Entry Level|Junior|Senior|Lead|Architect|Manager|Driving)$/i
+
+/** Skills named in the text as whole words ("Go" is not in "good"). */
+function practicalSkills(text: string): string[] {
+  return extractSkills(text).filter((skill) => {
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    return !NOT_A_PRACTICAL_SKILL.test(skill) && new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i").test(text)
+  })
+}
+
 /** Build interview prep from JD text only - keyword-triggered, never hallucinated company facts. */
 export function buildPrepKit(opts: {
   title: string
@@ -98,7 +109,9 @@ export function buildPrepKit(opts: {
   experience?: string | null
 }): { questions: PrepQuestion[]; checklist: string[]; docs: string[] } {
   const text = `${opts.title} ${opts.description || ""} ${opts.category || ""}`.toLowerCase()
-  const skills = (opts.skills && opts.skills.length > 0 ? opts.skills : extractSkills(`${opts.title} ${opts.description || ""}`)).slice(0, 8)
+  const skills = (opts.skills && opts.skills.length > 0 ? opts.skills : practicalSkills(`${opts.title} ${opts.description || ""}`)).slice(0, 8)
+  // Company blurbs mention "talent" and "hr" in every posting, so hiring questions look at the role only.
+  const role = `${opts.title} ${opts.category || ""}`
   const questions: PrepQuestion[] = []
 
   questions.push({ q: `Walk me through your experience relevant to "${opts.title}"`, hint: "2-min story: role → action → measurable result" })
@@ -109,7 +122,7 @@ export function buildPrepKit(opts: {
   if (/support|service|bpo|voice|non-voice/i.test(text)) questions.push({ q: "How do you handle an angry customer while meeting SLAs?", hint: "Listen → acknowledge → resolve → document, with CSAT example" })
   if (/data|analyst|excel|sql|power bi/i.test(text)) questions.push({ q: "Describe a dashboard/report you built that changed a decision.", hint: "Source → cleaning → metric → business impact" })
   if (/developer|engineer|react|node|python|java/i.test(text)) questions.push({ q: "Explain your toughest bug and how you debugged it.", hint: "Repro → hypothesis → fix → test you added" })
-  if (/hr|recruit|talent/i.test(text)) questions.push({ q: "How do you source and close a hard-to-fill role?", hint: "Channels → screening rubric → offer-follow-up" })
+  if (/\b(hr|human resources|recruit\w*|talent acquisition)\b/i.test(role)) questions.push({ q: "How do you source and close a hard-to-fill role?", hint: "Channels → screening rubric → offer-follow-up" })
   if (/marketing|seo|social|content/i.test(text)) questions.push({ q: "Which campaign moved a metric, and by how much?", hint: "Channel → creative → CAC/CTR/conversion delta" })
   if (/walk.?in|interview.*venue/i.test(text)) questions.push({ q: "What will you carry and ask at the walk-in?", hint: "Resume copies + ID + questions on shift, growth, probation" })
   questions.push({ q: "What is your salary expectation and notice period?", hint: "Give range from listing; confirm joining date" })

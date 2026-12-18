@@ -14,6 +14,8 @@ const STORAGE_KEY = "cj-join-fab-dismissed"
  * nav. Dismissible; the choice is remembered. Steps aside on pages that pin
  * their own bottom action bar (those pages show the community card in the rail).
  */
+const AUTH_PAGES = /^\/(login|register|forgot-password|reset-password|unsubscribe)(\/|$)/
+
 export function JoinCommunityFab() {
  const pathname = usePathname() || "/"
  /* Hidden until mounted so server HTML and first client render match. */
@@ -27,7 +29,8 @@ export function JoinCommunityFab() {
   }
  }, [])
 
- if (!visible || hasOwnBottomBar(pathname)) return null
+ // Sign-in and account forms need the whole screen.
+ if (!visible || hasOwnBottomBar(pathname) || AUTH_PAGES.test(pathname)) return null
 
  const dismiss = () => {
   setVisible(false)
@@ -39,7 +42,7 @@ export function JoinCommunityFab() {
  }
 
  return (
-  <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-30 flex items-center gap-1.5 rounded-full border border-rule-2 bg-background/95 py-1.5 pl-3 pr-1 shadow-lg backdrop-blur md:hidden print:hidden">
+  <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-30 flex items-center gap-1.5 rounded-full border border-rule/70 bg-background py-1.5 font-[family-name:var(--font-outlier)] shadow-[0_8px_24px_-12px_rgb(30_25_20/.35)] pl-3 pr-1 md:hidden print:hidden">
    <span className="mr-0.5 text-[11px] font-semibold text-foreground">Join</span>
    {communityLinks.map(({ key }) => (
     <BrandIconLink key={key} k={key} size="sm" />

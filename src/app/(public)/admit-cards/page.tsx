@@ -1,8 +1,10 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
+import { UpdateListingFallback } from "@/components/updates/UpdateListing"
 import { renderVersion } from "@/lib/data-version"
 import { AdmitCardsClient } from "./admit-cards-client"
+import "@/app/landing.css"
 
 export const metadata: Metadata = {
   title: "Admit Cards",
@@ -16,7 +18,7 @@ export const revalidate = 86400
 export default function AdmitCardsPage() {
   return (
     <DataVersionProvider version={renderVersion()}>
-      <Suspense fallback={<div className="container mx-auto max-w-7xl px-4 py-8 text-muted-foreground">Loading admit cards…</div>}>
+      <Suspense fallback={<UpdateListingFallback title="Admit cards" />}>
         <AdmitCardsClient />
       </Suspense>
     </DataVersionProvider>

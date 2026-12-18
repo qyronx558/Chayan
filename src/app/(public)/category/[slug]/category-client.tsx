@@ -1,20 +1,18 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
-import { motion } from "framer-motion"
-import { Search, AlertCircle, X, ArrowLeft } from "lucide-react"
 import Link from "next/link"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { JobCard, JobCardSkeleton } from "@/components/home/JobCard"
+import { Search, SearchX, TriangleAlert, X } from "lucide-react"
+import { GovJobRow, type GovListJob } from "@/components/jobs/GovJobRow"
+import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
+import { ListMessage } from "@/components/listing/ListMessage"
+import { PrivateJobRowSkeleton } from "@/components/private/PrivateJobRow"
 import {
  useInfiniteScroll,
  appendUnique,
  PUBLIC_INFINITE_LIMIT as LIMIT,
 } from "@/hooks/useInfiniteScroll"
 import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
-import { jobLocationLabel } from "@/lib/locations"
 import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
 
 interface CategoryInfo {
@@ -24,25 +22,10 @@ interface CategoryInfo {
  jobCount: number
 }
 
-interface JobData {
- id: string
- title: string
- slug: string
- department: { id: string; name: string; slug: string }
- category: { id: string; name: string; slug: string }
- jobLevel?: "CENTRAL" | "STATE" | "DISTRICT"
- state: { id: string; name: string; slug: string } | null
- district?: { id: string; name: string; slug: string } | null
- location: string | null
- totalVacancies: number | null
- lastDate: string | null
- salary: string | null
- status: "ACTIVE" | "EXPIRED" | "UPCOMING"
-}
-
 export function CategoryClient({ category }: { category: CategoryInfo }) {
  const dataVersion = useDataVersion()
- const [jobs, setJobs] = useState<JobData[]>([])
+ const [jobs, setJobs] = useState<GovListJob[]>([])
+ const [nowMs] = useState(() => Date.now())
  const [total, setTotal] = useState(0)
  const [hasMore, setHasMore] = useState(false)
  const [loading, setLoading] = useState(true)
@@ -130,123 +113,89 @@ export function CategoryClient({ category }: { category: CategoryInfo }) {
  })
 
  return (
-  <div className="container mx-auto max-w-7xl px-4 py-8">
-   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-    <div className="mb-6">
-     <Button asChild variant="ghost" size="sm" className="mb-4">
-      <Link href="/jobs">
-       <ArrowLeft className="mr-2 h-4 w-4" />
-       All Jobs
-      </Link>
-     </Button>
-     <h1 className="mb-2 text-3xl font-bold text-foreground">{category.name} Jobs</h1>
-     <p className="text-muted-foreground">
-      {category.jobCount} job{category.jobCount !== 1 ? "s" : ""} available in {category.name} category
-     </p>
+  <div className="cj-home cj-soft text-foreground">
+   <div className="cj-container pb-16 pt-5 sm:pt-8">
+    <BreadcrumbNav className="mb-5" segments={[{ label: "Jobs", href: "/jobs" }, { label: category.name, href: `/category/${category.slug}` }]} />
+    <h1 className="cj-title">{category.name} jobs</h1>
+
+    <div className="cj-card mt-5 flex h-12 max-w-2xl items-center gap-2.5 !rounded-full pl-5 pr-1.5 transition-colors focus-within:!border-foreground">
+     <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+     <input
+      type="text"
+      enterKeyHint="search"
+      autoComplete="off"
+      aria-label={`Search ${category.name} jobs`}
+      placeholder={`Search ${category.name} jobs`}
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+     />
+     {search && (
+      <button type="button" onClick={() => setSearch("")} className="cj-icon-btn" aria-label="Clear search">
+       <X className="h-4 w-4" aria-hidden />
+      </button>
+     )}
     </div>
 
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-     <div className="relative flex-1 max-w-md">
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-       placeholder="Search jobs..."
-       value={search}
-       onChange={(e) => { setSearch(e.target.value) }}
-       className="pl-10 pr-10"
-      />
-      {search && (
-       <button
-        type="button"
-        onClick={() => { setSearch("") }}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
-       >
-        <X className="h-4 w-4" />
-       </button>
-      )}
-     </div>
-    </div>
+    <p className="mb-3 mt-6 text-muted-foreground" role="status">
+     {loading ? (
+      "Loading jobs"
+     ) : (
+      <>
+       <span className="font-semibold tabular-nums text-foreground">{total.toLocaleString("en-IN")}</span> {total === 1 ? "job" : "jobs"}
+      </>
+     )}
+    </p>
 
     {loading ? (
-     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: LIMIT }).map((_, i) => (
-       <JobCardSkeleton key={i} />
+     <div className="grid gap-3 md:grid-cols-2">
+      {Array.from({ length: 6 }).map((_, i) => (
+       <PrivateJobRowSkeleton key={i} />
       ))}
      </div>
     ) : error ? (
-     <Card>
-      <CardContent className="flex flex-col items-center py-16">
-       <AlertCircle className="mb-4 h-12 w-12 text-brick" />
-       <h3 className="mb-2 text-lg font-semibold text-foreground">Something went wrong</h3>
-       <p className="mb-4 text-sm text-muted-foreground">{error}</p>
-       <Button onClick={retryInitial}>Try Again</Button>
-      </CardContent>
-     </Card>
+     <ListMessage icon={TriangleAlert} title="We couldn't load the jobs" text={error}>
+      <button type="button" onClick={retryInitial} className="cj-btn cj-btn-primary">
+       Try again
+      </button>
+     </ListMessage>
     ) : jobs.length === 0 ? (
-     <Card>
-      <CardContent className="flex flex-col items-center py-16">
-       <Search className="mb-4 h-12 w-12 text-muted-foreground" />
-       <h3 className="mb-2 text-lg font-semibold text-foreground">No jobs found</h3>
-       <p className="mb-4 text-sm text-muted-foreground">
-        {search ? "Try adjusting your search." : `No ${category.name} jobs available right now. Check back later.`}
-       </p>
-       {search && (
-        <Button variant="outline" onClick={() => { setSearch("") }}>
-         Clear Search
-        </Button>
-       )}
-      </CardContent>
-     </Card>
+     <ListMessage icon={SearchX} title="No jobs found" text={search ? "Try a shorter or different search." : `There are no ${category.name} jobs right now. Please check again later.`}>
+      {search ? (
+       <button type="button" onClick={() => setSearch("")} className="cj-btn cj-btn-primary">
+        Clear search
+       </button>
+      ) : (
+       <Link href="/jobs" className="cj-btn cj-btn-primary">
+        See all government jobs
+       </Link>
+      )}
+     </ListMessage>
     ) : (
      <>
-      <div className="mb-4 text-sm text-muted-foreground">
-       Showing {jobs.length} of {total} jobs
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-3 md:grid-cols-2" aria-label={`${category.name} jobs`}>
        {jobs.map((job) => (
-        <motion.div
-         key={job.id}
-         initial={{ opacity: 0, y: 24 }}
-         whileInView={{ opacity: 1, y: 0 }}
-         viewport={{ once: true, margin: "-40px" }}
-         transition={{ duration: 0.35 }}
-        >
-         <JobCard
-          id={job.id}
-          title={job.title}
-          department={job.department.name}
-          departmentSlug={job.department.slug}
-          location={job.location || job.state?.name}
-          locationLabel={jobLocationLabel(job)}
-          totalVacancies={job.totalVacancies}
-          lastDateToApply={job.lastDate}
-          salary={job.salary}
-          status={job.status}
-          slug={job.slug}
-         />
-        </motion.div>
+        <li key={job.id} className="min-w-0">
+         <GovJobRow job={job} nowMs={nowMs} />
+        </li>
        ))}
+      </ul>
+      <div className="[&_button]:rounded-full [&_button]:border">
+       <InfiniteListFooter
+        sentinelRef={sentinelRef}
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+        loadMoreError={loadMoreError}
+        onLoadMore={loadMore}
+        onRetry={loadMore}
+        loadedCount={jobs.length}
+        total={total}
+        label="jobs"
+       />
       </div>
-      {loadingMore && (
-       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-         <JobCardSkeleton key={i} />
-        ))}
-       </div>
-      )}
-      <InfiniteListFooter
-       sentinelRef={sentinelRef}
-       hasMore={hasMore}
-       loadingMore={loadingMore}
-       loadMoreError={loadMoreError}
-       onLoadMore={loadMore}
-       onRetry={loadMore}
-       loadedCount={jobs.length}
-       total={total}
-       label="jobs"
-      />
      </>
     )}
-   </motion.div>
+   </div>
   </div>
  )
 }

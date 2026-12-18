@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import type { ComponentType } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { LogoMark } from "@/components/layout/LogoSmall"
 import { cn } from "@/lib/utils"
 
 interface ApplicationToolRailProps {
@@ -45,8 +46,8 @@ function RailButton({
  expanded: boolean
 }) {
  const className = expanded
-  ? "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-muted-foreground dark:hover:bg-ink dark:hover:text-paper"
-  : "flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-muted-foreground dark:hover:bg-ink dark:hover:text-paper"
+  ? "flex h-11 w-full items-center gap-3 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--cj-surface-2)] hover:text-foreground"
+  : "cj-icon-btn"
 
  const inner = (
   <>
@@ -125,39 +126,23 @@ export function ApplicationToolRail({
   <nav
    aria-label="Application tools"
    className={cn(
-    "flex shrink-0 flex-col border-r border-rule bg-background py-2 transition-[width] duration-200 ease-in-out dark:border-ink dark:bg-paper",
+    "flex shrink-0 flex-col border-r border-[var(--cj-border)] bg-background py-2 transition-[width] duration-200 ease-in-out",
     expanded ? "w-[208px] px-2" : "w-[68px] items-center"
    )}
   >
    <Link
     href="/"
-    aria-label="ChayanJobsJobs home"
-    title="ChayanJobsJobs"
+    aria-label="ChayanJobs home"
+    title="ChayanJobs"
     className={cn(
-     "mb-1 flex h-11 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule",
+     "mb-2 flex h-11 items-center rounded-full",
      expanded ? "gap-2.5 px-2" : "w-11 justify-center"
     )}
    >
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-3">
-     <svg viewBox="0 0 80 80" className="h-5 w-5" aria-hidden="true">
-      <path
-       d="M20 48 L30 58 L55 28"
-       fill="none"
-       stroke="white"
-       strokeWidth="8"
-       strokeLinecap="round"
-       strokeLinejoin="round"
-      />
-     </svg>
-    </span>
+    <LogoMark className="h-7 w-7" />
     {expanded ? (
-     <span className="min-w-0 leading-tight">
-      <span className="block truncate text-base font-bold text-foreground dark:text-paper">
-       ChayanJobs
-      </span>
-      <span className="-mt-0.5 block truncate text-[10px] font-medium text-muted-foreground dark:text-muted-foreground">
-       select right. serve right.
-      </span>
+     <span className="truncate text-lg font-bold leading-none tracking-[-0.02em] text-foreground">
+      Chayan<span className="text-brick">Jobs</span>
      </span>
     ) : null}
    </Link>
@@ -174,7 +159,7 @@ export function ApplicationToolRail({
       type="button"
       onClick={onToggleCollapse}
       aria-label="Collapse toolbar"
-      className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:hover:bg-ink dark:hover:text-paper"
+      className="flex h-11 w-full items-center gap-3 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--cj-surface-2)] hover:text-foreground"
      >
       <ChevronsLeft className={iconClass} aria-hidden="true" />
       <span className="truncate">Collapse</span>
@@ -186,7 +171,7 @@ export function ApplicationToolRail({
         type="button"
         onClick={onToggleCollapse}
         aria-label="Expand toolbar"
-        className="flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:hover:bg-ink dark:hover:text-paper"
+        className="cj-icon-btn"
        >
         <ChevronsRight className={iconClass} aria-hidden="true" />
        </button>

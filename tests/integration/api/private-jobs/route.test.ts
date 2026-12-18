@@ -67,6 +67,13 @@ describe("GET /api/private-jobs (public)", () => {
     expect(prismaMock.privateJob.findMany.mock.calls[1][0].where.status).toBeUndefined()
   })
 
+  it("filters by minimum trust score only when asked", async () => {
+    await LIST(req("/api/private-jobs?minTrust=50"))
+    expect(prismaMock.privateJob.findMany.mock.calls[0][0].where.trustScore).toEqual({ gte: 50 })
+    await LIST(req("/api/private-jobs"))
+    expect(prismaMock.privateJob.findMany.mock.calls[1][0].where.trustScore).toBeUndefined()
+  })
+
   it("adds the experience filter without dropping other AND conditions", async () => {
     await LIST(req("/api/private-jobs?exp=3"))
     const where = prismaMock.privateJob.findMany.mock.calls[0][0].where

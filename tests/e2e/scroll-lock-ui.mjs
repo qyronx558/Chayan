@@ -10,7 +10,7 @@ try {
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     await page.addInitScript(() => {
-      for (const key of ["ChayanJobs_welcomed", "ChayanJobs_tour_v2_home_seen"]) {
+      for (const key of ["ChayanJobs_welcomed", "ChayanJobs_tour_v2_home_seen", "ChayanJobs_tour_v3_seen", "ChayanJobs_tour_v4_seen"]) {
         localStorage.setItem(key, "true")
       }
       localStorage.setItem("ChayanJobs-cookie-consent", "accepted")

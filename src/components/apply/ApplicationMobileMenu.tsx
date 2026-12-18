@@ -42,12 +42,12 @@ export function ApplicationMobileMenu({
     <button
      type="button"
      aria-label="More options"
-     className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule dark:text-muted-foreground dark:hover:bg-ink dark:hover:text-paper"
+     className="cj-icon-btn !h-10 !w-10"
     >
      <MoreVertical className="h-5 w-5" />
     </button>
    </DropdownMenuTrigger>
-   <DropdownMenuContent align="end" className="w-56">
+   <DropdownMenuContent align="end" className="w-60 rounded-[16px] border-rule/70 p-1.5 font-[family-name:var(--font-outlier)] [&_[role=menuitem]]:min-h-11 [&_[role=menuitem]]:rounded-[10px]">
     <DropdownMenuItem onSelect={onInfo}>
      <Info className="mr-2 h-4 w-4" />
      Job details

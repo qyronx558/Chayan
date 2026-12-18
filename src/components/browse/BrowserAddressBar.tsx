@@ -108,11 +108,11 @@ export function BrowserAddressBar({
  }
 
  const navBtn =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule disabled:pointer-events-none disabled:opacity-35"
+  "cj-icon-btn !h-9 !w-9 disabled:pointer-events-none disabled:opacity-35"
 
  return (
-  <div className="w-full shrink-0 border-b border-rule bg-background px-2 py-1.5 sm:px-3 dark:border-ink dark:bg-paper">
-   <div className="flex items-center gap-1.5">
+  <div className="w-full shrink-0 border-b border-[var(--cj-border)] bg-background px-2 py-1.5 sm:px-3">
+   <div className="flex items-center gap-0.5 sm:gap-1.5">
     {/* Chrome order: Back, Forward, Reload, then the address field. */}
     {canGoBack || !backHref ? (
      <button type="button" onClick={onBack} disabled={!canGoBack} aria-label="Back" title="Back (Alt+Left)" className={navBtn}>
@@ -133,13 +133,13 @@ export function BrowserAddressBar({
     {focus && title ? (
      <span className="hidden max-w-[22%] shrink-0 truncate text-[13px] font-semibold text-foreground xl:inline" title={title}>{title}</span>
     ) : null}
-    <span className="hidden shrink-0 items-center gap-1 rounded-full bg-paper-3 px-2 py-1 font-mono text-[11px] font-medium text-foreground sm:inline-flex dark:bg-paper-3 dark:text-foreground">
+    <span className="cj-badge !hidden !h-8 shrink-0 gap-1 sm:!inline-flex">
      <Lock className="h-3 w-3" aria-hidden="true" />
      {hostname}
     </span>
 
     <form
-     className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-rule bg-paper-2 px-2.5 py-0 focus-within:border-rule focus-within:bg-background focus-within:ring-1 focus-within:ring-rule dark:border-ink dark:bg-ink dark:focus-within:bg-ink"
+     className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--cj-border-strong)] bg-[var(--cj-surface)] px-3.5 py-0 transition-colors focus-within:border-foreground"
      onSubmit={(e) => { e.preventDefault(); submit(value) }}
      role="search"
     >
@@ -155,46 +155,46 @@ export function BrowserAddressBar({
       enterKeyHint="go"
       autoComplete="off"
       spellCheck={false}
-      className="h-8 min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground dark:text-paper dark:placeholder:text-muted-foreground"
+      className="h-9 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
      />
      {value ? (
       <button
        type="button"
        aria-label="Clear search"
        onClick={() => { setValue(""); setError(null); inputRef.current?.focus() }}
-       className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground"
+       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
       >
        <X className="h-3.5 w-3.5" />
       </button>
      ) : null}
      {loading ? (
-      <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-rule border-t-emerald-600" aria-hidden="true" />
+      <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-rule !border-t-foreground" aria-hidden="true" />
      ) : null}
     </form>
 
     {downloadUrl ? (
-     <a href={downloadUrl} download={downloadFilename || "document.pdf"} onClick={onDownload} title="Download PDF" aria-label="Download PDF" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-foreground px-2.5 text-xs font-semibold text-background transition-colors hover:bg-brick hover:text-brick-ink">
+     <a href={downloadUrl} download={downloadFilename || "document.pdf"} onClick={onDownload} title="Download PDF" aria-label="Download PDF" className="cj-btn cj-btn-primary !h-9 shrink-0 !px-3.5 !text-[13px]">
       <Download className="h-3.5 w-3.5" /><span className="hidden sm:inline">Download</span>
      </a>
     ) : null}
     {openUrl ? (
-     <a href={openUrl} target="_blank" rel="noopener noreferrer" title="Open original in a new tab" aria-label="Open original in a new tab" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground">
+     <a href={openUrl} target="_blank" rel="noopener noreferrer" title="Open original in a new tab" aria-label="Open original in a new tab" className="cj-icon-btn !h-9 !w-9">
       <ExternalLink className="h-4 w-4" />
      </a>
     ) : null}
     {onFullscreen ? (
-     <button type="button" onClick={onFullscreen} title="Screen fullscreen" aria-label="Toggle screen fullscreen" className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground sm:flex">
+     <button type="button" onClick={onFullscreen} title="Screen fullscreen" aria-label="Toggle screen fullscreen" className="cj-icon-btn !hidden !h-9 !w-9 sm:!inline-flex">
       <Expand className="h-4 w-4" />
      </button>
     ) : null}
     {onToggleFocus ? (
-     <button type="button" onClick={onToggleFocus} title={focus ? "Show toolbars (F)" : "Focus mode: maximise page (F)"} aria-label="Toggle focus mode" aria-pressed={!!focus} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-paper-3 hover:text-foreground">
+     <button type="button" onClick={onToggleFocus} title={focus ? "Show toolbars (F)" : "Focus mode: maximise page (F)"} aria-label="Toggle focus mode" aria-pressed={!!focus} className="cj-icon-btn !h-9 !w-9">
       {focus ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
      </button>
     ) : null}
    </div>
    {error ? (
-    <p role="alert" className="mt-1 px-1 text-[11px] font-medium text-brick dark:text-brick">{error}</p>
+    <p role="alert" className="mt-1 px-3 text-[13px] font-medium text-brick">{error}</p>
    ) : null}
   </div>
  )

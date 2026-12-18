@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ageOn, buildStrengthSteps, interestRank, journeySentence, lakhsFromRupees, normalizeProfileResponse, rupeesFromLakhs } from "@/lib/profile"
+import { ageOn, buildStrengthSteps, focusSides, interestRank, interestsFor, jobFocus, lakhsFromRupees, normalizeProfileResponse, rupeesFromLakhs } from "@/lib/profile"
 import { profileUpdateSchema } from "@/lib/profile-schemas"
 
 const base = { email: "a@b.co", id: "u1", name: "Asha Rao" }
@@ -24,14 +24,28 @@ describe("career paths", () => {
     expect(interestRank(null)).toBeGreaterThan(interestRank("paused"))
   })
 
-  it("describes the journey without favouring either road", () => {
-    expect(journeySentence("active", "active")).toMatch(/both/)
-    expect(journeySentence(null, null)).toMatch(/both roads open/i)
-    expect(journeySentence("paused", "active")).toBe("Focused on company jobs.")
-    expect(journeySentence("active", "paused")).toBe("Focused on the government road.")
+  it("reads and stores what the member looks for", () => {
+    expect(jobFocus({ govInterest: null, privateInterest: null })).toBeNull()
+    expect(jobFocus({ govInterest: "paused", privateInterest: "paused" })).toBeNull()
+    expect(jobFocus({ govInterest: "open", privateInterest: null })).toBe("both")
+    for (const focus of ["government", "private", "both"] as const) expect(jobFocus(interestsFor(focus))).toBe(focus)
   })
 
-  it("gives members one strength step per road", () => {
+  it("shows both sides until the member picks one, leaning side first", () => {
+    expect(focusSides({ govInterest: null, privateInterest: null })).toEqual(["government", "private"])
+    expect(focusSides({ govInterest: "open", privateInterest: "active" })).toEqual(["private", "government"])
+    expect(focusSides(interestsFor("private"))).toEqual(["private"])
+  })
+
+  it("never asks a government candidate for private job details", () => {
+    const p = normalizeProfileResponse({ ...base, ...interestsFor("government") })!
+    const keys = buildStrengthSteps(p, { applications: 0, bookmarks: 0, comments: 0 }).map((s) => s.key)
+    expect(keys).toContain("gov-path")
+    expect(keys).not.toContain("private-path")
+    expect(keys).not.toContain("resume")
+  })
+
+  it("gives members one strength step per kind of job", () => {
     const p = normalizeProfileResponse({ ...base, qualification: "Graduate", preferredStates: ["Bihar"], experienceYears: 0, skills: ["Excel"] })!
     const steps = buildStrengthSteps(p, { applications: 0, privateApplications: 1, bookmarks: 0, comments: 0 })
     const byKey = Object.fromEntries(steps.map((s) => [s.key, s.done]))

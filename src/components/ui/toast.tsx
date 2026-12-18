@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { X } from "lucide-react"
+import { CircleAlert, CircleCheck, Info, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type ToastVariant = "default" | "destructive" | "success"
@@ -75,42 +75,52 @@ function useToast() {
  }
 }
 
-const variantStyles: Record<ToastVariant, string> = {
- default: "border-rule bg-background text-foreground",
- destructive: "border-brick bg-paper-2 text-brick",
- success: "border-rule bg-paper-3 text-foreground",
+const variantIcons: Record<ToastVariant, { icon: typeof Info; color: string }> = {
+ default: { icon: Info, color: "text-muted-foreground" },
+ destructive: { icon: CircleAlert, color: "text-brick" },
+ success: { icon: CircleCheck, color: "text-ap-good" },
 }
 
 function Toaster() {
  const { toasts, dismiss } = useToast()
 
  return (
-  <div data-toaster className="fixed bottom-0 right-0 z-[100] flex max-h-screen w-full flex-col-reverse gap-2 p-4 sm:max-w-[420px]">
-   {toasts.map((t) => (
-    <div
-     key={t.id}
-     className={cn(
-      "pointer-events-auto flex items-center justify-between gap-2 rounded-md border px-4 py-3 transition-all animate-in slide-in-from-bottom-2",
-      variantStyles[t.variant]
-     )}
-    >
-     <p className="flex-1 text-sm">{t.message}</p>
-     {t.action && (
-      <button
-       onClick={() => { t.action?.onClick(); dismiss(t.id) }}
-       className="shrink-0 rounded-md bg-paper-3 px-2.5 py-1 text-xs font-semibold text-paper transition-colors hover:bg-paper-3"
-      >
-       {t.action.label}
-      </button>
-     )}
-     <button
-      onClick={() => dismiss(t.id)}
-      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm opacity-60 transition-opacity hover:opacity-100"
+  <div
+   data-toaster
+   role="status"
+   aria-live="polite"
+   style={{ fontFamily: "var(--font-outlier)" }}
+   className="pointer-events-none fixed bottom-0 right-0 z-[100] flex max-h-screen w-full flex-col-reverse gap-2 p-4 sm:max-w-[420px]"
+  >
+   {toasts.map((t) => {
+    const { icon: Icon, color } = variantIcons[t.variant]
+    return (
+     <div
+      key={t.id}
+      className="pointer-events-auto flex items-center gap-3 rounded-[16px] border border-rule bg-background py-1.5 pl-4 pr-1.5 text-foreground shadow-[0_16px_40px_-12px_rgb(0_0_0/.35)] animate-in slide-in-from-bottom-2"
      >
-      <X className="h-3 w-3" />
-     </button>
-    </div>
-   ))}
+      <Icon className={cn("h-5 w-5 shrink-0", color)} aria-hidden />
+      <p className="min-w-0 flex-1 break-words py-2 text-sm font-medium">{t.message}</p>
+      {t.action && (
+       <button
+        type="button"
+        onClick={() => { t.action?.onClick(); dismiss(t.id) }}
+        className="h-9 shrink-0 rounded-full bg-foreground px-4 text-sm font-semibold text-background"
+       >
+        {t.action.label}
+       </button>
+      )}
+      <button
+       type="button"
+       onClick={() => dismiss(t.id)}
+       aria-label="Close message"
+       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+      >
+       <X className="h-4 w-4" aria-hidden />
+      </button>
+     </div>
+    )
+   })}
   </div>
  )
 }

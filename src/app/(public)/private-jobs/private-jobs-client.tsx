@@ -1,18 +1,23 @@
 "use client"
 
-import { AirmailHero, AirmailJobRow, AirmailRowSkeleton, OpenedLetter, SafeLetter } from "./airmail"
-import { DeskListing } from "@/components/desk/DeskKit"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useSearchParams } from "next/navigation"
+import { ClipboardCheck, Loader2, Plus, SearchX, ShieldCheck, TriangleAlert } from "lucide-react"
 import { filterValidItems } from "@/lib/card-helpers"
-import { PrivateJobPreview, PrivateJobPreviewEmpty } from "@/components/private/PrivateJobPreview"
-import type { ListJob } from "@/components/private/job-list-utils"
-import { PrivateJobsPulse, PrivateJobsTrending, type DiscoverActive, type DiscoverPick } from "@/components/private/PrivateJobsDiscover"
-import { ListingToolbar } from "@/components/listing/ListingToolbar"
-import type { ActiveFilterChip, FilterControl, FilterOption, QuickFilter, SortOption } from "@/components/listing/types"
+import { PrivateJobPreview } from "@/components/private/PrivateJobPreview"
+import { PrivateJobRow, PrivateJobRowSkeleton } from "@/components/private/PrivateJobRow"
+import { ActiveFilters, ListFilterBar, ListSearchBar, LocationField, PillSelect } from "@/components/listing/ListFilters"
+import { ListMessage } from "@/components/listing/ListMessage"
+import { HiringNow, useHighlights } from "@/components/private/PrivateJobsDiscover"
+import { TrustGuide } from "@/components/private/trust"
+import { JOB_TYPE_LABEL, WORK_MODE_LABEL, type ListJob } from "@/components/private/job-list-utils"
+import { useAppliedJobs } from "@/lib/private-jobs/applied-store"
+import type { ActiveFilterChip, FilterControl, FilterOption, QuickFilter } from "@/components/listing/types"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { useListingQuerySync } from "@/hooks/useListingQuerySync"
+import { useSplitList } from "@/hooks/useSplitList"
 import { countryName } from "@/lib/private-jobs/geo"
 import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 
@@ -25,6 +30,8 @@ interface Company {
 
 /** List rows carry everything the preview pane needs, so selecting a job costs no request. */
 type PrivateJobData = ListJob
+
+const rowId = (job: PrivateJobData) => `pj-${job.id}`
 
 interface PrivateFilters {
   companies: Company[]
@@ -42,17 +49,18 @@ interface PrivateJobsPreset {
   walkin?: string
 }
 
-const typeLabels: Record<string, string> = {
-  FULL_TIME: "Full-Time",
-  PART_TIME: "Part-Time",
-  INTERNSHIP: "Internship",
-  CONTRACT: "Contract",
-}
+/** The four views. Each is its own page, so it can be linked to and found in search. */
+const VIEWS = [
+  { href: "/private-jobs", label: "All", title: "Private jobs" },
+  { href: "/private-jobs/remote", label: "Remote", title: "Remote jobs" },
+  { href: "/private-jobs/freshers", label: "Freshers", title: "Jobs for freshers" },
+  { href: "/private-jobs/walkins", label: "Walk-ins", title: "Walk-in interviews" },
+] as const
 
-const SORT_OPTIONS: SortOption[] = [
+const SORT_OPTIONS = [
   { value: "new", label: "Newest" },
-  { value: "trust", label: "Most trusted" },
-  { value: "salary", label: "Highest salary" },
+  { value: "trust", label: "Highest trust" },
+  { value: "salary", label: "Highest pay" },
   { value: "trending", label: "Trending" },
 ]
 
@@ -72,6 +80,12 @@ const EXPERIENCE_OPTIONS = [
   { value: "5", label: "5+ years" },
 ]
 
+const SALARY_STEPS = ["300000", "600000", "1000000", "1500000", "2500000"]
+const salaryLabel = (amount: string) => `₹${+(Number(amount) / 100_000).toFixed(1)} LPA and above`
+
+/** Score from which a job counts as trusted (see TrustGuide). */
+const TRUSTED_SCORE = "50"
+
 const POSTED_OPTIONS = [
   { value: "", label: "Any time" },
   { value: "1", label: "Today" },
@@ -81,8 +95,8 @@ const POSTED_OPTIONS = [
 
 const STATUS_OPTIONS = [
   { value: "", label: "Open jobs" },
-  { value: "EXPIRED", label: "Expired" },
-  { value: "all", label: "All status" },
+  { value: "EXPIRED", label: "Closed jobs" },
+  { value: "all", label: "Open and closed" },
 ]
 
 export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset }) {
@@ -101,7 +115,7 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
     setCountryFilter(value)
     setCityFilter("")
   }
-  const [remoteFilter, setRemoteFilter] = useState(searchParams.get("remote") ?? preset.remote ?? "")
+  const [remoteFilter, setRemoteFilter] = useState(preset.remote ?? searchParams.get("remote") ?? "")
   const [skillFilter, setSkillFilter] = useState(searchParams.get("skill") ?? "")
   const [expFilter, setExpFilter] = useState(searchParams.get("exp") ?? "")
   const [minSalary, setMinSalary] = useState(searchParams.get("minSalary") ?? "")
@@ -109,10 +123,8 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
   const [qualification, setQualification] = useState(searchParams.get("qualification") ?? "")
   const [postedWithin, setPostedWithin] = useState(searchParams.get("postedWithin") ?? "")
   const [statusFilter, setStatusFilter] = useState(searchParams.get("status") ?? "")
+  const [minTrust, setMinTrust] = useState(searchParams.get("minTrust") ?? "")
   const [sort, setSort] = useState(searchParams.get("sort") ?? "new")
-  // Desktop split view: the selected job lives in ?job= so it survives refresh and can be shared.
-  const [selectedSlug, setSelectedSlug] = useState(searchParams.get("job") ?? "")
-  const [splitView, setSplitView] = useState(false)
   const [nowMs] = useState(() => Date.now())
   const [fresherOnly, setFresherOnly] = useState(
     searchParams.get("fresher") === "1" || preset.fresher === "1"
@@ -122,6 +134,7 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
   )
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
+  const debouncedLocation = useDebouncedValue(locationFilter.trim(), 300)
   const debouncedQualification = useDebouncedValue(qualification.trim(), 300)
 
   const [filterData, setFilterData] = useState<PrivateFilters>({
@@ -173,7 +186,7 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
       category: categoryFilter,
       type: typeFilter,
       companyId: companyFilter,
-      location: locationFilter,
+      location: debouncedLocation,
       country: countryFilter,
       city: cityFilter,
       remote: remoteFilter,
@@ -184,6 +197,7 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
       qualification: debouncedQualification,
       postedWithin,
       status: statusFilter,
+      minTrust,
       fresher: fresherOnly ? "1" : "",
       walkin: walkinOnly ? "1" : "",
       sort,
@@ -193,7 +207,7 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
       categoryFilter,
       typeFilter,
       companyFilter,
-      locationFilter,
+      debouncedLocation,
       countryFilter,
       cityFilter,
       remoteFilter,
@@ -204,6 +218,7 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
       debouncedQualification,
       postedWithin,
       statusFilter,
+      minTrust,
       fresherOnly,
       walkinOnly,
       sort,
@@ -224,15 +239,20 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
     sentinelRef,
   } = useInfiniteListing<PrivateJobData>({ endpoint: "/api/private-jobs", params })
 
-  useListingQuerySync({
+  const visibleJobs = useMemo(() => filterValidItems(jobs), [jobs])
+  // Desktop split view: the selected job lives in ?job= so it survives refresh and can be shared.
+  const { splitView, selected: selectedJob, select: selectJob, selectedSlug } = useSplitList(visibleJobs, searchParams.get("job") ?? "", rowId)
+
+  // What the address bar carries. A view's own filter is already in its path.
+  const query: Record<string, string> = {
     search: debouncedSearch,
     category: categoryFilter,
     type: typeFilter,
     companyId: companyFilter,
-    location: locationFilter,
+    location: debouncedLocation,
     country: countryFilter,
     city: cityFilter,
-    remote: remoteFilter,
+    remote: preset.remote ? "" : remoteFilter,
     skill: skillFilter,
     exp: expFilter,
     minSalary,
@@ -240,11 +260,19 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
     qualification: debouncedQualification,
     postedWithin,
     status: statusFilter,
-    fresher: fresherOnly ? "1" : "",
-    walkin: walkinOnly ? "1" : "",
-    sort,
-    job: splitView ? selectedSlug : "",
-  })
+    minTrust,
+    fresher: fresherOnly && !preset.fresher ? "1" : "",
+    walkin: walkinOnly && !preset.walkin ? "1" : "",
+    sort: sort === "new" ? "" : sort,
+  }
+  useListingQuerySync({ ...query, job: selectedSlug })
+
+  /** Switching view keeps the search and the other filters. */
+  const viewHref = (href: string) => {
+    const kept = Object.entries(query).filter(([key, value]) => value && !["remote", "fresher", "walkin"].includes(key))
+    const qs = new URLSearchParams(kept).toString()
+    return qs ? `${href}?${qs}` : href
+  }
 
   const clearFilters = () => {
     setSearch("")
@@ -252,9 +280,8 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
     setTypeFilter("")
     setCompanyFilter("")
     setLocationFilter("")
-    setCountryFilter("")
-    setCityFilter("")
-    setRemoteFilter("")
+    changeCountry("")
+    setRemoteFilter(preset.remote ?? "")
     setSkillFilter("")
     setExpFilter("")
     setMinSalary("")
@@ -262,51 +289,10 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
     setQualification("")
     setPostedWithin("")
     setStatusFilter("")
-    setSort("new")
-    setFresherOnly(false)
-    setWalkinOnly(false)
+    setMinTrust("")
+    setFresherOnly(preset.fresher === "1")
+    setWalkinOnly(preset.walkin === "1")
   }
-
-  const hasActiveFilters = Boolean(
-    debouncedSearch ||
-      categoryFilter ||
-      typeFilter ||
-      companyFilter ||
-      locationFilter ||
-      countryFilter ||
-      cityFilter ||
-      remoteFilter ||
-      skillFilter ||
-      expFilter ||
-      minSalary ||
-      minVacancies ||
-      debouncedQualification ||
-      postedWithin ||
-      statusFilter ||
-      fresherOnly ||
-      walkinOnly ||
-      sort !== "new"
-  )
-
-  const activeCount = [
-    debouncedSearch,
-    categoryFilter,
-    typeFilter,
-    companyFilter,
-    locationFilter,
-    countryFilter,
-    cityFilter,
-    remoteFilter,
-    skillFilter,
-    expFilter,
-    minSalary,
-    minVacancies,
-    debouncedQualification,
-    postedWithin,
-    statusFilter,
-    fresherOnly,
-    walkinOnly,
-  ].filter(Boolean).length
 
   const companyOptions: FilterOption[] = filterData.companies.map((company) => ({ id: company.id, name: company.name }))
   const countryOptions: FilterOption[] = filterData.countries.map((c) => ({ id: c.code, name: `${c.name} (${c.count.toLocaleString("en-IN")})` }))
@@ -316,13 +302,11 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
       : []
   if (cityFilter && !cityOptions.some((o) => o.id === cityFilter)) cityOptions.unshift({ id: cityFilter, name: cityFilter })
   const countryLabel = filterData.countries.find((c) => c.code === countryFilter)?.name ?? countryName(countryFilter)
-  const locationOptions: FilterOption[] = filterData.locations.map((location) => ({ id: location, name: location }))
   const skillOptions: FilterOption[] = filterData.skills.map((skill) => ({ id: skill, name: skill }))
-  const categoryOptions: FilterOption[] = filterData.categories.map((category) => ({ id: category, name: category }))
 
   const typeOptions = [
     { value: "", label: "All types" },
-    ...filterData.types.map((type) => ({ value: type, label: typeLabels[type] ?? type })),
+    ...filterData.types.map((type) => ({ value: type, label: JOB_TYPE_LABEL[type] ?? type })),
   ]
 
   const remoteOptions = [
@@ -332,193 +316,226 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
       .map((remote) => ({ value: remote, label: remote })),
   ]
 
-  const categoryName = categoryFilter || ""
+  const salaryOptions = [
+    { value: "", label: "Any salary" },
+    // Keeps an amount that came in from a shared link selectable.
+    ...(minSalary && !SALARY_STEPS.includes(minSalary) ? [minSalary, ...SALARY_STEPS] : SALARY_STEPS).map((value) => ({ value, label: salaryLabel(value) })),
+  ]
+  const categoryOptions = [{ value: "", label: "All categories" }, ...filterData.categories.map((name) => ({ value: name, label: name }))]
+
   const companyName = filterData.companies.find((company) => company.id === companyFilter)?.name
-  const typeName = typeLabels[typeFilter] ?? typeFilter
-  const expName = EXPERIENCE_OPTIONS.find((option) => option.value === expFilter)?.label
+  const labelOf = (options: { value: string; label: string }[], value: string) => options.find((o) => o.value === value)?.label ?? value
 
   const activeFilters: ActiveFilterChip[] = []
-  if (debouncedSearch) activeFilters.push({ id: "search", label: `Search: ${debouncedSearch}`, onRemove: () => setSearch("") })
-  if (categoryFilter) activeFilters.push({ id: "category", label: categoryName, onRemove: () => setCategoryFilter("") })
-  if (companyName) activeFilters.push({ id: "company", label: companyName, onRemove: () => setCompanyFilter("") })
-  if (countryFilter) activeFilters.push({ id: "country", label: countryLabel, onRemove: () => changeCountry("") })
-  if (cityFilter) activeFilters.push({ id: "city", label: cityFilter, onRemove: () => setCityFilter("") })
-  if (locationFilter) activeFilters.push({ id: "location", label: locationFilter, onRemove: () => setLocationFilter("") })
-  if (typeFilter) activeFilters.push({ id: "type", label: typeName, onRemove: () => setTypeFilter("") })
-  if (remoteFilter) activeFilters.push({ id: "remote", label: remoteFilter, onRemove: () => setRemoteFilter("") })
-  if (skillFilter) activeFilters.push({ id: "skill", label: skillFilter, onRemove: () => setSkillFilter("") })
-  if (expFilter) activeFilters.push({ id: "exp", label: expName ?? `${expFilter}+ years`, onRemove: () => setExpFilter("") })
-  if (minSalary) activeFilters.push({ id: "salary", label: `≥ ₹${Number(minSalary).toLocaleString("en-IN")}`, onRemove: () => setMinSalary("") })
-  if (minVacancies) activeFilters.push({ id: "vacancies", label: `${minVacancies}+ vacancies`, onRemove: () => setMinVacancies("") })
-  if (debouncedQualification) activeFilters.push({ id: "qualification", label: `Qualification: ${debouncedQualification}`, onRemove: () => setQualification("") })
-  if (postedWithin) activeFilters.push({ id: "posted", label: `Posted within ${postedWithin}d`, onRemove: () => setPostedWithin("") })
-  if (statusFilter) {
-    const statusLabel = STATUS_OPTIONS.find((o) => o.value === statusFilter)?.label ?? statusFilter
-    activeFilters.push({ id: "status", label: statusLabel, onRemove: () => setStatusFilter("") })
-  }
-  if (fresherOnly) activeFilters.push({ id: "fresher", label: "Freshers", onRemove: () => setFresherOnly(false) })
-  if (walkinOnly) activeFilters.push({ id: "walkin", label: "Walk-in", onRemove: () => setWalkinOnly(false) })
+  const addActive = (id: string, label: string, onRemove: () => void) => activeFilters.push({ id, label, onRemove })
+  if (debouncedSearch) addActive("search", `“${debouncedSearch}”`, () => setSearch(""))
+  if (debouncedLocation) addActive("location", debouncedLocation, () => setLocationFilter(""))
+  if (categoryFilter) addActive("category", categoryFilter, () => setCategoryFilter(""))
+  if (companyFilter) addActive("company", companyName ?? "Selected company", () => setCompanyFilter(""))
+  if (countryFilter) addActive("country", countryLabel, () => changeCountry(""))
+  if (cityFilter) addActive("city", cityFilter, () => setCityFilter(""))
+  if (typeFilter) addActive("type", JOB_TYPE_LABEL[typeFilter] ?? typeFilter, () => setTypeFilter(""))
+  if (remoteFilter && !preset.remote) addActive("remote", WORK_MODE_LABEL[remoteFilter] ?? remoteFilter, () => setRemoteFilter(""))
+  if (skillFilter) addActive("skill", skillFilter, () => setSkillFilter(""))
+  if (expFilter) addActive("exp", labelOf(EXPERIENCE_OPTIONS, expFilter), () => setExpFilter(""))
+  if (minSalary) addActive("salary", salaryLabel(minSalary), () => setMinSalary(""))
+  if (minVacancies) addActive("vacancies", `${minVacancies} or more openings`, () => setMinVacancies(""))
+  if (debouncedQualification) addActive("qualification", debouncedQualification, () => setQualification(""))
+  if (postedWithin) addActive("posted", `Posted: ${labelOf(POSTED_OPTIONS, postedWithin).toLowerCase()}`, () => setPostedWithin(""))
+  if (statusFilter) addActive("status", labelOf(STATUS_OPTIONS, statusFilter), () => setStatusFilter(""))
+  if (minTrust) addActive("trust", `Trust ${minTrust} or more`, () => setMinTrust(""))
+  if (fresherOnly && !preset.fresher) addActive("fresher", "Freshers welcome", () => setFresherOnly(false))
+  if (walkinOnly && !preset.walkin) addActive("walkin", "Walk-in interview", () => setWalkinOnly(false))
 
-  const quickFilters: QuickFilter[] = [
-    { id: "remote", label: "Remote", active: remoteFilter === "REMOTE", onToggle: () => setRemoteFilter((value) => (value === "REMOTE" ? "" : "REMOTE")) },
-    { id: "fresher", label: "Freshers", active: fresherOnly, onToggle: () => setFresherOnly((value) => !value) },
-    { id: "walkin", label: "Walk-ins", active: walkinOnly, onToggle: () => setWalkinOnly((value) => !value) },
-    { id: "highSalary", label: "High salary", active: minSalary === "1000000", onToggle: () => setMinSalary((value) => (value === "1000000" ? "" : "1000000")) },
+  const toggles: QuickFilter[] = [
+    { id: "trusted", label: "Trusted jobs", active: minTrust === TRUSTED_SCORE, onToggle: () => setMinTrust((value) => (value === TRUSTED_SCORE ? "" : TRUSTED_SCORE)) },
+    ...(preset.fresher ? [] : [{ id: "fresher", label: "Freshers welcome", active: fresherOnly, onToggle: () => setFresherOnly((value) => !value) }]),
+    ...(preset.walkin ? [] : [{ id: "walkin", label: "Walk-in interview", active: walkinOnly, onToggle: () => setWalkinOnly((value) => !value) }]),
   ]
 
-  const filters: FilterControl[] = [
-    { kind: "select", id: "category", label: "Category", value: categoryFilter, options: [{ value: "", label: "All categories" }, ...categoryOptions.map((option) => ({ value: option.id, label: option.name }))], onChange: setCategoryFilter },
-    { kind: "searchable", id: "company", label: "Company", allLabel: "All companies", searchPlaceholder: "Search companies…", options: companyOptions, value: companyFilter, onChange: setCompanyFilter },
-    { kind: "searchable", id: "country", label: "Country", allLabel: "All countries", searchPlaceholder: "Search countries…", options: countryOptions, value: countryFilter, onChange: changeCountry },
-    { kind: "searchable", id: "city", label: "City", allLabel: countryFilter ? `All cities in ${countryLabel}` : "Select a country first", searchPlaceholder: "Search cities…", options: cityOptions, value: cityFilter, onChange: setCityFilter, disabled: !countryFilter },
-    { kind: "searchable", id: "location", label: "Location", allLabel: "All locations", searchPlaceholder: "Search locations…", options: locationOptions, value: locationFilter, onChange: setLocationFilter },
-    { kind: "select", id: "type", label: "Job type", value: typeFilter, options: typeOptions, onChange: setTypeFilter },
-    { kind: "select", id: "remote", label: "Work mode", value: remoteFilter, options: remoteOptions, onChange: setRemoteFilter },
-    { kind: "searchable", id: "skill", label: "Skill", allLabel: "All skills", searchPlaceholder: "Search skills…", options: skillOptions, value: skillFilter, onChange: setSkillFilter },
-    { kind: "number", id: "minSalary", label: "Minimum salary (₹)", placeholder: "e.g. 600000", min: 0, value: minSalary, onChange: setMinSalary },
+  const controls: FilterControl[] = [
     { kind: "select", id: "exp", label: "Experience", value: expFilter, options: EXPERIENCE_OPTIONS, onChange: setExpFilter },
-    { kind: "select", id: "status", label: "Status", value: statusFilter, options: STATUS_OPTIONS, onChange: setStatusFilter },
-    { kind: "text", id: "qualification", label: "Qualification", placeholder: "e.g. B.Tech, MBA", value: qualification, onChange: setQualification },
-    { kind: "number", id: "minVacancies", label: "Minimum vacancies", placeholder: "e.g. 5", min: 0, value: minVacancies, onChange: setMinVacancies },
-    { kind: "select", id: "postedWithin", label: "Posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
+    { kind: "select", id: "minSalary", label: "Salary", value: minSalary, options: salaryOptions, onChange: setMinSalary },
+    { kind: "select", id: "type", label: "Job type", value: typeFilter, options: typeOptions, onChange: setTypeFilter },
+    ...(preset.remote ? [] : [{ kind: "select" as const, id: "remote", label: "Work mode", value: remoteFilter, options: remoteOptions, onChange: setRemoteFilter }]),
+    { kind: "select", id: "postedWithin", label: "Date posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
+    { kind: "select", id: "category", label: "Category", value: categoryFilter, options: categoryOptions, onChange: setCategoryFilter },
+    { kind: "searchable", id: "company", label: "Company", allLabel: "All companies", searchPlaceholder: "Search companies", options: companyOptions, value: companyFilter, onChange: setCompanyFilter },
+    { kind: "searchable", id: "country", label: "Country", allLabel: "All countries", searchPlaceholder: "Search countries", options: countryOptions, value: countryFilter, onChange: changeCountry },
+    { kind: "searchable", id: "city", label: "City", allLabel: countryFilter ? `All cities in ${countryLabel}` : "Choose a country first", searchPlaceholder: "Search cities", options: cityOptions, value: cityFilter, onChange: setCityFilter, disabled: !countryFilter },
+    { kind: "searchable", id: "skill", label: "Skill", allLabel: "All skills", searchPlaceholder: "Search skills", options: skillOptions, value: skillFilter, onChange: setSkillFilter },
+    { kind: "text", id: "qualification", label: "Qualification", placeholder: "B.Tech, MBA", value: qualification, onChange: setQualification },
+    { kind: "number", id: "minVacancies", label: "Minimum openings", placeholder: "5", min: 0, value: minVacancies, onChange: setMinVacancies },
+    { kind: "select", id: "status", label: "Show", value: statusFilter, options: STATUS_OPTIONS, onChange: setStatusFilter },
   ]
-
-  const visibleJobs = filterValidItems(jobs)
-
-  const toggle = (set: (fn: (v: string) => string) => void, value: string) => set((v) => (v === value ? "" : value))
-  const discoverActive: DiscoverActive = {
-    remote: remoteFilter === "REMOTE",
-    internship: typeFilter === "INTERNSHIP",
-    highSalary: minSalary === "1000000",
-    today: postedWithin === "1",
-    fresher: fresherOnly,
-    walkin: walkinOnly,
-    companyId: companyFilter,
-    skill: skillFilter,
-  }
-
-  const onDiscoverPick = (p: DiscoverPick) => {
-    if (p.kind === "remote") toggle(setRemoteFilter, "REMOTE")
-    else if (p.kind === "internship") toggle(setTypeFilter, "INTERNSHIP")
-    else if (p.kind === "highSalary") toggle(setMinSalary, "1000000")
-    else if (p.kind === "today") toggle(setPostedWithin, "1")
-    else if (p.kind === "fresher") setFresherOnly((v) => !v)
-    else if (p.kind === "walkin") setWalkinOnly((v) => !v)
-    else if (p.kind === "company") toggle(setCompanyFilter, p.id)
-    else if (p.kind === "skill") toggle(setSkillFilter, p.name)
-  }
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1280px)")
-    const sync = () => setSplitView(mq.matches)
-    sync()
-    mq.addEventListener("change", sync)
-    return () => mq.removeEventListener("change", sync)
-  }, [])
-
-  const selectedJob = splitView ? visibleJobs.find((j) => j.slug === selectedSlug) ?? visibleJobs[0] : undefined
-
-  const selectJob = useCallback(
-    (job: PrivateJobData) => {
-      if (!splitView) return false
-      setSelectedSlug(job.slug)
-      return true
-    },
-    [splitView]
-  )
-
-  // j / k move through the list in split view (ignored while typing).
-  useEffect(() => {
-    if (!splitView) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      const t = e.target as HTMLElement | null
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
-      if (e.key !== "j" && e.key !== "k") return
-      const i = visibleJobs.findIndex((j) => j.slug === selectedJob?.slug)
-      const next = visibleJobs[Math.min(visibleJobs.length - 1, Math.max(0, i + (e.key === "j" ? 1 : -1)))]
-      if (!next) return
-      e.preventDefault()
-      setSelectedSlug(next.slug)
-      document.getElementById(`pj-${next.id}`)?.scrollIntoView({ block: "nearest" })
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [splitView, visibleJobs, selectedJob?.slug])
 
   const loadingFirst = loading && jobs.length === 0
+  const view = VIEWS[preset.remote ? 1 : preset.fresher ? 2 : preset.walkin ? 3 : 0]
+  const highlights = useHighlights()
+  const viewCounts: Record<string, number | undefined> = {
+    Remote: highlights?.tiles.remote,
+    Freshers: highlights?.tiles.fresher,
+    "Walk-ins": highlights?.tiles.walkin,
+  }
+  const popularSkills: QuickFilter[] = (highlights?.skills ?? []).map(({ name }) => ({
+    id: name,
+    label: name,
+    active: skillFilter === name,
+    onToggle: () => setSkillFilter((value) => (value === name ? "" : name)),
+  }))
 
   return (
-    <DeskListing
-      hero={<AirmailHero total={total} mode={preset.remote === "REMOTE" ? "remote" : preset.fresher === "1" ? "fresher" : preset.walkin === "1" ? "walkin" : "all"} />}
-      filters={{
-        search,
-        onSearchChange: setSearch,
-        onSearchSubmit: () => setSearch((value) => value.trim()),
-        searchPlaceholder: "Search title, company, skill, location…",
-        filters,
-        quickFilters,
-        onClear: clearFilters,
-        hasActiveFilters,
-        activeCount,
-        railTop: <PrivateJobsPulse onPick={onDiscoverPick} active={discoverActive} />,
-        railBottom: <PrivateJobsTrending onPick={onDiscoverPick} active={discoverActive} />,
-      }}
-      aside={<SafeLetter />}
-      toolbar={
-        <ListingToolbar
-          count={visibleJobs.length}
-          total={total}
-          label="private jobs"
-          refreshing={refreshing}
-          sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
-          activeFilters={activeFilters}
-          onClearAll={clearFilters}
-        />
-      }
-      loading={loadingFirst}
-      error={error && jobs.length === 0 ? error : null}
-      onRetry={retry}
-      errorTitle="The post is running late."
-      empty={visibleJobs.length === 0}
-      emptyTitle="No letters in this pile."
-      emptyHint="Try fewer filters, or another country or city. New roles arrive every day."
-      loadingMore={false}
-      skeleton={<AirmailRowSkeleton />}
-      gridClassName="grid gap-4"
-      footer={
-        <InfiniteListFooter
-          sentinelRef={sentinelRef}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          loadMoreError={loadMoreError}
-          onLoadMore={loadMore}
-          onRetry={loadMore}
-          loadedCount={visibleJobs.length}
-          total={total}
-          label="private jobs"
-        />
-      }
-    >
-      <div className={splitView ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start gap-5" : undefined}>
-        <div>
-          <ul className="grid gap-4" aria-label="Private jobs">
-            {visibleJobs.map((job, index) => (
-              <li key={job.id} id={`pj-${job.id}`} className="scroll-mt-28">
-                <AirmailJobRow job={job} index={index} nowMs={nowMs} selected={selectedJob?.id === job.id} onSelect={selectJob} />
-              </li>
-            ))}
-          </ul>
-          {loadingMore ? (
-            <div className="mt-4 grid gap-4">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <AirmailRowSkeleton key={index} />
-              ))}
+    <div className="cj-home cj-soft text-foreground">
+      <div className="cj-container pb-16 pt-6 sm:pt-10">
+        <PageHeader title={view.title} />
+
+        <div className="mt-5 grid gap-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
+          <nav aria-label="Job views" className="cj-scroll -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <div className="cj-tabs">
+              {VIEWS.map((v) => {
+                const count = viewCounts[v.label]
+                return (
+                  <Link key={v.href} href={viewHref(v.href)} aria-current={v === view ? "page" : undefined} className="cj-tab">
+                    {v.label}
+                    {count ? <span className="tabular-nums opacity-70 max-sm:hidden">{count.toLocaleString("en-IN")}</span> : null}
+                  </Link>
+                )
+              })}
             </div>
-          ) : null}
+          </nav>
+
+          <ListSearchBar
+            search={search}
+            onSearchChange={setSearch}
+            placeholder="Job title, company or skill"
+          >
+            <LocationField value={locationFilter} onChange={setLocationFilter} suggestions={filterData.locations} />
+          </ListSearchBar>
         </div>
-        {splitView && <OpenedLetter>{selectedJob ? <PrivateJobPreview key={selectedJob.id} job={selectedJob} nowMs={nowMs} /> : <PrivateJobPreviewEmpty />}</OpenedLetter>}
+        <div className="mt-3">
+          <ListFilterBar
+            controls={controls}
+            barIds={["exp", "minSalary", "type", "remote", "postedWithin"]}
+            toggles={toggles}
+            popular={{ title: "Popular skills", items: popularSkills }}
+            activeCount={activeFilters.length}
+            total={total}
+            onClear={clearFilters}
+          />
+          <ActiveFilters filters={activeFilters} onClearAll={clearFilters} />
+        </div>
+
+        <HiringNow
+          companies={highlights?.companies ?? []}
+          selectedId={companyFilter}
+          onPick={(id) => setCompanyFilter((value) => (value === id ? "" : id))}
+        />
+
+        <div className="mb-3 mt-4 flex items-center sm:mt-6 justify-between gap-3">
+          <p className="flex items-center gap-2 text-muted-foreground" role="status">
+            {loadingFirst ? (
+              "Loading jobs"
+            ) : (
+              <span>
+                <span className="font-semibold tabular-nums text-foreground">{total.toLocaleString("en-IN")}</span> {total === 1 ? "job" : "jobs"}
+              </span>
+            )}
+            {refreshing && <Loader2 className="h-4 w-4 animate-spin" aria-label="Updating" />}
+          </p>
+          <PillSelect compact control={{ kind: "select", id: "sort", label: "Sort by", value: sort, options: SORT_OPTIONS, onChange: setSort }} />
+        </div>
+
+        {loadingFirst ? (
+          <div className="grid gap-3 md:max-xl:grid-cols-2 xl:w-5/12">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <PrivateJobRowSkeleton key={i} />
+            ))}
+          </div>
+        ) : error && jobs.length === 0 ? (
+          <ListMessage icon={TriangleAlert} title="We couldn't load the jobs" text={error}>
+            <button type="button" onClick={retry} className="cj-btn cj-btn-primary">
+              Try again
+            </button>
+          </ListMessage>
+        ) : visibleJobs.length === 0 ? (
+          <ListMessage
+            icon={SearchX}
+            title="No jobs match"
+            text={activeFilters.length ? "Try removing a filter or searching for something broader." : "There is nothing here right now. Please check again later."}
+          >
+            {activeFilters.length ? (
+              <button type="button" onClick={clearFilters} className="cj-btn cj-btn-primary">
+                Clear filters
+              </button>
+            ) : view.href !== "/private-jobs" ? (
+              <Link href="/private-jobs" className="cj-btn cj-btn-primary">
+                See all private jobs
+              </Link>
+            ) : null}
+          </ListMessage>
+        ) : (
+          <div className={splitView ? "grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-5" : undefined}>
+            <div className="min-w-0">
+              <ul className="grid gap-3 md:max-xl:grid-cols-2" aria-label="Private jobs">
+                {visibleJobs.map((job) => (
+                  <li key={job.id} id={rowId(job)} className="min-w-0 scroll-mt-24">
+                    <PrivateJobRow job={job} nowMs={nowMs} selected={selectedJob?.id === job.id} onSelect={selectJob} />
+                  </li>
+                ))}
+              </ul>
+              {/* The shared footer keeps square buttons on other pages; round them here. */}
+              <div className="[&_button]:rounded-full [&_button]:border">
+                <InfiniteListFooter
+                  sentinelRef={sentinelRef}
+                  hasMore={hasMore}
+                  loadingMore={loadingMore}
+                  loadMoreError={loadMoreError}
+                  onLoadMore={loadMore}
+                  onRetry={loadMore}
+                  loadedCount={visibleJobs.length}
+                  total={total}
+                  label={total === 1 ? "job" : "jobs"}
+                />
+              </div>
+            </div>
+            {splitView && selectedJob && <PrivateJobPreview key={selectedJob.id} job={selectedJob} nowMs={nowMs} />}
+          </div>
+        )}
       </div>
-    </DeskListing>
+    </div>
+  )
+}
+
+function PageHeader({ title }: { title: string }) {
+  const applied = useAppliedJobs()
+  return (
+    <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="min-w-0">
+        <h1 className="cj-title text-foreground">{title}</h1>
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-muted-foreground">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-ap-good" aria-hidden />
+          Every job has a trust check.
+          <TrustGuide>
+            <button
+              type="button"
+              className="inline-flex min-h-9 items-center font-semibold text-foreground underline decoration-[var(--cj-border-strong)] underline-offset-4 hover:decoration-current"
+            >
+              How it works
+            </button>
+          </TrustGuide>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:flex">
+        <Link href="/private-applications" className="cj-btn cj-btn-outline !px-4">
+          <ClipboardCheck className="h-4 w-4" aria-hidden />
+          My applications
+          {applied.size > 0 && <span className="cj-badge !h-5 !px-2">{applied.size}</span>}
+        </Link>
+        <Link href="/private-jobs/refer" className="cj-btn cj-btn-outline !px-4">
+          <Plus className="h-4 w-4" aria-hidden />
+          Refer a job
+        </Link>
+      </div>
+    </header>
   )
 }

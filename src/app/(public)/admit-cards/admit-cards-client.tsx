@@ -1,19 +1,19 @@
 "use client"
 
-import { HallTicketCard, HallTicketHero, NightBeforeChecklist } from "./hall-ticket"
-import { DeskItem, DeskListing } from "@/components/desk/DeskKit"
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
-import { CardShareButton } from "@/components/ui/card-actions"
-import { cleanTitle, filterValidItems } from "@/lib/card-helpers"
-import { ListingToolbar } from "@/components/listing/ListingToolbar"
+import { filterValidItems } from "@/lib/card-helpers"
+import { daysLeft } from "@/components/home/HomeJobRow"
+import { ExamDayChecklist } from "@/components/updates/helpers"
+import { UpdateListing } from "@/components/updates/UpdateListing"
+import { ROW_SAVE_BUTTON, UpdateRow } from "@/components/updates/UpdateRow"
+import { formatDate } from "@/lib/utils"
 import type { ActiveFilterChip, FilterControl, QuickFilter, SortOption } from "@/components/listing/types"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { useFilterOptions } from "@/hooks/useFilterOptions"
 import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { useListingQuerySync } from "@/hooks/useListingQuerySync"
-import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 
 interface AdmitCardData {
   id: string
@@ -39,6 +39,13 @@ const POSTED_OPTIONS = [
   { value: "7", label: "Last 7 days" },
   { value: "30", label: "Last 30 days" },
 ]
+
+function examCountdown(examDate: string): string {
+  const days = daysLeft(examDate)
+  if (days === null || days < 0) return " (held)"
+  if (days === 0) return " (today)"
+  return days === 1 ? " (tomorrow)" : ` (in ${days} days)`
+}
 
 export function AdmitCardsClient() {
   const searchParams = useSearchParams()
@@ -71,19 +78,7 @@ export function AdmitCardsClient() {
     [debouncedSearch, selectedCategory, selectedDepartment, postedWithin, upcoming, hasDownload, fromDate, toDate, sort]
   )
 
-  const {
-    items,
-    total,
-    hasMore,
-    loading,
-    refreshing,
-    loadingMore,
-    error,
-    loadMoreError,
-    loadMore,
-    retry,
-    sentinelRef,
-  } = useInfiniteListing<AdmitCardData>({ endpoint: "/api/admit-cards", params })
+  const { items, ...listing } = useInfiniteListing<AdmitCardData>({ endpoint: "/api/admit-cards", params })
 
   useListingQuerySync({
     search: debouncedSearch,
@@ -109,26 +104,12 @@ export function AdmitCardsClient() {
     setSort("latest")
   }
 
-  const hasActiveFilters = Boolean(
-    debouncedSearch || selectedCategory || selectedDepartment || postedWithin || upcoming || hasDownload || fromDate || toDate
-  )
-
-  const activeCount = [
-    debouncedSearch,
-    selectedCategory,
-    selectedDepartment,
-    postedWithin,
-    upcoming,
-    hasDownload,
-    fromDate || toDate,
-  ].filter(Boolean).length
-
   const categoryName = categories.find((item) => item.id === selectedCategory)?.name
   const departmentName = departments.find((item) => item.id === selectedDepartment)?.name
   const postedName = POSTED_OPTIONS.find((item) => item.value === postedWithin)?.label
 
   const activeFilters: ActiveFilterChip[] = []
-  if (debouncedSearch) activeFilters.push({ id: "search", label: `Search: ${debouncedSearch}`, onRemove: () => setSearch("") })
+  if (debouncedSearch) activeFilters.push({ id: "search", label: `“${debouncedSearch}”`, onRemove: () => setSearch("") })
   if (categoryName) activeFilters.push({ id: "category", label: categoryName, onRemove: () => setSelectedCategory("") })
   if (departmentName) activeFilters.push({ id: "department", label: departmentName, onRemove: () => setSelectedDepartment("") })
   if (postedWithin) activeFilters.push({ id: "posted", label: postedName ?? `Posted within ${postedWithin}d`, onRemove: () => setPostedWithin("") })
@@ -137,7 +118,7 @@ export function AdmitCardsClient() {
   if (fromDate || toDate) {
     activeFilters.push({
       id: "date",
-      label: `Exam date: ${fromDate || "any"} → ${toDate || "any"}`,
+      label: `Exam date: ${fromDate || "any"} to ${toDate || "any"}`,
       onRemove: () => {
         setFromDate("")
         setToDate("")
@@ -157,7 +138,7 @@ export function AdmitCardsClient() {
       id: "category",
       label: "Category",
       allLabel: "All categories",
-      searchPlaceholder: "Search categories…",
+      searchPlaceholder: "Search categories",
       options: categories,
       value: selectedCategory,
       onChange: setSelectedCategory,
@@ -167,77 +148,48 @@ export function AdmitCardsClient() {
       id: "department",
       label: "Department",
       allLabel: "All departments",
-      searchPlaceholder: "Search departments…",
+      searchPlaceholder: "Search departments",
       options: departments,
       value: selectedDepartment,
       onChange: setSelectedDepartment,
     },
     { kind: "select", id: "posted", label: "Posted", value: postedWithin, options: POSTED_OPTIONS, onChange: setPostedWithin },
     { kind: "dateRange", id: "examDate", label: "Exam date", from: fromDate, to: toDate, onChange: (from, to) => { setFromDate(from); setToDate(to) } },
-    { kind: "toggle", id: "upcoming", label: "Upcoming only", description: "Exams scheduled from today onward", checked: upcoming, onChange: setUpcoming },
-    { kind: "toggle", id: "download", label: "Has download link", description: "Only admit cards ready to download", checked: hasDownload, onChange: setHasDownload },
   ]
 
   const visibleItems = filterValidItems(items)
 
   return (
-    <DeskListing
-      hero={<HallTicketHero total={total} />}
-      filters={{
-        search,
-        onSearchChange: setSearch,
-        onSearchSubmit: () => setSearch((value) => value.trim()),
-        searchPlaceholder: "Search admit cards…",
-        filters,
-        quickFilters,
-        onClear: clearFilters,
-        hasActiveFilters,
-        activeCount,
-      }}
-      aside={<NightBeforeChecklist />}
-      toolbar={
-        <ListingToolbar
-          count={visibleItems.length}
-          total={total}
-          label="admit cards"
-          refreshing={refreshing}
-          sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
-          activeFilters={activeFilters}
-          onClearAll={clearFilters}
-        />
-      }
-      loading={loading && items.length === 0}
-      error={error && items.length === 0 ? error : null}
-      onRetry={retry}
-      errorTitle="The printer jammed for a second."
-      empty={visibleItems.length === 0}
-      emptyTitle="No hall tickets in this pile."
-      emptyHint="Try fewer filters. Admit cards usually land a week or two before the exam, so check back."
-      loadingMore={loadingMore}
-      footer={
-        <InfiniteListFooter
-          sentinelRef={sentinelRef}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          loadMoreError={loadMoreError}
-          onLoadMore={loadMore}
-          onRetry={loadMore}
-          loadedCount={visibleItems.length}
-          total={total}
-          label="admit cards"
-        />
-      }
+    <UpdateListing
+      kind="admit-card"
+      title="Admit cards"
+      intro="Hall tickets with the exam date and the official download link."
+      noun={{ one: "admit card", many: "admit cards" }}
+      helper={<ExamDayChecklist />}
+      search={{ value: search, onChange: setSearch, placeholder: "Exam or department" }}
+      controls={filters}
+      toggles={quickFilters}
+      activeFilters={activeFilters}
+      onClear={clearFilters}
+      sort={{ value: sort, options: SORT_OPTIONS, onChange: setSort }}
+      listing={listing}
+      count={visibleItems.length}
     >
-      {visibleItems.map((item, index) => (
-        <DeskItem key={item.id} index={index}>
-          <HallTicketCard
-            item={item}
-            index={index}
-            save={<BookmarkButton admitCardId={item.id} />}
-            share={<CardShareButton title={cleanTitle(item.title)} url={`/admit-card/${item.slug}`} />}
+      {visibleItems.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <UpdateRow
+            kind="admit-card"
+            href={`/admit-card/${item.slug}`}
+            title={item.title}
+            department={item.department.name}
+            date={item.examDate}
+            facts={[item.examDate ? `Exam on ${formatDate(item.examDate)}${examCountdown(item.examDate)}` : "Exam date not announced"]}
+            status={item.downloadUrl ? { label: "Ready to download", tone: "good" } : { label: "Not out yet", tone: "muted" }}
+            download={item.downloadUrl ? { href: item.downloadUrl, label: "Download" } : null}
+            save={<BookmarkButton admitCardId={item.id} variant="ghost" className={ROW_SAVE_BUTTON} />}
           />
-        </DeskItem>
+        </li>
       ))}
-    </DeskListing>
+    </UpdateListing>
   )
 }

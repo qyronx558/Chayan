@@ -24,9 +24,9 @@ export function PrintButton({ title }: { title?: string }) {
     <button
       type="button"
       onClick={handlePrint}
-      className="hidden items-center gap-1.5 rounded-full border border-rule bg-background px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-brick hover:text-brick sm:inline-flex print:hidden dark:border-ink dark:bg-ink dark:text-muted-foreground"
+      className="cj-btn cj-btn-outline max-sm:!hidden print:hidden"
     >
-      <Printer className="h-3.5 w-3.5" /> Print / PDF
+      <Printer className="h-4 w-4" aria-hidden /> Print or PDF
     </button>
   )
 }

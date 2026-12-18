@@ -3,14 +3,8 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useSession, signOut } from "next-auth/react"
+import { useSession } from "next-auth/react"
 import {
- Search,
- User,
- LogOut,
- Bookmark,
- LayoutDashboard,
- ClipboardList,
  ChevronDown,
  Briefcase,
  Building2,
@@ -21,50 +15,22 @@ import {
  CalendarDays,
  Wrench,
  LifeBuoy,
+ Landmark,
+ MapPin,
+ ClipboardCheck,
+ ImageIcon,
+ IndianRupee,
+ ArrowUpRight,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import {
- DropdownMenu,
- DropdownMenuTrigger,
- DropdownMenuContent,
- DropdownMenuItem,
- DropdownMenuSeparator,
- DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { AccountMenu } from "./AccountMenu"
+import { TOUR_MENU_EVENT } from "@/components/onboarding/tour-events"
 import { ThemeToggle } from "./ThemeToggle"
 import { MobileNav } from "./MobileNav"
 import { SearchDialog, useSearchDialog } from "@/components/layout/SearchDialog"
 import { SearchTrigger } from "@/components/search/SearchTrigger"
 import { LogoSmall } from "@/components/layout/LogoSmall"
 import { NotificationBell } from "./NotificationBell"
-import { handFont } from "@/components/home/fonts"
-
-/* Active page: a marigold pen stroke under the word, the way you'd mark
- * where you are on a printed contents page. Hover gets a faint pencil line. */
-function PenUnderline({ active }: { active: boolean }) {
- return (
-  <svg
-   className={cn(
-    "pointer-events-none absolute -bottom-0.5 left-1.5 right-1.5 h-[7px] w-[calc(100%-0.75rem)] overflow-visible transition-opacity duration-200",
-    active ? "opacity-100" : "opacity-0 group-hover:opacity-40"
-   )}
-   viewBox="0 0 100 8"
-   preserveAspectRatio="none"
-   aria-hidden
-  >
-   <path
-    d="M2 5 C 22 2, 45 7, 65 4 S 92 3, 98 5"
-    fill="none"
-    stroke={active ? "oklch(78% 0.14 78)" : "currentColor"}
-    strokeWidth={active ? 3.2 : 1.4}
-    strokeLinecap="round"
-    vectorEffect="non-scaling-stroke"
-   />
-  </svg>
- )
-}
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
  const pathname = usePathname()
@@ -72,82 +38,127 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
  return (
   <Link
    href={href}
+   aria-current={isActive ? "page" : undefined}
    className={cn(
-    "group relative whitespace-nowrap px-2 py-2 text-sm font-medium transition-colors duration-200",
-    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+    "inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-medium transition-colors",
+    isActive ? "bg-paper-2 text-foreground" : "text-muted-foreground hover:bg-paper-2 hover:text-foreground"
    )}
   >
    {children}
-   <PenUnderline active={isActive} />
   </Link>
  )
 }
 
-function NavDropdown({
- label,
- isActive,
- children,
-}: {
+interface MenuItem {
+ href: string
+ icon: React.ElementType
  label: string
- isActive: boolean
- children: React.ReactNode
-}) {
+ description: string
+ newTab?: boolean
+ /** Lets the product tour point at this item. */
+ tour?: string
+}
+
+/* Opens on hover for mouse users and on click or Enter for everyone else.
+ * Escape and focus leaving the menu close it. */
+function NavDropdown({ label, isActive, items }: { label: string; isActive: boolean; items: MenuItem[] }) {
  const [open, setOpen] = React.useState(false)
+ const id = React.useId()
+
+ // The product tour opens a menu to point at something inside it.
+ React.useEffect(() => {
+  const onTour = (e: Event) => setOpen((e as CustomEvent<string | null>).detail === label)
+  window.addEventListener(TOUR_MENU_EVENT, onTour)
+  return () => window.removeEventListener(TOUR_MENU_EVENT, onTour)
+ }, [label])
 
  return (
   <div
    className="relative"
    onMouseEnter={() => setOpen(true)}
    onMouseLeave={() => setOpen(false)}
+   onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+   onBlur={(e) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false)
+   }}
   >
    <button
+    type="button"
+    aria-expanded={open}
+    aria-controls={id}
+    onClick={() => setOpen((o) => !o)}
     className={cn(
-     "group relative inline-flex items-center gap-1 whitespace-nowrap px-2 py-2 text-sm font-medium transition-colors duration-200",
-     isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+     "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-medium transition-colors",
+     isActive || open ? "bg-paper-2 text-foreground" : "text-muted-foreground hover:bg-paper-2 hover:text-foreground"
     )}
    >
-    <PenUnderline active={isActive} />
     {label}
-    <ChevronDown
-     className={cn(
-      "h-3.5 w-3.5 transition-transform duration-200",
-      open && "rotate-180"
-     )}
-    />
+    <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-180")} aria-hidden />
    </button>
    {open && (
-    <div className="absolute left-0 top-full z-50 pt-2">
-     <div
-      className="relative w-64 -rotate-[0.6deg] rounded-[3px] border border-rule bg-background py-2 animate-in fade-in slide-in-from-top-1 duration-150"
-      style={{ boxShadow: "0 1px 2px rgb(60 40 10 / .08), 0 18px 34px -18px rgb(60 40 10 / .45)" }}
+    <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
+     <ul
+      id={id}
+      onClick={() => setOpen(false)}
+      className="w-80 rounded-[16px] border border-rule/70 bg-background p-2 shadow-[0_1px_2px_rgb(30_25_20/.06),0_20px_40px_-16px_rgb(30_25_20/.28)] animate-in fade-in slide-in-from-top-1 duration-150 dark:shadow-[0_20px_40px_-16px_rgb(0_0_0/.7)]"
      >
-      {/* a strip of tape holding the slip up */}
-      <span
-       className="absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-[3deg]"
-       style={{ background: "oklch(82% 0.14 78 / .5)", clipPath: "polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 45%)" }}
-       aria-hidden
-      />
-      {children}
-     </div>
+      {items.map((item) => (
+       <li key={item.href}>
+        <DropdownItem {...item} />
+       </li>
+      ))}
+     </ul>
     </div>
    )}
   </div>
  )
 }
 
-function DropdownItem({ href, icon: Icon, label, newTab }: { href: string; icon: React.ElementType; label: string; newTab?: boolean }) {
+function DropdownItem({ href, icon: Icon, label, description, newTab, tour }: MenuItem) {
  return (
   <Link
    href={href}
+   data-tour={tour}
    {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-   className="group/item mx-1.5 flex items-center gap-2.5 rounded-[3px] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-paper-2"
+   className="flex items-start gap-3 rounded-[12px] p-2.5 transition-colors hover:bg-paper-2"
   >
-   <Icon className="h-4 w-4 text-muted-foreground transition-colors group-hover/item:text-brick" />
-   <span className="decoration-[oklch(78%_0.14_78)] decoration-2 underline-offset-4 group-hover/item:underline">{label}</span>
-   {newTab && <span className={cn(handFont.className, "ml-auto -rotate-[3deg] text-[0.85rem] text-muted-foreground")}>new tab</span>}
+   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-rule/60 bg-paper-2 text-foreground">
+    <Icon className="h-4 w-4" aria-hidden />
+   </span>
+   <span className="min-w-0">
+    <span className="flex items-center gap-1 text-[0.875rem] font-semibold text-foreground">
+     {label}
+     {newTab && <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-label="opens in a new tab" />}
+    </span>
+    <span className="block text-[0.8125rem] leading-snug text-muted-foreground">{description}</span>
+   </span>
   </Link>
  )
 }
+
+const JOB_ITEMS: MenuItem[] = [
+ { href: "/jobs", icon: Landmark, label: "Government jobs", description: "Central and state vacancies", tour: "gov-jobs" },
+ { href: "/private-jobs", icon: Building2, label: "Private jobs", description: "Verified companies hiring now", tour: "private-jobs" },
+ { href: "/jobs/states", icon: MapPin, label: "Jobs by state", description: "Openings near you" },
+ { href: "/employer", icon: Briefcase, label: "For employers", description: "Post a job for free", newTab: true },
+]
+
+const TOOL_ITEMS: MenuItem[] = [
+ { href: "/tools/eligibility-checker", icon: ClipboardCheck, label: "Eligibility checker", description: "Jobs you can apply for" },
+ { href: "/tools/age-calculator", icon: CalendarDays, label: "Age calculator", description: "Age on the cut-off date" },
+ { href: "/tools/photo-resizer", icon: ImageIcon, label: "Photo resizer", description: "Photo and signature for forms" },
+ { href: "/tools/salary-calculator", icon: IndianRupee, label: "Salary explorer", description: "In-hand pay by pay level" },
+ { href: "/tools", icon: Wrench, label: "All free tools", description: "Everything in one place" },
+]
+
+const MORE_ITEMS: MenuItem[] = [
+ { href: "/syllabus", icon: BookOpen, label: "Syllabus", description: "Exam pattern and topics" },
+ { href: "/admissions", icon: GraduationCap, label: "Admissions", description: "College and course forms" },
+ { href: "/exam-calendar", icon: CalendarDays, label: "Exam calendar", description: "Every important date", tour: "calendar" },
+ { href: "/notifications", icon: Bell, label: "Notifications", description: "Latest official notices" },
+ { href: "/blog", icon: Newspaper, label: "Guides", description: "Tips for forms and exams" },
+ { href: "/docs", icon: LifeBuoy, label: "Help centre", description: "Answers to common questions" },
+]
 
 export function Header() {
  const pathname = usePathname()
@@ -169,170 +180,71 @@ export function Header() {
   <>
    <header
     className={cn(
-     "sticky top-[env(safe-area-inset-top)] z-50 w-full max-w-[100vw] overflow-x-clip bg-background/95 transition-shadow duration-200",
-     scrolled && "shadow-[0_8px_18px_-14px_rgb(60_40_10/.35)]"
+     "sticky top-[env(safe-area-inset-top)] z-50 w-full max-w-[100vw] border-b border-rule/60 bg-background font-[family-name:var(--font-outlier)] transition-shadow duration-200",
+     scrolled && "shadow-[0_8px_24px_-18px_rgb(30_25_20/.35)]"
     )}
    >
-    {/* bottom edge: the double rule printed at the top of a notebook page */}
-    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] border-y border-rule" aria-hidden />
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
      <div className="flex h-16 items-center justify-between gap-2 xl:gap-3 min-w-0">
-      <div className="flex min-w-0 shrink-0 items-center gap-1">
-       <MobileNav />
+      <div className="flex min-w-0 shrink-0 items-center gap-1 xl:mr-4">
+       <span data-tour="menu" className="contents">
+        <MobileNav />
+       </span>
        <LogoSmall />
       </div>
 
-      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex">
-       <NavLink href="/">Home</NavLink>
-
-       <NavDropdown label="Jobs" isActive={jobsActive}>
-        <DropdownItem href="/jobs" icon={Briefcase} label="Gov Jobs" />
-        <DropdownItem href="/private-jobs" icon={Building2} label="Private Jobs" />
-        <DropdownItem href="/employer" icon={Building2} label="For Employers" newTab />
-       </NavDropdown>
-
-       <NavLink href="/results">Results</NavLink>
-       <NavLink href="/admit-cards">Admit Cards</NavLink>
-       <NavLink href="/answer-keys">Answer Keys</NavLink>
-
-       <NavDropdown label="Tools" isActive={toolsActive}>
-        <DropdownItem href="/tools" icon={Wrench} label="All Free Tools" />
-        <DropdownItem href="/tools/age-calculator" icon={CalendarDays} label="Age Calculator" />
-        <DropdownItem href="/tools/salary-calculator" icon={Briefcase} label="Salary Explorer" />
-        <DropdownItem href="/tools/photo-resizer" icon={Newspaper} label="Photo Resizer" />
-        <DropdownItem href="/tools/eligibility-checker" icon={Bell} label="Eligibility Checker" />
-       </NavDropdown>
-
-       <NavDropdown label="More" isActive={moreActive}>
-        <DropdownItem href="/syllabus" icon={BookOpen} label="Syllabus" />
-        <DropdownItem href="/admissions" icon={GraduationCap} label="Admissions" />
-        <DropdownItem href="/exam-calendar" icon={CalendarDays} label="Exam Calendar" />
-        <DropdownItem href="/blog" icon={Newspaper} label="Blog" />
-        <DropdownItem href="/notifications" icon={Bell} label="Notifications" />
-        <DropdownItem href="/careers" icon={Briefcase} label="Careers" />
-        <DropdownItem href="/docs" icon={LifeBuoy} label="Help Centre" />
-       </NavDropdown>
+      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex" aria-label="Main">
+       <NavDropdown label="Jobs" isActive={jobsActive} items={JOB_ITEMS} />
+       <span data-tour="updates" className="contents">
+        <NavLink href="/results">Results</NavLink>
+        <NavLink href="/admit-cards">Admit cards</NavLink>
+        <NavLink href="/answer-keys">Answer keys</NavLink>
+       </span>
+       <NavDropdown label="Tools" isActive={toolsActive} items={TOOL_ITEMS} />
+       <NavDropdown label="More" isActive={moreActive} items={MORE_ITEMS} />
       </nav>
 
       <div className="flex shrink-0 items-center gap-1">
-       {/* Compact pill on wide screens - easy to spot & tap, no crowding */}
-       <SearchTrigger
-        onTrigger={() => setSearchOpen(true)}
-        placeholder="Search..."
-        showKbd={false}
-        className="hidden h-9 w-40 shrink-0 xl:flex"
-       />
-       {/* Icon fallback for lg–xl where the pill would squeeze the nav */}
-       <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => setSearchOpen(true)}
-        aria-label="Search"
-        className="hidden text-muted-foreground hover:text-foreground lg:inline-flex xl:hidden"
-       >
-        <Search className="h-5 w-5" />
-       </Button>
+       <span data-tour="search" className="contents">
+        <SearchTrigger
+         onTrigger={() => setSearchOpen(true)}
+         placeholder="Search jobs, results..."
+         className="mr-1 hidden w-56 shrink-0 lg:flex xl:w-44 2xl:w-64"
+        />
+       </span>
 
-       <NotificationBell />
+       <span data-tour="bell" className="contents">
+        <NotificationBell />
+       </span>
 
        {/* Phones: the theme switch lives in the side menu, so the account button has room */}
        <div className="hidden sm:contents">
         <ThemeToggle />
        </div>
 
+       <span data-tour="account" className="contents">
        {session?.user ? (
-        <DropdownMenu>
-         <DropdownMenuTrigger asChild>
-          <Button
-           variant="ghost"
-           size="icon"
-           className="rounded-none"
-          >
-           <Avatar className="h-8 w-8 rounded-none">
-            <AvatarImage
-             src={session.user.image ?? ""}
-             alt={session.user.name ?? "User"}
-            />
-            <AvatarFallback className="rounded-none bg-paper-3 text-xs text-foreground">
-             {session.user.name?.charAt(0)?.toUpperCase() ?? "U"}
-            </AvatarFallback>
-           </Avatar>
-          </Button>
-         </DropdownMenuTrigger>
-         <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel>
-           <div className="flex flex-col">
-            <span>{session.user.name}</span>
-            <span className="text-xs font-normal text-muted-foreground">
-             {session.user.email}
-            </span>
-           </div>
-          </DropdownMenuLabel>
-          {(session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN") && (
-           <>
-            <DropdownMenuItem asChild>
-             <Link href="/admin/dashboard" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 cursor-pointer">
-              <LayoutDashboard className="h-4 w-4" />
-              Admin Dashboard
-             </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-           </>
-          )}
-          <DropdownMenuItem asChild>
-           <Link href="/profile" className="flex items-center gap-2 cursor-pointer">
-            <User className="h-4 w-4" />
-            My Profile
-           </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-           <Link href="/applications" className="flex items-center gap-2 cursor-pointer">
-            <ClipboardList className="h-4 w-4" />
-            My Applications
-           </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-           <Link href="/bookmarks" className="flex items-center gap-2 cursor-pointer">
-            <Bookmark className="h-4 w-4" />
-            Bookmarks
-           </Link>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-           onClick={() => signOut()}
-           className="flex items-center gap-2 text-brick cursor-pointer"
-          >
-           <LogOut className="h-4 w-4" />
-           Sign Out
-          </DropdownMenuItem>
-         </DropdownMenuContent>
-        </DropdownMenu>
+        <AccountMenu user={session.user} />
        ) : (
         <>
-        <Button size="sm" asChild className="h-9 shrink-0 px-3 sm:hidden">
-         <Link href="/login">Log in</Link>
-        </Button>
-        <div className="hidden items-center gap-2 sm:flex">
-         <Button variant="outline" size="sm" asChild>
-          <Link href="/login">Log in</Link>
-         </Button>
-         <span className="relative">
-          <Button size="sm" asChild>
-           <Link href="/register">Register</Link>
-          </Button>
-          <span
-           className={cn(handFont.className, "pointer-events-none absolute -bottom-[1.15rem] right-0 hidden whitespace-nowrap -rotate-[4deg] text-[0.8rem] leading-none text-brick xl:block")}
-           aria-hidden
-          >
-           it&apos;s free ↑
-          </span>
-         </span>
-        </div>
+        <Link
+         href="/login"
+         className="ml-1 inline-flex h-10 items-center rounded-full border border-rule-2/60 px-4 text-[0.875rem] font-semibold text-foreground transition-colors hover:border-foreground"
+        >
+         Log in
+        </Link>
+        <Link
+         href="/register"
+         className="ml-1 hidden h-10 items-center rounded-full bg-brick px-4 text-[0.875rem] font-semibold text-brick-ink transition-colors hover:bg-brick/90 sm:inline-flex"
+        >
+         Register
+        </Link>
         </>
        )}
+       </span>
       </div>
      </div>
-     <div className="pb-3 lg:hidden min-w-0">
+     <div className="pb-3 lg:hidden min-w-0" data-tour="search">
       <SearchTrigger
        onTrigger={() => setSearchOpen(true)}
        placeholder="Search jobs, results, admit cards..."
