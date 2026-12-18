@@ -3,7 +3,6 @@ import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { auditDoc, markDuplicateTitles } from "./audit"
 import { buildDoc, loadBases, type Override } from "./entities"
-import { sourceCaseSql } from "./referrers"
 import { getSeoSettings, recordSeoState } from "./settings"
 import { SEO_ENTITY_TYPES, type AuditResult, type SeoDoc, type SeoEntityType } from "./types"
 
@@ -200,34 +199,31 @@ export async function runSeoScan(opts: ScanOptions): Promise<ScanResult> {
 /**
  * Prisma stores DateTime as UTC in "timestamp without time zone", so every SQL time
  * window compares against now() in UTC (plain now() would shift by the session zone).
- *
- * Traffic snapshot from PageViewEvent (humans, last 7 days) in two SQL statements:
- * aggregation and classification happen in Postgres, nothing is loaded into Node.
  */
 export async function refreshTraffic(): Promise<{ updated: number; reset: number }> {
-  const src = sourceCaseSql()
   const agg = `
     SELECT "path" AS p,
-      count(*) FILTER (WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - interval '24 hours')::int AS v24,
-      count(*)::int AS v7,
-      count(*) FILTER (WHERE src = 'search')::int AS vs,
-      count(*) FILTER (WHERE src = 'ai')::int AS va,
-      count(*) FILTER (WHERE src = 'social')::int AS vo
-    FROM (SELECT "path", "createdAt", ${src} AS src FROM "PageViewEvent"
-          WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - interval '7 days' AND "userAgentClass" = 'human') e
+      sum("views") FILTER (WHERE "hour" >= (now() AT TIME ZONE 'utc') - interval '24 hours')::int AS v24,
+      sum("views")::int AS v7,
+      sum("views") FILTER (WHERE "source" = 'search')::int AS vs,
+      sum("views") FILTER (WHERE "source" = 'ai')::int AS va,
+      sum("views") FILTER (WHERE "source" = 'social')::int AS vo
+    FROM "PageViewHourly"
+    WHERE "hour" >= (now() AT TIME ZONE 'utc') - interval '7 days'
     GROUP BY 1`
   const updated = await prisma.$executeRawUnsafe(`
     WITH agg AS (${agg})
     UPDATE "SeoPage" s SET
-      "views24h" = agg.v24, "views7d" = agg.v7,
-      "velocity" = round((agg.v24 / GREATEST((agg.v7 - agg.v24) / 6.0, 1))::numeric, 2)::float8,
-      "searchVisits7d" = agg.vs, "aiVisits7d" = agg.va, "socialVisits7d" = agg.vo
+      "views24h" = coalesce(agg.v24, 0), "views7d" = agg.v7,
+      "velocity" = round((coalesce(agg.v24, 0) / GREATEST((agg.v7 - coalesce(agg.v24, 0)) / 6.0, 1))::numeric, 2)::float8,
+      "searchVisits7d" = coalesce(agg.vs, 0), "aiVisits7d" = coalesce(agg.va, 0), "socialVisits7d" = coalesce(agg.vo, 0)
     FROM agg WHERE s."path" = agg.p
-      AND (s."views24h", s."views7d", s."searchVisits7d", s."aiVisits7d", s."socialVisits7d") IS DISTINCT FROM (agg.v24, agg.v7, agg.vs, agg.va, agg.vo)`)
+      AND (s."views24h", s."views7d", s."searchVisits7d", s."aiVisits7d", s."socialVisits7d")
+        IS DISTINCT FROM (coalesce(agg.v24, 0), agg.v7, coalesce(agg.vs, 0), coalesce(agg.va, 0), coalesce(agg.vo, 0))`)
   const reset = await prisma.$executeRawUnsafe(`
     UPDATE "SeoPage" s SET "views24h" = 0, "views7d" = 0, "velocity" = 0, "searchVisits7d" = 0, "aiVisits7d" = 0, "socialVisits7d" = 0
     WHERE s."views7d" > 0 AND NOT EXISTS (
-      SELECT 1 FROM "PageViewEvent" e WHERE e."path" = s."path"
-        AND e."createdAt" >= (now() AT TIME ZONE 'utc') - interval '7 days' AND e."userAgentClass" = 'human')`)
+      SELECT 1 FROM "PageViewHourly" h WHERE h."path" = s."path"
+        AND h."hour" >= (now() AT TIME ZONE 'utc') - interval '7 days')`)
   return { updated, reset }
 }

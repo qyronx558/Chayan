@@ -1,12 +1,14 @@
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { classifySource, aiEngineFor, sourceCaseSql } from "./referrers"
+import { classifySource } from "./referrers"
+import { utcDate } from "@/lib/sql-time"
+import { isVitalMetric, percentileFromHistogram } from "@/lib/analytics/vitals-buckets"
 import { recordSeoState } from "./settings"
 
 /**
  * Read-side analytics for the panel. Every function is a bounded, indexed query
- * (createdAt windows on PageViewEvent / SearchQuery / WebVitalEvent) that only runs
- * when a super admin opens the matching tab.
+ * (time windows on the page-view and web-vital counters and SearchQuery) that only
+ * runs when a super admin opens the matching tab.
  */
 
 const HOUR = 3_600_000
@@ -16,16 +18,17 @@ const DAY = 24 * HOUR
 export async function viralRadar(hours = 6, threshold = 3, limit = 30) {
   const win = Math.min(48, Math.max(1, hours))
   const rows = await prisma.$queryRawUnsafe<{ path: string; recent: number; base: number; ai: number; search: number; social: number }[]>(
-    `SELECT "path",
-       count(*) FILTER (WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval)::int AS recent,
-       count(*) FILTER (WHERE "createdAt" <  (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval)::int AS base,
-       count(*) FILTER (WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval AND src = 'ai')::int AS ai,
-       count(*) FILTER (WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval AND src = 'search')::int AS search,
-       count(*) FILTER (WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval AND src = 'social')::int AS social
-     FROM (SELECT "path", "createdAt", ${sourceCaseSql()} AS src FROM "PageViewEvent"
-           WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - interval '7 days' AND "userAgentClass" = 'human') e
+    `WITH w AS (SELECT (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval AS since)
+     SELECT "path",
+       coalesce(sum("views") FILTER (WHERE "hour" >= w.since), 0)::int AS recent,
+       coalesce(sum("views") FILTER (WHERE "hour" <  w.since), 0)::int AS base,
+       coalesce(sum("views") FILTER (WHERE "hour" >= w.since AND "source" = 'ai'), 0)::int AS ai,
+       coalesce(sum("views") FILTER (WHERE "hour" >= w.since AND "source" = 'search'), 0)::int AS search,
+       coalesce(sum("views") FILTER (WHERE "hour" >= w.since AND "source" = 'social'), 0)::int AS social
+     FROM "PageViewHourly", w
+     WHERE "hour" >= (now() AT TIME ZONE 'utc') - interval '7 days'
      GROUP BY "path"
-     HAVING count(*) FILTER (WHERE "createdAt" >= (now() AT TIME ZONE 'utc') - ($1 || ' hours')::interval) >= 3
+     HAVING coalesce(sum("views") FILTER (WHERE "hour" >= w.since), 0) >= 3
      ORDER BY recent DESC
      LIMIT 200`,
     String(win)
@@ -51,27 +54,22 @@ export async function viralRadar(hours = 6, threshold = 3, limit = 30) {
 export async function trafficSources(days = 28) {
   const since = new Date(Date.now() - Math.min(90, days) * DAY)
   const [bySource, aiRows, daily] = await Promise.all([
-    prisma.$queryRawUnsafe<{ src: string; n: number }[]>(
-      `SELECT ${sourceCaseSql()} AS src, count(*)::int AS n FROM "PageViewEvent" WHERE "createdAt" >= $1 AND "userAgentClass" = 'human' GROUP BY 1`,
-      since
-    ),
-    prisma.$queryRawUnsafe<{ referrer: string | null; utmSource: string | null; path: string; n: number }[]>(
-      `SELECT "referrer", "utmSource", "path", count(*)::int AS n FROM "PageViewEvent"
-       WHERE "createdAt" >= $1 AND "userAgentClass" = 'human' AND (${sourceCaseSql()}) = 'ai'
-       GROUP BY 1, 2, 3 ORDER BY n DESC LIMIT 500`,
-      since
-    ),
-    prisma.$queryRawUnsafe<{ day: Date; src: string; n: number }[]>(
-      `SELECT date_trunc('day', "createdAt") AS day, ${sourceCaseSql()} AS src, count(*)::int AS n FROM "PageViewEvent"
-       WHERE "createdAt" >= $1 AND "userAgentClass" = 'human' GROUP BY 1, 2 ORDER BY 1`,
-      since
-    ),
+    prisma.$queryRaw<{ src: string; n: number }[]>`
+      SELECT "source" AS src, sum("views")::int AS n FROM "PageViewDaily"
+      WHERE "date" >= ${utcDate(since)} AND "source" <> 'internal' GROUP BY 1`,
+    prisma.$queryRaw<{ engine: string; path: string; n: number }[]>`
+      SELECT "aiEngine" AS engine, "path", sum("views")::int AS n FROM "PageViewDaily"
+      WHERE "date" >= ${utcDate(since)} AND "source" = 'ai'
+      GROUP BY 1, 2 ORDER BY n DESC LIMIT 500`,
+    prisma.$queryRaw<{ day: Date; src: string; n: number }[]>`
+      SELECT "date" AS day, "source" AS src, sum("views")::int AS n FROM "PageViewDaily"
+      WHERE "date" >= ${utcDate(since)} AND "source" <> 'internal' GROUP BY 1, 2 ORDER BY 1`,
   ])
   const engines = new Map<string, number>()
   const aiPages = new Map<string, number>()
   for (const r of aiRows) {
-    const e = aiEngineFor(r.referrer, r.utmSource) ?? "Other AI"
-    engines.set(e, (engines.get(e) ?? 0) + r.n)
+    const engine = r.engine || "Other AI"
+    engines.set(engine, (engines.get(engine) ?? 0) + r.n)
     aiPages.set(r.path, (aiPages.get(r.path) ?? 0) + r.n)
   }
   const series = new Map<string, Record<string, number | string>>()
@@ -139,16 +137,30 @@ export async function refreshTrends(fetchFn: typeof fetch = fetch) {
   return trends
 }
 
-/** Core Web Vitals grouped by page template (first path segment), p75, last 7 days. */
+const MIN_VITAL_SAMPLES = 5
+
+/** Core Web Vitals grouped by page template (first path segment), p75, from the daily histograms. */
 export async function vitalsByTemplate(days = 7) {
   const since = new Date(Date.now() - days * DAY)
-  return prisma.$queryRawUnsafe<{ template: string; metric: string; p75: number; samples: number }[]>(
-    `SELECT COALESCE('/' || NULLIF(split_part("path", '/', 2), ''), '/') AS template, "metric",
-       percentile_cont(0.75) WITHIN GROUP (ORDER BY "value")::float8 AS p75, count(*)::int AS samples
-     FROM "WebVitalEvent" WHERE "createdAt" >= $1 AND "metric" IN ('LCP', 'INP', 'CLS', 'FCP', 'TTFB')
-     GROUP BY 1, 2 HAVING count(*) >= 5 ORDER BY 1, 2`,
-    since
-  )
+  const rows = await prisma.webVitalDaily.groupBy({
+    by: ["template", "metric", "bucket"],
+    where: { date: { gte: since } },
+    _sum: { samples: true },
+  })
+  const histograms = new Map<string, { template: string; metric: string; buckets: Array<{ bucket: number; samples: number }> }>()
+  for (const row of rows) {
+    const key = `${row.template} ${row.metric}`
+    const entry = histograms.get(key) ?? { template: row.template, metric: row.metric, buckets: [] }
+    entry.buckets.push({ bucket: row.bucket, samples: row._sum.samples ?? 0 })
+    histograms.set(key, entry)
+  }
+  return [...histograms.values()]
+    .flatMap(({ template, metric, buckets }) => {
+      const samples = buckets.reduce((sum, b) => sum + b.samples, 0)
+      if (!isVitalMetric(metric) || samples < MIN_VITAL_SAMPLES) return []
+      return [{ template, metric, p75: percentileFromHistogram(metric, buckets, 0.75) ?? 0, samples }]
+    })
+    .sort((a, b) => a.template.localeCompare(b.template) || a.metric.localeCompare(b.metric))
 }
 
 /** Cannibalization: queries where two or more of our pages get impressions. */

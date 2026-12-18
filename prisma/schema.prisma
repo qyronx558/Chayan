@@ -277,17 +277,17 @@ model NotificationPreference {
 }
 
 model UserSession {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   userId       String
-  device       String   @default("Unknown device")
+  device       String    @default("Unknown device")
   ip           String?
   userAgent    String?
   location     String?
-  lastActiveAt DateTime @default(now())
-  createdAt    DateTime @default(now())
+  lastActiveAt DateTime  @default(now())
+  createdAt    DateTime  @default(now())
   /// Set when the device was signed out; its token is refused from then on.
   revokedAt    DateTime?
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, lastActiveAt])
@@ -1188,7 +1188,6 @@ model JobView {
   job   Job      @relation(fields: [jobId], references: [id])
 
   @@unique([jobId, date])
-  @@index([jobId])
   @@index([date])
 }
 
@@ -1225,7 +1224,6 @@ model PrivateJobView {
   privateJob   PrivateJob @relation(fields: [privateJobId], references: [id], onDelete: Cascade)
 
   @@unique([privateJobId, date])
-  @@index([privateJobId])
   @@index([date])
 }
 
@@ -1688,8 +1686,55 @@ model AnalyticsDay {
   requests        Int      @default(0)
   errors          Int      @default(0)
   avgTimeOnPageMs Int?
+  botViews        Int      @default(0)
+  mobileViews     Int      @default(0)
+  tabletViews     Int      @default(0)
+  desktopViews    Int      @default(0)
+  timeOnPageSec   BigInt   @default(0)
+  timeOnPageCount Int      @default(0)
 
   @@index([date])
+}
+
+/// Human page views per UTC hour. Kept 8 days for the live charts (viral radar, heatmap, last 24h).
+model PageViewHourly {
+  hour       DateTime
+  path       String
+  source     String
+  aiEngine   String   @default("")
+  entityType String   @default("")
+  entityId   String   @default("")
+  views      Int      @default(0)
+  sessions   Int      @default(0)
+
+  @@id([hour, path, source, aiEngine, entityType, entityId])
+  @@index([entityType, entityId, hour])
+}
+
+/// Human page views per UTC day. The long-term source for traffic reports and trending.
+model PageViewDaily {
+  date       DateTime @db.Date
+  path       String
+  source     String
+  aiEngine   String   @default("")
+  entityType String   @default("")
+  entityId   String   @default("")
+  views      Int      @default(0)
+  sessions   Int      @default(0)
+
+  @@id([date, path, source, aiEngine, entityType, entityId])
+  @@index([entityType, entityId, date])
+}
+
+/// Web-vital samples per UTC day as a fixed-bucket histogram, so percentiles need no raw rows.
+model WebVitalDaily {
+  date     DateTime @db.Date
+  template String
+  metric   String
+  bucket   Int
+  samples  Int      @default(0)
+
+  @@id([date, template, metric, bucket])
 }
 
 model AnalyticsModuleDay {

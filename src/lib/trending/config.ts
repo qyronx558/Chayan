@@ -32,7 +32,7 @@ export const TRENDING_MODULES: TrendingModule[] = [
   "blog",
 ]
 
-/** PageViewEvent.entityType values written by EntityViewTracker. */
+/** Page-view counter entityType values written by EntityViewTracker. */
 export const ENTITY_TYPE: Record<Exclude<TrendingModule, "exams">, string> = {
   jobs: "JOB",
   "private-jobs": "PRIVATE_JOB",

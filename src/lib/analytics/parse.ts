@@ -1,4 +1,3 @@
-import { createHash } from "crypto";
 
 export type AgentClass = "human" | "search_bot" | "unknown_bot";
 
@@ -15,7 +14,7 @@ export function classifyAgent(ua: string | null | undefined): AgentClass {
   return "human";
 }
 
-export function deviceFromUa(ua: string | null | undefined): string {
+export function deviceFromUa(ua: string | null | undefined): "mobile" | "tablet" | "desktop" {
   const s = (ua ?? "").toLowerCase();
   if (s.includes("mobile") || s.includes("android") || s.includes("iphone")) {
     if (s.includes("tablet") || s.includes("ipad")) return "tablet";
@@ -23,32 +22,6 @@ export function deviceFromUa(ua: string | null | undefined): string {
   }
   if (s.includes("tablet") || s.includes("ipad")) return "tablet";
   return "desktop";
-}
-
-export function hashIp(ip: string | null | undefined): string | null {
-  if (!ip) return null;
-  const salt = process.env.ANALYTICS_IP_SALT ?? "chayanjobs-analytics";
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
-}
-
-export type SourceKey = "organic" | "direct" | "messaging" | "referral";
-
-export function sourceFromEvent(input: { referrer?: string | null; utmSource?: string | null; utmMedium?: string | null }): SourceKey {
-  const ref = (input.referrer ?? "").toLowerCase();
-  const utm = (input.utmSource ?? "").toLowerCase();
-  const med = (input.utmMedium ?? "").toLowerCase();
-  const combined = `${utm} ${med} ${ref}`;
-  if (combined.includes("whatsapp") || combined.includes("telegram") || combined.includes("t.me") || combined.includes("wa.me")) return "messaging";
-  if (!ref && !utm) return "direct";
-  if (ref.includes("google.") || ref.includes("bing.") || ref.includes("yahoo.") || ref.includes("duckduckgo.") || utm.includes("google") || utm.includes("bing") || med.includes("organic") || med.includes("cpc")) return "organic";
-  return "referral";
-}
-
-export function sourceLabel(key: SourceKey): string {
-  if (key === "organic") return "Organic search";
-  if (key === "direct") return "Direct";
-  if (key === "messaging") return "WhatsApp & Telegram";
-  return "Referral";
 }
 
 export function normalizeCategory(name: string): string {

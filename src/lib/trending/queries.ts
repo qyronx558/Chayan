@@ -1,10 +1,11 @@
 /**
  * Windowed engagement aggregations feeding the trending scorer.
- * All counts are bot-filtered (PageViewEvent.userAgentClass = human).
+ * Page-view counters hold human traffic only (bots are counted separately).
  * Bookmarks/clicks/views-log tables carry createdAt/date so windows apply.
  */
 
 import { prisma } from "@/lib/prisma"
+import { startOfUtcDay } from "@/lib/dates"
 
 export function windowStart(days: number, now = new Date()): Date {
   return new Date(now.getTime() - days * 86_400_000)
@@ -12,29 +13,19 @@ export function windowStart(days: number, now = new Date()): Date {
 
 const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0)
 
-/**
- * Human page-view counts per entity, keyed `${entityType}:${entityId}`.
- * EntityViewTracker writes entityType/entityId on every detail page.
- */
+/** Human page-view counts per entity, keyed `${entityType}:${entityId}`, from the daily counters. */
 export async function pageViewCounts(entityTypes: string[], since: Date): Promise<Map<string, number>> {
   const map = new Map<string, number>()
   if (entityTypes.length === 0) return map
   try {
-    const rows = await prisma.pageViewEvent.groupBy({
+    const rows = await prisma.pageViewDaily.groupBy({
       by: ["entityType", "entityId"],
-      where: {
-        entityType: { in: entityTypes },
-        entityId: { not: null },
-        createdAt: { gte: since },
-        userAgentClass: "human",
-      },
-      _count: { _all: true },
+      where: { entityType: { in: entityTypes }, date: { gte: startOfUtcDay(since) } },
+      _sum: { views: true },
     })
-    for (const r of rows) {
-      if (r.entityType && r.entityId) map.set(`${r.entityType}:${r.entityId}`, r._count._all)
-    }
-  } catch {
-    /* analytics must never break ranking - cold fallback covers it */
+    for (const r of rows) map.set(`${r.entityType}:${r.entityId}`, num(r._sum.views))
+  } catch (error) {
+    console.error("[trending] Could not read page-view counters; ranking falls back to other signals:", error)
   }
   return map
 }

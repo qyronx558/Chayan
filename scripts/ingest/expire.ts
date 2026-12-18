@@ -14,6 +14,7 @@ import { todayIST } from "../../src/lib/ingest/normalize"
 import { expirePrivateJobs } from "../../src/lib/private-jobs/lifecycle"
 import { getRetentionSettings, purgeExpiredContent, type PurgeResult } from "../../src/lib/retention"
 import { revalidateSite, type Revalidation } from "./site"
+import { runAnalyticsRollup } from "../../src/lib/analytics/rollup"
 
 async function main() {
   const cutoff = new Date(`${todayIST()}T00:00:00.000Z`)
@@ -34,6 +35,13 @@ async function main() {
     if (purged) console.log(JSON.stringify({ deleted: { jobs: purged.jobs, privateJobs: purged.privateJobs, capped: purged.capped } }))
   } else {
     console.log("cleanup is switched off in Admin")
+  }
+
+  try {
+    console.log(JSON.stringify({ analytics: await runAnalyticsRollup() }))
+  } catch (error) {
+    console.error("analytics rollup failed:", error)
+    process.exitCode = 1
   }
 
   const changes: Revalidation[] = [
