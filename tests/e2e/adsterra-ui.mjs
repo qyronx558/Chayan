@@ -9,15 +9,17 @@ const contentPaths = (process.env.ADS_TEST_PATHS || "/,/jobs,/private-jobs,/resu
 const widths = (process.env.ADS_TEST_WIDTHS || "1280,360").split(",").map(Number)
 const FAKE_AD = `document.body.insertAdjacentHTML("beforeend", '<div id="fake" style="width:'+atOptions.width+'px;height:'+atOptions.height+'px;background:#cde;font:14px sans-serif">AD '+atOptions.width+'x'+atOptions.height+'</div>')`
 
+const FAKE_NATIVE = `document.querySelector('[id^="container-"]').innerHTML='<div id="fake" style="height:180px;background:#cde">AD native</div>'`
+
 async function visit(browser, path, { width = 1280, consent = "accepted", timezoneId = "Asia/Kolkata" } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, timezoneId })
+  const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 640, timezoneId })
   if (consent) await context.addInitScript((value) => localStorage.setItem("ChayanJobs-cookie-consent", value), consent)
   const page = await context.newPage()
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
-    if (url.hostname === "bauval.org") return route.fulfill({ contentType: "application/javascript", body: FAKE_AD })
+    if (url.hostname === "bauval.org") return route.fulfill({ contentType: "application/javascript", body: url.pathname.startsWith("/21/") ? FAKE_NATIVE : FAKE_AD })
     return url.origin === origin || url.protocol === "data:" ? route.continue() : route.abort()
   })
   await page.goto(`${origin}${path}`, { waitUntil: "load", timeout: 60_000 })

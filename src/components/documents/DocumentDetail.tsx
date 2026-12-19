@@ -9,6 +9,7 @@ import { getDocState, type DocKind, type PrimaryDateMode } from "@/lib/doc-state
 import type { JourneyStage } from "@/lib/doc-journey"
 import { shortFact } from "@/lib/job-insights"
 import { AdSlot } from "@/components/ads/AdSlot"
+import { EndOfContentAd, GutterAd } from "@/components/ads/GutterAd"
 import { EntityViewTracker, type TrackedEntityType } from "@/components/analytics/EntityViewTracker"
 import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
 import { DocumentSideRail } from "@/components/documents/DocumentSideRail"
@@ -193,7 +194,8 @@ export function DocumentDetail({
    {tracking && <EntityViewTracker entityType={tracking.entityType} entityId={tracking.entityId} />}
 
    {/* Rail and content only: the sticky rail must never share a grid with anything below it. */}
-   <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+   <div className="relative grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <GutterAd />
     <div className="min-w-0 space-y-5">
      <header className="cj-card p-5 sm:p-7">
       <div className="flex items-center gap-4">
@@ -288,7 +290,7 @@ export function DocumentDetail({
     />
    </div>
 
-   {relatedItems.length > 0 && <AdSlot className="mt-10" />}
+   <EndOfContentAd className="mt-10" />
 
    {relatedItems.length > 0 && (
     <section className="mt-12">

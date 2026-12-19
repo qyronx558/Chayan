@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AD_UNITS, adFrameHtml, pickAdUnit } from "@/lib/ads/adsterra"
+import { AD_UNITS, adFrameHtml, nativeFrameHtml, pickAdUnit } from "@/lib/ads/adsterra"
 
 describe("pickAdUnit", () => {
   it.each([
@@ -44,4 +44,10 @@ describe("switches", () => {
   it.each(["local", "dev"])("stays off on the %s site", async (env) => {
     expect((await load({ NEXT_PUBLIC_APP_ENV: env })).ADSTERRA_ENABLED).toBe(false)
   })
+})
+
+it("gives the native script the container it fills", () => {
+  const html = nativeFrameHtml()
+  const key = html.match(/\/21\/(\w+)"/)?.[1]
+  expect(html).toContain(`id="container-${key}"`)
 })
