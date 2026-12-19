@@ -9,6 +9,7 @@ import { containsHtml, stripHtmlToText } from "@/lib/blog-prose"
 import type { JourneyStage } from "@/lib/doc-journey"
 import { buildDateRows, getDeadline, stepify } from "@/lib/job-insights"
 import { districtPagePath, statePagePath } from "@/lib/locations"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { ApplicationTracker } from "@/components/jobs/ApplicationTracker"
 import { JobApplyRail } from "@/components/jobs/JobApplyRail"
 import { JobDocumentsChecklist } from "@/components/jobs/JobDocumentsChecklist"
@@ -215,6 +216,8 @@ export function JobDetailContent({
             <DetailList rows={eligibility} />
           </DetailSection>
         )}
+
+        {sections.length > 0 && <AdSlot format="box" />}
 
         {selectionProcess && (
           <DetailSection id="selection" title="Selection process">

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { Loader2, SearchX, TriangleAlert } from "lucide-react"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { ActiveFilters, ListFilterBar, ListSearchBar, PillSelect } from "@/components/listing/ListFilters"
 import { ListMessage } from "@/components/listing/ListMessage"
 import type { ActiveFilterChip, FilterControl, QuickFilter, SortOption } from "@/components/listing/types"
@@ -135,7 +136,7 @@ export function UpdateListing({ kind, title, intro, noun, helper, search, contro
         ) : (
           <>
             <ul className={grid} aria-label={title}>
-              {children}
+              <InlineAds>{children}</InlineAds>
             </ul>
             {/* The shared footer keeps square buttons on other pages; round them here. */}
             <div className="[&_button]:rounded-full [&_button]:border">

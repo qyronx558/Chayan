@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import { getReadingTimeMinutes } from "@/lib/blog-prose"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { Newspaper } from "lucide-react"
 import { BlogCard } from "@/components/blog/BlogCard"
@@ -76,11 +77,13 @@ export default async function BlogCategoryPage({ params }: PageProps) {
         <div className="mt-6">
           {category.posts.length > 0 ? (
             <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-              {category.posts.map((p) => (
-                <li key={p.id} className="min-w-0">
-                  <BlogCard post={{ ...p, category, readingTime: getReadingTimeMinutes(p.content) }} />
-                </li>
-              ))}
+              <InlineAds>
+                {category.posts.map((p) => (
+                  <li key={p.id} className="min-w-0">
+                    <BlogCard post={{ ...p, category, readingTime: getReadingTimeMinutes(p.content) }} />
+                  </li>
+                ))}
+              </InlineAds>
             </ul>
           ) : (
             <ListMessage icon={Newspaper} title="No articles yet" text="There is nothing in this topic right now. Please check back soon." />

@@ -15,6 +15,7 @@ import { ExternalLinkInterceptor } from "@/components/shared/ExternalLinkInterce
 import { CookieConsent } from "@/components/layout/CookieConsent"
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics"
 import { AdSenseScript } from "@/components/ads/AdSenseScript"
+import { SocialBarScript } from "@/components/ads/SocialBarScript"
 import { ADSENSE_PUBLISHER_ID } from "@/lib/ads/config"
 import { consentDefaultScript } from "@/lib/ads/consent-default"
 import { siteConfig } from "@/lib/constants"
@@ -163,6 +164,7 @@ export default function RootLayout({
             <Suspense fallback={null}>
               <GoogleAnalytics />
               <AdSenseScript />
+              <SocialBarScript />
             </Suspense>
           )}
         </Providers>

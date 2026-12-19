@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ClipboardCheck, Loader2, Plus, SearchX, ShieldCheck, TriangleAlert } from "lucide-react"
 import { filterValidItems } from "@/lib/card-helpers"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { PrivateJobPreview } from "@/components/private/PrivateJobPreview"
 import { PrivateJobRow, PrivateJobRowSkeleton } from "@/components/private/PrivateJobRow"
 import { ActiveFilters, ListFilterBar, ListSearchBar, LocationField, PillSelect } from "@/components/listing/ListFilters"
@@ -477,11 +478,13 @@ export function PrivateJobsClient({ preset = {} }: { preset?: PrivateJobsPreset 
           <div className={splitView ? "grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-5" : undefined}>
             <div className="min-w-0">
               <ul className="grid gap-3 md:max-xl:grid-cols-2" aria-label="Private jobs">
-                {visibleJobs.map((job) => (
-                  <li key={job.id} id={rowId(job)} className="min-w-0 scroll-mt-24">
-                    <PrivateJobRow job={job} nowMs={nowMs} selected={selectedJob?.id === job.id} onSelect={selectJob} />
-                  </li>
-                ))}
+                <InlineAds>
+                  {visibleJobs.map((job) => (
+                    <li key={job.id} id={rowId(job)} className="min-w-0 scroll-mt-24">
+                      <PrivateJobRow job={job} nowMs={nowMs} selected={selectedJob?.id === job.id} onSelect={selectJob} />
+                    </li>
+                  ))}
+                </InlineAds>
               </ul>
               {/* The shared footer keeps square buttons on other pages; round them here. */}
               <div className="[&_button]:rounded-full [&_button]:border">

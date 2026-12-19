@@ -8,6 +8,7 @@ import { cleanTitle } from "@/lib/card-helpers"
 import { getDocState, type DocKind, type PrimaryDateMode } from "@/lib/doc-state"
 import type { JourneyStage } from "@/lib/doc-journey"
 import { shortFact } from "@/lib/job-insights"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { EntityViewTracker, type TrackedEntityType } from "@/components/analytics/EntityViewTracker"
 import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
 import { DocumentSideRail } from "@/components/documents/DocumentSideRail"
@@ -251,6 +252,8 @@ export function DocumentDetail({
       </DetailSection>
      )}
 
+     {sections.length > 0 && <AdSlot format="box" />}
+
      {guide && (
       <DetailSection id="guide" title={guide.title}>
        <ul className="space-y-3">
@@ -284,6 +287,8 @@ export function DocumentDetail({
      actions={actions}
     />
    </div>
+
+   {relatedItems.length > 0 && <AdSlot className="mt-10" />}
 
    {relatedItems.length > 0 && (
     <section className="mt-12">

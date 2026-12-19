@@ -11,6 +11,7 @@ import { cleanJobDescription } from "@/lib/private-jobs/description"
 import { countryName } from "@/lib/private-jobs/geo"
 import { salaryInrHint } from "@/lib/private-jobs/salary"
 import { computeTrustScore, formatSalaryRange } from "@/lib/private-jobs-trust"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { AppliedBadge } from "@/components/private/AppliedBadge"
 import { CompanyLogo } from "@/components/private/CompanyLogo"
@@ -360,6 +361,8 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
           </Section>
         )}
 
+        <AdSlot format="box" />
+
         {hasRequirements && (
           <Section id="requirements" title="Requirements">
             <dl>
@@ -422,6 +425,8 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
             )}
           </div>
         </Section>
+
+        <AdSlot />
 
         <Section id="prep" title="Interview prep">
           <PrepKit

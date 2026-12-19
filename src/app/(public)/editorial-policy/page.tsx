@@ -82,7 +82,7 @@ export default function EditorialPolicyPage() {
 
       <Clause title="Advertising Policy">
         <p>
-          ChayanJobs displays advertisements through Google AdSense. Our editorial content is independent of
+          ChayanJobs displays advertisements through Google AdSense and Adsterra. Our editorial content is independent of
           advertising interests. We maintain a clear separation between editorial content and advertisements:
         </p>
         <ul>

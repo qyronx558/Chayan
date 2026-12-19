@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 18, 2026">
+    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 19, 2026">
 
       <Clause title="Information We Collect">
         <p>
@@ -52,9 +52,9 @@ export default function PrivacyPage() {
         </p>
       </Clause>
 
-      <Clause title="Advertising (Google AdSense)">
+      <Clause title="Advertising (Google AdSense and Adsterra)">
         <p>
-          ChayanJobs is free because it shows ads served by Google AdSense. Third-party vendors, including
+          ChayanJobs is free because it shows ads served by Google AdSense and Adsterra. Third-party vendors, including
           Google, use cookies to serve ads based on your prior visits to this website or other websites.
           Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on
           your visits to this site and/or other sites on the Internet.
@@ -72,8 +72,18 @@ export default function PrivacyPage() {
         <p>
           Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent
           through Google&apos;s certified consent message before any personalised ads or analytics cookies are used.
-          Elsewhere, our cookie banner lets you decline; you will then see only non-personalised ads and
+          Elsewhere, our cookie banner lets you decline; you will then see only non-personalised Google ads and
           analytics cookies are turned off. See our <Link href="/cookie-policy">Cookie Policy</Link>.
+        </p>
+      </Clause>
+
+      <Clause title="Adsterra Ads">
+        <p>
+          Adsterra and its advertising partners may use cookies or similar technologies, and receive your IP
+          address, browser and device details, to choose ads, measure them and prevent fraud. Adsterra has no
+          non-personalised option, so if you decline in our cookie banner we do not load its ads at all. Visitors
+          in Europe see them only after accepting. Read{" "}
+          <a href="https://adsterra.com/privacy-policy-managed/" target="_blank" rel="noopener noreferrer">Adsterra&apos;s privacy policy</a>.
         </p>
       </Clause>
 

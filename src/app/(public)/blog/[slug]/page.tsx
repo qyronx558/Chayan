@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import Link from "next/link"
 import Image from "next/image"
@@ -16,6 +17,7 @@ import { ReadingProgress } from "@/components/blog/ReadingProgress"
 import { TableOfContents } from "@/components/blog/TableOfContents"
 import { BLOG_PROSE_CLASSES, getReadingTimeMinutes, extractTakeaways, extractFaq } from "@/lib/blog-prose"
 import { prepareArticleHtml } from "@/lib/rich-html"
+import { splitArticleForAd } from "@/lib/ads/inline"
 import { AuthorCard } from "@/components/blog/AuthorCard"
 import { BlogCard } from "@/components/blog/BlogCard"
 import { KeyTakeaways } from "@/components/blog/KeyTakeaways"
@@ -114,6 +116,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const tags = post.tags ? post.tags.split(",").map((t) => t.trim()).filter(Boolean) : []
   const readingTime = getReadingTimeMinutes(post.content)
   const articleHtml = prepareArticleHtml(post.content)
+  const [articleStart, articleRest] = splitArticleForAd(articleHtml)
   const takeaways = extractTakeaways(post.excerpt, post.content, 3)
   const faqs = extractFaq(post.content, 4)
   const authorName = post.author || "ChayanJobs Team"
@@ -208,7 +211,13 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
               {articleHtml && (
                 <div data-article-body className="cj-article break-words">
-                  <div className={BLOG_PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: articleHtml }} />
+                  <div className={BLOG_PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: articleStart }} />
+                  {articleRest && (
+                    <>
+                      <AdSlot format="box" className="my-8" />
+                      <div className={BLOG_PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: articleRest }} />
+                    </>
+                  )}
                 </div>
               )}
 
@@ -269,6 +278,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         )}
 
         <SeoFaq entityType="BLOG" entityId={post.id} jsonLd={!faqLd} className="mt-10 print:hidden" />
+
+        <AdSlot className="mt-10" />
 
         {relatedPosts.length > 0 && (
           <section className="mt-12 print:hidden">

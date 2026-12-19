@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ClipboardCheck, ListChecks, Loader2, SearchX, TriangleAlert } from "lucide-react"
 import { filterValidItems } from "@/lib/card-helpers"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { BeforeYouApply } from "@/components/jobs/BeforeYouApply"
 import { GovJobPreview } from "@/components/jobs/GovJobPreview"
 import { GovJobRow, type GovListJob } from "@/components/jobs/GovJobRow"
@@ -439,11 +440,13 @@ export function JobsClient({ preset }: { preset?: JobsPreset } = {}) {
           <div className={splitView ? "grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-5" : undefined}>
             <div className="min-w-0">
               <ul className="grid gap-3 md:max-xl:grid-cols-2" aria-label="Government jobs">
-                {visibleJobs.map((job) => (
-                  <li key={job.id} id={rowId(job)} className="min-w-0 scroll-mt-24">
-                    <GovJobRow job={job} nowMs={nowMs} selected={selectedJob?.id === job.id} onSelect={selectJob} compact={splitView} />
-                  </li>
-                ))}
+                <InlineAds>
+                  {visibleJobs.map((job) => (
+                    <li key={job.id} id={rowId(job)} className="min-w-0 scroll-mt-24">
+                      <GovJobRow job={job} nowMs={nowMs} selected={selectedJob?.id === job.id} onSelect={selectJob} compact={splitView} />
+                    </li>
+                  ))}
+                </InlineAds>
               </ul>
               {/* The shared footer keeps square buttons on other pages; round them here. */}
               <div className="[&_button]:rounded-full [&_button]:border">
