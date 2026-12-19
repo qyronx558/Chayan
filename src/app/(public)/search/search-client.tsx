@@ -13,6 +13,7 @@ import {
   type SearchAction, type SearchHit, type SearchKind, type SearchResponse, type SearchSort,
 } from "@/lib/search-types"
 import { clearRecentSearches, loadRecentSearches, saveRecentSearch } from "@/lib/recent-searches"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { Highlight, KIND_STYLE as KIND } from "@/components/search/search-kinds"
 import "@/app/landing.css"
 
@@ -392,7 +393,9 @@ export function SearchClient() {
           ) : (
             <>
               <ul className="cj-card divide-y divide-[var(--cj-border)] overflow-hidden">
-                {hits.map((h) => <ResultRow key={`${h.kind}-${h.id}`} hit={h} tokens={tokens} />)}
+                <InlineAds>
+                  {hits.map((h) => <ResultRow key={`${h.kind}-${h.id}`} hit={h} tokens={tokens} />)}
+                </InlineAds>
               </ul>
               {data?.hasMore && (
                 <div className="mt-6 flex justify-center">

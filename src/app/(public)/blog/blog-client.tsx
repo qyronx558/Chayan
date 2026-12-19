@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Link from "next/link"
 import { LayoutGrid, Rows3, Rss, SearchX, TriangleAlert } from "lucide-react"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { BlogCard, BlogCardSkeleton } from "@/components/blog/BlogCard"
 import { ListSearchBar } from "@/components/listing/ListFilters"
 import { ListMessage } from "@/components/listing/ListMessage"
@@ -294,11 +295,13 @@ export function BlogClient() {
     ) : (
      <>
       <ul className={view === "grid" ? GRID : "grid gap-3 sm:gap-4"}>
-       {gridPosts.map((post) => (
-        <li key={post.id} className="min-w-0">
-         <BlogCard post={toCard(post)} variant={view === "grid" ? "card" : "row"} />
-        </li>
-       ))}
+       <InlineAds>
+        {gridPosts.map((post) => (
+         <li key={post.id} className="min-w-0">
+          <BlogCard post={toCard(post)} variant={view === "grid" ? "card" : "row"} />
+         </li>
+        ))}
+       </InlineAds>
       </ul>
       {/* The shared footer keeps square buttons on other pages; round them here. */}
       <div className="[&_button]:rounded-full [&_button]:border">

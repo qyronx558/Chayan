@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import { getReadingTimeMinutes } from "@/lib/blog-prose"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { BlogCard } from "@/components/blog/BlogCard"
 import "@/app/landing.css"
@@ -69,11 +70,13 @@ export default async function BlogTagPage({ params }: PageProps) {
         </header>
 
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {posts.map((p) => (
-            <li key={p.id} className="min-w-0">
-              <BlogCard post={{ ...p, readingTime: getReadingTimeMinutes(p.content) }} />
-            </li>
-          ))}
+          <InlineAds>
+            {posts.map((p) => (
+              <li key={p.id} className="min-w-0">
+                <BlogCard post={{ ...p, readingTime: getReadingTimeMinutes(p.content) }} />
+              </li>
+            ))}
+          </InlineAds>
         </ul>
       </div>
     </div>

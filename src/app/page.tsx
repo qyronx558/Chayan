@@ -1,4 +1,5 @@
 import "./landing.css"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { DataVersionProvider } from "@/components/providers/DataVersion"
 import { renderVersion } from "@/lib/data-version"
 import { Hero } from "@/components/home/landing/Hero"
@@ -25,9 +26,11 @@ export default function HomePage() {
         <Categories />
         <Featured />
         <Jobs />
+        <AdSlot className="px-4 pb-12" />
         <Updates />
         <Explore />
         <Tools />
+        <AdSlot className="px-4 pb-12" />
         <Blog />
         <CallToAction />
       </div>

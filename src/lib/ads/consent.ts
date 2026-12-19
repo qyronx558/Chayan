@@ -35,3 +35,14 @@ export function applyConsent(win: AdsWindow, choice: ConsentChoice): void {
   const adQueue = (win.adsbygoogle = win.adsbygoogle ?? [])
   adQueue.requestNonPersonalizedAds = choice === "accepted" ? 0 : 1
 }
+
+const EUROPEAN_TIME_ZONE = /^(?:Europe\/|Atlantic\/(?:Azores|Canary|Faroe|Madeira|Reykjavik)|Asia\/(?:Nicosia|Famagusta))/
+
+/**
+ * Adsterra has no non-personalised mode, so declining turns it off completely.
+ * Where the law needs consent first, it waits for an explicit "accept".
+ */
+export function allowsPartnerAds(choice: ConsentChoice | null, timeZone: string): boolean {
+  if (choice) return choice === "accepted"
+  return !EUROPEAN_TIME_ZONE.test(timeZone)
+}

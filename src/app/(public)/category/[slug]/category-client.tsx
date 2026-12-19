@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
 import { Search, SearchX, TriangleAlert, X } from "lucide-react"
+import { InlineAds } from "@/components/ads/InlineAds"
 import { GovJobRow, type GovListJob } from "@/components/jobs/GovJobRow"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { ListMessage } from "@/components/listing/ListMessage"
@@ -174,11 +175,13 @@ export function CategoryClient({ category }: { category: CategoryInfo }) {
     ) : (
      <>
       <ul className="grid gap-3 md:grid-cols-2" aria-label={`${category.name} jobs`}>
-       {jobs.map((job) => (
-        <li key={job.id} className="min-w-0">
-         <GovJobRow job={job} nowMs={nowMs} />
-        </li>
-       ))}
+       <InlineAds>
+        {jobs.map((job) => (
+         <li key={job.id} className="min-w-0">
+          <GovJobRow job={job} nowMs={nowMs} />
+         </li>
+        ))}
+       </InlineAds>
       </ul>
       <div className="[&_button]:rounded-full [&_button]:border">
        <InfiniteListFooter

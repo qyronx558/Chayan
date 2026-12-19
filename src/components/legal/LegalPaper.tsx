@@ -93,7 +93,7 @@ const SKINS: Record<LegalKey, Skin> = {
     },
     plain: [
       "Cookies are small text files saved on your device.",
-      "Essential ones keep the site working; others help with analytics, your preferences and ads (including Google AdSense).",
+      "Essential ones keep the site working; others help with analytics, your preferences and ads (Google AdSense and Adsterra).",
       "Accept or decline non-essential cookies from the banner.",
       "You can block or clear cookies any time in your browser.",
     ],

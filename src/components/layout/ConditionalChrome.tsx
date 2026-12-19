@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { MobileBottomNav } from "./MobileBottomNav"
 import { JoinCommunityFab } from "./JoinCommunityFab"
 
@@ -90,6 +91,7 @@ export function ConditionalChrome({
     <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip">
       {header}
       <main className="w-full min-w-0 flex-1 overflow-x-clip">{children}</main>
+      <AdSlot className="px-4 py-6" />
       {footer}
       <MobileBottomNav />
       <JoinCommunityFab />

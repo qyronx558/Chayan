@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function CookiePolicyPage() {
   return (
-    <LegalPaper kind="cookies" title="Cookie Policy" updated="Last updated: July 15, 2026">
+    <LegalPaper kind="cookies" title="Cookie Policy" updated="Last updated: December 19, 2026">
 
       <Clause title="What Are Cookies">
         <p>
@@ -31,7 +31,7 @@ export default function CookiePolicyPage() {
           <li><strong>Essential Cookies:</strong> Required for the website to function properly. These enable core features like authentication and session management.</li>
           <li><strong>Analytics Cookies:</strong> Help us understand how visitors interact with our website by collecting anonymous data about page visits, time spent, and navigation patterns.</li>
           <li><strong>Preference Cookies:</strong> Remember your settings and preferences, such as theme selection and content filters.</li>
-          <li><strong>Advertising Cookies:</strong> Used to deliver relevant advertisements and measure their effectiveness. These may be set by our advertising partners (e.g., Google AdSense).</li>
+          <li><strong>Advertising Cookies:</strong> Used to deliver relevant advertisements and measure their effectiveness. These may be set by our advertising partners (Google AdSense and Adsterra).</li>
         </ul>
       </Clause>
 
@@ -41,6 +41,7 @@ export default function CookiePolicyPage() {
         </p>
         <ul>
           <li><strong>Google AdSense:</strong> Uses cookies to serve personalized advertisements based on your browsing history and interests.</li>
+          <li><strong>Adsterra:</strong> Uses cookies or similar technologies to choose ads, measure them and prevent fraud.</li>
           <li><strong>Google Analytics:</strong> Uses cookies to collect anonymous traffic data and analyze site usage.</li>
           <li><strong>Social Media Platforms:</strong> If you share our content via social media buttons, those platforms may set their own cookies.</li>
         </ul>
@@ -54,7 +55,7 @@ export default function CookiePolicyPage() {
           You can control and manage cookies in several ways:
         </p>
         <ul>
-          <li><strong>Cookie Consent Banner:</strong> When you first visit our site, a banner lets you accept or decline. If you decline, Google Analytics stops storing cookies and Google AdSense shows only non-personalised ads. Visitors in the EEA, the UK and Switzerland see Google&apos;s consent message instead, which lets you choose per purpose and per vendor.</li>
+          <li><strong>Cookie Consent Banner:</strong> When you first visit our site, a banner lets you accept or decline. If you decline, Google Analytics stops storing cookies and Google AdSense shows only non-personalised ads and Adsterra ads are not loaded. Visitors in the EEA, the UK and Switzerland see Google&apos;s consent message instead, which lets you choose per purpose and per vendor.</li>
           <li><strong>Browser Settings:</strong> Most browsers allow you to view, block, or delete cookies through their settings. You can typically find these options under the "Privacy" or "Security" section.</li>
           <li><strong>Opt-Out Tools:</strong> You can opt out of Google Analytics by installing the{" "}
             <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics Opt-Out Browser Add-on</a>.
