@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
 import { AdSlot } from "@/components/ads/AdSlot"
-import { EndOfContentAd, GutterAd } from "@/components/ads/GutterAd"
-import { RailAd } from "@/components/ads/RailAd"
+import { GutterAd } from "@/components/ads/GutterAd"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import Link from "next/link"
 import Image from "next/image"
@@ -217,7 +216,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                   <div className={BLOG_PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: articleStart }} />
                   {articleRest && (
                     <>
-                      <AdSlot format="box" className="my-8" />
+                      <AdSlot position="content" className="my-8" />
                       <div className={BLOG_PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: articleRest }} />
                     </>
                   )}
@@ -256,7 +255,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 <ShareRail title={post.title} url={postUrl} />
               </div>
             </div>
-            <RailAd />
+            <AdSlot position="side" />
           </aside>
         </div>
 
@@ -283,7 +282,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
         <SeoFaq entityType="BLOG" entityId={post.id} jsonLd={!faqLd} className="mt-10 print:hidden" />
 
-        <EndOfContentAd className="mt-10" />
+        <AdSlot position="end" className="mt-10" />
 
         {relatedPosts.length > 0 && (
           <section className="mt-12 print:hidden">

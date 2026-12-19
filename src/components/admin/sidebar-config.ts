@@ -28,6 +28,7 @@ import {
   ScrollText,
   MapPin,
   SearchCheck,
+  Megaphone,
 } from "lucide-react";
 import type { StaffRole } from "@/lib/admin/access";
 
@@ -89,6 +90,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Analytics", href: "/admin/analytics", icon: BarChart3, minRole: "SUPER_ADMIN" },
       { label: "Notifications", href: "/admin/notifications", icon: BellRing, minRole: "ADMIN" },
       { label: "Expiring soon", href: "/admin/expiring", icon: Clock, minRole: "ADMIN" },
+      { label: "Ads manager", href: "/admin/ads", icon: Megaphone, minRole: "SUPER_ADMIN" },
       { label: "Featured slider", href: "/admin/featured-slider", icon: SlidersHorizontal, minRole: "SUPER_ADMIN" },
     ],
   },

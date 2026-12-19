@@ -363,7 +363,7 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
           </Section>
         )}
 
-        <AdSlot format="box" />
+        <AdSlot position="content" />
 
         {hasRequirements && (
           <Section id="requirements" title="Requirements">

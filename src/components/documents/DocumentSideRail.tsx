@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { Flag, ShieldCheck } from "lucide-react"
 import { cn, formatDate } from "@/lib/utils"
 import type { DocState } from "@/lib/doc-state"
-import { RailAd } from "@/components/ads/RailAd"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
 import { ShareCard } from "@/components/shared/ShareCard"
 
@@ -88,7 +88,7 @@ export function DocumentSideRail(p: Props) {
         </button>
       </div>
 
-      <RailAd />
+      <AdSlot position="side" />
 
       <ShareCard title={p.title} />
     </aside>

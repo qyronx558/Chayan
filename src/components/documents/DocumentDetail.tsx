@@ -9,7 +9,7 @@ import { getDocState, type DocKind, type PrimaryDateMode } from "@/lib/doc-state
 import type { JourneyStage } from "@/lib/doc-journey"
 import { shortFact } from "@/lib/job-insights"
 import { AdSlot } from "@/components/ads/AdSlot"
-import { EndOfContentAd, GutterAd } from "@/components/ads/GutterAd"
+import { GutterAd } from "@/components/ads/GutterAd"
 import { EntityViewTracker, type TrackedEntityType } from "@/components/analytics/EntityViewTracker"
 import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
 import { DocumentSideRail } from "@/components/documents/DocumentSideRail"
@@ -254,7 +254,7 @@ export function DocumentDetail({
       </DetailSection>
      )}
 
-     {sections.length > 0 && <AdSlot format="box" />}
+     {sections.length > 0 && <AdSlot position="content" />}
 
      {guide && (
       <DetailSection id="guide" title={guide.title}>
@@ -290,7 +290,7 @@ export function DocumentDetail({
     />
    </div>
 
-   <EndOfContentAd className="mt-10" />
+   <AdSlot position="end" className="mt-10" />
 
    {relatedItems.length > 0 && (
     <section className="mt-12">

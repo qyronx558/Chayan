@@ -11,7 +11,7 @@ const FAKE_AD = `document.body.insertAdjacentHTML("beforeend", '<div id="fake" s
 
 const FAKE_NATIVE = `document.querySelector('[id^="container-"]').innerHTML='<div id="fake" style="height:180px;background:#cde">AD native</div>'`
 
-async function visit(browser, path, { width = 1280, consent = "accepted", timezoneId = "Asia/Kolkata" } = {}) {
+async function visit(browser, path, { width = 1280, consent = "accepted", timezoneId = "Asia/Kolkata", change } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 640, timezoneId })
   if (consent) await context.addInitScript((value) => localStorage.setItem("ChayanJobs-cookie-consent", value), consent)
   const page = await context.newPage()
@@ -22,6 +22,14 @@ async function visit(browser, path, { width = 1280, consent = "accepted", timezo
     if (url.hostname === "bauval.org") return route.fulfill({ contentType: "application/javascript", body: url.pathname.startsWith("/21/") ? FAKE_NATIVE : FAKE_AD })
     return url.origin === origin || url.protocol === "data:" ? route.continue() : route.abort()
   })
+  if (change) {
+    await page.route("**/api/ads/settings", async (route) => {
+      const response = await route.fetch()
+      const settings = await response.json()
+      change(settings)
+      await route.fulfill({ json: settings })
+    })
+  }
   await page.goto(`${origin}${path}`, { waitUntil: "load", timeout: 60_000 })
   await page.waitForTimeout(1500)
   await page.evaluate(async () => {
@@ -61,6 +69,17 @@ try {
     assert.deepEqual(result.ads, [], `no ads on ${path} ${JSON.stringify(options ?? {})}`)
     await result.context.close()
   }
+
+  const turnedOff = await visit(browser, "/jobs", { change: (settings) => (settings.enabled = false) })
+  assert.deepEqual(turnedOff.ads, [], "no ads when the Ads manager turns them off")
+  assert.equal(await turnedOff.page.locator("[data-ad-slot]").count(), 0, "no empty ad space either")
+  await turnedOff.context.close()
+
+  const changed = await visit(browser, "/jobs", {
+    change: (settings) => Object.assign(settings.placements.jobs, { footer: { wide: "off", laptop: "rectangle", phone: "off" }, rows: { wide: "off", laptop: "off", phone: "off" } }),
+  })
+  assert.deepEqual(changed.ads, ["AD 300x250"], "the page follows the Ads manager")
+  await changed.context.close()
   console.log("Adsterra UI checks passed")
 } finally {
   await browser.close()

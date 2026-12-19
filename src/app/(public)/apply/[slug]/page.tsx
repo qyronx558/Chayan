@@ -1,6 +1,6 @@
 import { cache } from "react"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
-import { EndOfContentAd } from "@/components/ads/GutterAd"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -177,7 +177,7 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
       <EntityViewTracker entityType="JOB" entityId={job.id} />
 
       <SeoFaq entityType="JOB" entityId={job.id} />
-      <EndOfContentAd className="my-10" />
+      <AdSlot position="end" className="my-10" />
       <DiscussionSection postType="JOB" postId={job.id} path={`/apply/${job.slug}`} />
       {relatedJobs.length > 0 && (
         <section className="mt-14">

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { hasAdAfterRow, splitArticleForAd } from "@/lib/ads/inline"
+import type { ListFrequency } from "@/lib/ads/settings"
 
-const adRows = (count: number) => Array.from({ length: count }, (_, i) => i).filter((i) => hasAdAfterRow(i, count)).map((i) => i + 1)
+const adRows = (count: number, frequency: ListFrequency = "normal") => Array.from({ length: count }, (_, i) => i).filter((i) => hasAdAfterRow(i, count, frequency)).map((i) => i + 1)
 
 describe("hasAdAfterRow", () => {
   it("leaves short lists alone", () => {
@@ -12,6 +13,8 @@ describe("hasAdAfterRow", () => {
   it("spaces ads out and stops at the limit", () => {
     expect(adRows(20)).toEqual([6, 18])
     expect(adRows(500)).toEqual([6, 18, 30, 42])
+    expect(adRows(500, "fewer")).toEqual([12, 36, 60, 84])
+    expect(adRows(500, "more")).toEqual([6, 12, 18, 24])
   })
 })
 

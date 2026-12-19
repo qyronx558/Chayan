@@ -1,6 +1,6 @@
 import { cache } from "react"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
-import { EndOfContentAd } from "@/components/ads/GutterAd"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
@@ -118,7 +118,7 @@ export default async function PrivateJobPage({ params }: Props) {
       <EntityViewTracker entityType="PRIVATE_JOB" entityId={job.id} />
 
       <SeoFaq entityType="PRIVATE_JOB" entityId={job.id} />
-      <EndOfContentAd className="my-10" />
+      <AdSlot position="end" className="my-10" />
       <DiscussionSection postType="PRIVATE_JOB" postId={job.id} path={`/private-jobs/${job.slug}`} />
 
       <RelatedPrivateJobs

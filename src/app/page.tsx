@@ -26,11 +26,11 @@ export default function HomePage() {
         <Categories />
         <Featured />
         <Jobs />
-        <AdSlot className="px-4 pb-12" />
+        <AdSlot position="homeUpper" className="px-4 pb-12" />
         <Updates />
         <Explore />
         <Tools />
-        <AdSlot className="px-4 pb-12" />
+        <AdSlot position="homeLower" className="px-4 pb-12" />
         <Blog />
         <CallToAction />
       </div>
