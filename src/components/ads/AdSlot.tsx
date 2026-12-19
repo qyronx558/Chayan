@@ -5,18 +5,13 @@ import { usePathname } from "next/navigation"
 import { adFrameHtml, ADSTERRA_ENABLED, pickAdUnit, type AdFormat, type AdUnit } from "@/lib/ads/adsterra"
 import { canShowAds } from "@/lib/ads/placement"
 import { cn } from "@/lib/utils"
-import { canLoadPartnerAds } from "./partner-ads"
-
-const LOAD_AHEAD = "300px 0px"
+import { AD_SANDBOX, canLoadPartnerAds, onceNearViewport } from "./partner-ads"
 
 /** Space held before the ad arrives, so the page never jumps. Matches pickAdUnit. */
 const RESERVED_HEIGHT: Record<AdFormat, string> = {
   strip: "h-[50px] @min-[728px]:h-[90px]",
   box: "h-[250px] @min-[728px]:h-[90px]",
 }
-
-/** Blocks surprise redirects of the whole page; a real click still opens the advertiser. */
-const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
 
 interface AdSlotProps {
   format?: AdFormat
@@ -37,16 +32,7 @@ function LazyAd({ format = "strip", className }: AdSlotProps) {
   useEffect(() => {
     const slot = ref.current
     if (!slot) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-        setUnit(canLoadPartnerAds() ? pickAdUnit(format, slot.clientWidth) : null)
-      },
-      { rootMargin: LOAD_AHEAD }
-    )
-    observer.observe(slot)
-    return () => observer.disconnect()
+    return onceNearViewport(slot, () => setUnit(canLoadPartnerAds() ? pickAdUnit(format, slot.clientWidth) : null))
   }, [format])
 
   if (unit === null) return null
@@ -63,7 +49,7 @@ function LazyAd({ format = "strip", className }: AdSlotProps) {
             srcDoc={adFrameHtml(unit)}
             width={unit.width}
             height={unit.height}
-            sandbox={SANDBOX}
+            sandbox={AD_SANDBOX}
             scrolling="no"
             className="shrink-0 border-0"
           />

@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { Flag, ShieldCheck } from "lucide-react"
 import { cn, formatDate } from "@/lib/utils"
 import type { DocState } from "@/lib/doc-state"
+import { RailAd } from "@/components/ads/RailAd"
 import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
 import { ShareCard } from "@/components/shared/ShareCard"
 
@@ -86,6 +87,8 @@ export function DocumentSideRail(p: Props) {
           <Flag className="h-4 w-4" aria-hidden /> Report an error
         </button>
       </div>
+
+      <RailAd />
 
       <ShareCard title={p.title} />
     </aside>

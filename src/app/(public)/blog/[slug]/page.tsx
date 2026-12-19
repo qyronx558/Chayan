@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
 import { AdSlot } from "@/components/ads/AdSlot"
+import { EndOfContentAd, GutterAd } from "@/components/ads/GutterAd"
+import { RailAd } from "@/components/ads/RailAd"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import Link from "next/link"
 import Image from "next/image"
@@ -167,7 +169,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         </div>
         <SeoSummary entityType="BLOG" entityId={post.id} className="mb-5 print:hidden" />
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] print:block">
+        <div className="relative grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] print:block">
+          <GutterAd />
           <div className="cj-card min-w-0">
             <header id="blog-print-header" className="p-5 pb-0 sm:p-9 sm:pb-0">
               {post.category && (
@@ -253,6 +256,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 <ShareRail title={post.title} url={postUrl} />
               </div>
             </div>
+            <RailAd />
           </aside>
         </div>
 
@@ -279,7 +283,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
         <SeoFaq entityType="BLOG" entityId={post.id} jsonLd={!faqLd} className="mt-10 print:hidden" />
 
-        <AdSlot className="mt-10" />
+        <EndOfContentAd className="mt-10" />
 
         {relatedPosts.length > 0 && (
           <section className="mt-12 print:hidden">

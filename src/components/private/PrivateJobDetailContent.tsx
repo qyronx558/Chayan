@@ -12,6 +12,7 @@ import { countryName } from "@/lib/private-jobs/geo"
 import { salaryInrHint } from "@/lib/private-jobs/salary"
 import { computeTrustScore, formatSalaryRange } from "@/lib/private-jobs-trust"
 import { AdSlot } from "@/components/ads/AdSlot"
+import { GutterAd } from "@/components/ads/GutterAd"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { AppliedBadge } from "@/components/private/AppliedBadge"
 import { CompanyLogo } from "@/components/private/CompanyLogo"
@@ -254,7 +255,8 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
   ].filter((x): x is { label: string; value: string } => x !== null)
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="relative grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <GutterAd />
       <div className="min-w-0 space-y-5">
         <header className="cj-card p-5 sm:p-7">
           <div className="flex items-start gap-4">
@@ -425,8 +427,6 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
             )}
           </div>
         </Section>
-
-        <AdSlot />
 
         <Section id="prep" title="Interview prep">
           <PrepKit

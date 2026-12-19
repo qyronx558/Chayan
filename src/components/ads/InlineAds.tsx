@@ -9,7 +9,7 @@ export function InlineAds({ children }: { children: ReactNode }) {
     <Fragment key={isValidElement(row) ? row.key : index}>
       {row}
       {hasAdAfterRow(index, rows.length) && (
-        <li className="col-span-full min-w-0 py-2 empty:hidden">
+        <li className="col-span-full min-w-0 py-2 empty:hidden max-sm:-mx-2">
           <AdSlot />
         </li>
       )}
