@@ -219,7 +219,7 @@ export function JobDetailContent({
           </DetailSection>
         )}
 
-        {sections.length > 0 && <AdSlot format="box" />}
+        {sections.length > 0 && <AdSlot position="content" />}
 
         {selectionProcess && (
           <DetailSection id="selection" title="Selection process">

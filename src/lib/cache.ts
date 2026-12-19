@@ -18,6 +18,7 @@ export const CACHE_TAGS = {
   locations: "locations",
   govCounts: "gov-counts",
   privateFilters: "private-filters",
+  ads: "ads",
 } as const
 
 export function cacheControl(policy: CachePolicy | number) {
@@ -100,6 +101,11 @@ function safeRevalidateTag(tag: string) {
 
 export function revalidateTags(tags: string[]) {
   for (const tag of tags) safeRevalidateTag(tag)
+}
+
+/** Unlike revalidateTags, the next request waits for fresh data instead of getting the old copy once more. */
+export function expireTag(tag: string) {
+  revalidateTag(tag, { expire: 0 })
 }
 
 export function revalidateLocationPages(stateSlug?: string | null, districtSlug?: string | null) {

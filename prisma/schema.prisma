@@ -714,6 +714,15 @@ model PrivateFeedSettings {
   updatedById      String?
 }
 
+/// Ads manager choices (Admin → Ads manager, super admin only). Single row "default".
+model AdsSettings {
+  id          String   @id @default("default")
+  /// Ad units and what each position shows; shape in src/lib/ads/settings.ts.
+  config      Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}
+
 /// Super-admin controls for deleting long-expired job postings (single row "default").
 model ContentRetentionSettings {
   id                  String    @id @default("default")

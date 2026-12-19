@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ArrowRight, CheckCircle2, Flag, Mail } from "lucide-react"
 import { cn, formatCompact, formatDate } from "@/lib/utils"
 import type { Deadline } from "@/lib/job-insights"
-import { RailAd } from "@/components/ads/RailAd"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { toast } from "@/components/ui/toast"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { appliedOn } from "@/components/private/AppliedBadge"
@@ -77,7 +77,7 @@ export function PrivateApplyRail({ job, trustScore, deadline, postedLabel, onApp
         <ReportJob privateJobId={job.id} />
       </div>
 
-      <RailAd />
+      <AdSlot position="side" />
 
       {/* ShareRow is shared with other detail pages; round its buttons here. */}
       <div className="cj-card px-5 py-3 [&_:is(a,button)]:h-11 [&_:is(a,button)]:w-11 [&_:is(a,button)]:rounded-full [&_:is(a,button)]:border-0">

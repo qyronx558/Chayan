@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ArrowRight, ArrowUpRight, FileText, Flag, ListChecks, ShieldCheck } from "lucide-react"
 import { cn, formatCompact, formatDate } from "@/lib/utils"
 import type { Deadline } from "@/lib/job-insights"
-import { RailAd } from "@/components/ads/RailAd"
+import { AdSlot } from "@/components/ads/AdSlot"
 import { ApplicationTracker } from "@/components/jobs/ApplicationTracker"
 import { BeforeYouApply } from "@/components/jobs/BeforeYouApply"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
@@ -154,7 +154,7 @@ export function JobApplyRail(p: Props) {
         </button>
       </div>
 
-      <RailAd />
+      <AdSlot position="side" />
 
       <ShareCard title={p.title} />
     </aside>
