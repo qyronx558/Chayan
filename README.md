@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://www.chayanjobs.com"><img src="https://img.shields.io/badge/Live_Site-chayanjobs.com-0f766e?style=flat-square" alt="Live site" /></a>
-  <img src="https://img.shields.io/github/license/qyronx558/Chayan?style=flat-square&color=blue" alt="License" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-All_Rights_Reserved-red?style=flat-square" alt="License: All Rights Reserved" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -71,9 +71,9 @@ The platform is free to use, works on mobile and desktop, and can be installed l
 
 ### Installation
 
+For the ChayanJobs team and people with written permission. Run this from the project folder:
+
 ```bash
-git clone https://github.com/qyronx558/Chayan.git
-cd Chayan
 npm install
 ```
 
@@ -187,13 +187,14 @@ Full guide, release steps and one-time setup: [docs/environments.md](docs/enviro
 
 ## Contributing
 
-Contributions are welcome.
+This project is not open to outside contributions. To work with us, email [business@chayanjobs.com](mailto:business@chayanjobs.com) first.
 
-1. Fork the repository.
-2. Create a branch: `git checkout -b feat/your-feature`
-3. Make your changes.
-4. Run `npm run check` (and `npm run build`). Use `npm run fix` for small lint issues.
-5. Commit using clear messages, push, and open a pull request.
+For team members:
+
+1. Create a branch: `git checkout -b feat/your-feature`
+2. Make your changes.
+3. Run `npm run check` (and `npm run build`). Use `npm run fix` for small lint issues.
+4. Commit using clear messages, push, and open a pull request.
 
 Please keep pull requests focused and easy to review.
 
@@ -201,7 +202,9 @@ Please keep pull requests focused and easy to review.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Copyright (c) 2026 ChayanJobs. **All rights reserved.** This is not an open-source project.
+
+The code is public for viewing only. You may not use, copy, modify, or distribute it without written permission. To ask for permission, email [business@chayanjobs.com](mailto:business@chayanjobs.com). See [LICENSE](LICENSE) for the full terms.
 
 ---
 
