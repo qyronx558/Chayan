@@ -4,6 +4,7 @@ const BLOCKED_PREFIXES = [
   "/applications",
   "/bookmarks",
   "/browse",
+  "/connect",
   "/employer",
   "/profile",
   "/unsubscribe",

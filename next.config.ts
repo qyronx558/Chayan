@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
         "/api/private-jobs/recommendations",
         "/api/cron/:path*",
         "/api/track/:path*",
+        "/api/mcp/:path*",
+        "/connect/:path*",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "private, no-store" }] })),
       // Listed after the site-wide rule so this value wins on these routes.
       ...browserShellRoutes.map((source) => ({ source, headers: [browserShellPolicy] })),

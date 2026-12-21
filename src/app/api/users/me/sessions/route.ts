@@ -4,6 +4,7 @@ import { writeAuditEvent } from "@/lib/audit"
 import { toErrorResponse } from "@/lib/errors"
 import { describeDevice, listSessions, revokeOtherSessions, revokeSession } from "@/lib/user-sessions"
 import { logAndReturn } from "@/lib/log-fallback"
+import { disconnectAll } from "@/lib/mcp/oauth/connections"
 
 export async function GET(request: NextRequest) {
   try {
@@ -43,6 +44,7 @@ export async function DELETE(request: NextRequest) {
 
     if (body.exceptCurrent === true) {
       await revokeOtherSessions(user.id, session.sessionId ?? null)
+      await disconnectAll(user.id)
       await audit("Signed out other devices")
       return NextResponse.json({ success: true, data: null })
     }

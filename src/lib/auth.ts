@@ -9,6 +9,7 @@ import { loadAuthState } from "./auth-state"
 import { CHALLENGE_COOKIE, CHALLENGE_SECONDS, checkSecondFactor, openNote, sealNote } from "./two-factor"
 import { isSessionLive, recordSignIn, revokeSession, sessionIdOf, startSession } from "./user-sessions"
 import { logAndReturn } from "@/lib/log-fallback"
+import { withConnectorSession } from "@/lib/mcp/actor"
 
 type Role = "USER" | "ADMIN" | "SUPER_ADMIN"
 
@@ -94,7 +95,7 @@ declare module "next-auth" {
   }
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const nextAuth = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
@@ -262,3 +263,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 })
+
+export const { handlers, signIn, signOut } = nextAuth
+export const auth = withConnectorSession(nextAuth.auth)

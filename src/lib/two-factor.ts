@@ -83,7 +83,7 @@ export async function checkSecondFactor(user: { id: string; secret: string }, in
  * Encrypted with AUTH_SECRET, like the session itself. The purpose is part of
  * the key, so one kind of note can never be used as another or as a session. */
 
-type Purpose = "two-factor-challenge" | "two-factor-new-phone"
+type Purpose = "two-factor-challenge" | "two-factor-new-phone" | "mcp-client"
 
 function authSecret(): string {
   const secret = process.env.AUTH_SECRET
