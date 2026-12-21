@@ -19,6 +19,7 @@ describe("canShowAds", () => {
     "/login",
     "/register",
     "/reset-password",
+    "/connect/claude",
     "/api/jobs",
     "/result/ssc-cgl/view",
     "/admit-card/x/view/",

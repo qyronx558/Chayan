@@ -209,6 +209,7 @@ model User {
   loginAttempts          LoginAttempt[]
   twoFactorBackupCodes   TwoFactorBackupCode[]
   phoneCodes             PhoneVerificationCode[]
+  mcpConnections         McpConnection[]
 
   @@index([role])
 }
@@ -286,6 +287,35 @@ model UserSession {
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, lastActiveAt])
+}
+
+/// A Claude app a super admin allowed to manage content. Codes and tokens are kept only as hashes.
+model McpConnection {
+  id                  String    @id @default(cuid())
+  userId              String
+  clientName          String
+  clientIdHash        String
+  redirectUri         String
+  codeHash            String    @unique
+  codeChallenge       String
+  codeExpiresAt       DateTime
+  /// Set by the one exchange a code allows.
+  codeUsedAt          DateTime?
+  accessHash          String?   @unique
+  accessExpiresAt     DateTime?
+  refreshHash         String?   @unique
+  /// The refresh token before the last rotation; seeing it again means it leaked.
+  previousRefreshHash String?   @unique
+  refreshExpiresAt    DateTime?
+  refreshedAt         DateTime?
+  lastUsedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  /// Hard end: the super admin has to allow Claude again after this.
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 /// One-time codes for signing in without the authenticator app. Only hashes are kept.
