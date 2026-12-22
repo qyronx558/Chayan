@@ -10,6 +10,7 @@ import {
   type SearchSort,
 } from "@/lib/search-types"
 import { logAndReturn } from "@/lib/log-fallback"
+import { fetchSemanticRanking, type SemanticRanking } from "@/lib/semantic-search"
 
 /* ───────────────────────── query understanding ───────────────────────── */
 
@@ -206,12 +207,21 @@ function wrap(spec: Row, term: string): Row {
   return { [key]: wrap(val as Row, term) }
 }
 
-type Loader = (q: ParsedQuery, since: Date | null, openOnly: boolean, take: number) => Promise<Candidate[]>
+/** Which rows to load: those matching a query, those with given ids, or those published after a moment. */
+type Selection = ParsedQuery | { ids: string[] } | { publishedAfter: Date }
+
+type Loader = (selection: Selection, since: Date | null, openOnly: boolean, take: number) => Promise<Candidate[]>
 
 const TAKE = 60
 
-function where(q: ParsedQuery, fields: Row[], extra: Row = {}): Row {
-  return q.tokens.length ? { ...extra, OR: tokenOr(q, fields) } : extra
+function where(selection: Selection, fields: Row[], extra: Row = {}): Row {
+  if ("ids" in selection) return { ...extra, id: { in: selection.ids } }
+  if ("publishedAfter" in selection) return { ...extra, OR: publishedAfter(selection.publishedAfter, "moderation" in extra) }
+  return selection.tokens.length ? { ...extra, OR: tokenOr(selection, fields) } : extra
+}
+/** A post written earlier goes live when a reviewer approves it. */
+function publishedAfter(moment: Date, isModerated: boolean): Row[] {
+  return [{ createdAt: { gte: moment } }, ...(isModerated ? [{ reviewedAt: { gte: moment } }] : [])]
 }
 const sinceFilter = (since: Date | null) => (since ? { createdAt: { gte: since } } : {})
 
@@ -485,8 +495,6 @@ async function didYouMean(q: ParsedQuery): Promise<string | null> {
   return changed ? fixed.join(" ") : null
 }
 
-/* ───────────────────────────── public API ────────────────────────────── */
-
 export interface SearchOptions {
   q: string
   kind?: SearchKind | null
@@ -496,6 +504,115 @@ export interface SearchOptions {
   page?: number
   pageSize?: number
 }
+
+function matchingHits(candidates: Candidate[], q: ParsedQuery, relaxed: boolean): SearchHit[] {
+  const need = relaxed || q.tokens.length <= 1 ? Math.min(1, q.tokens.length)
+    : q.tokens.length === 2 ? 2 : Math.ceil(q.tokens.length * 0.6)
+  return candidates.flatMap((candidate) => {
+    const { score, matched } = scoreCandidate(candidate, q)
+    if (q.tokens.length && matched < need) return []
+    return [{ ...candidate.hit, score: Math.round(score * 10) / 10 }]
+  })
+}
+
+function hitComparator(sort: SearchSort): (a: SearchHit, b: SearchHit) => number {
+  const byDate = (a: SearchHit, b: SearchHit) => +new Date(b.date) - +new Date(a.date)
+  const deadline = (h: SearchHit) => (h.lastDate && h.state !== "closed" ? +new Date(h.lastDate) : Infinity)
+  if (sort === "latest") return byDate
+  if (sort === "deadline") return (a, b) => (deadline(a) === deadline(b) ? b.score - a.score : deadline(a) - deadline(b))
+  return (a, b) => b.score - a.score || byDate(a, b)
+}
+
+function recordSearch(term: string, resultCount: number): void {
+  prisma.searchQuery
+    .create({ data: { term: term.toLowerCase().slice(0, 200), resultCount } })
+    .catch(logAndReturn("search-engine", null))
+}
+
+/* ────────────────────────── semantic ranking ─────────────────────────── */
+
+const RECENT_TTL_MS = 60_000
+const RECENT_TAKE = 200
+
+let recent: { indexedAt: number; loadedAt: number; candidates: Promise<Candidate[]> } | null = null
+
+/** Everything published since the index was built. Shared by all searches for a minute. */
+function recentCandidates(indexedAt: Date): Promise<Candidate[]> {
+  const isCurrent = recent?.indexedAt === +indexedAt && Date.now() - recent.loadedAt < RECENT_TTL_MS
+  if (!recent || !isCurrent) {
+    const loads = SEARCH_KINDS.map((kind) =>
+      SPECS[kind]({ publishedAfter: indexedAt }, null, false, RECENT_TAKE).catch(logAndReturn("search-engine", [] as Candidate[]))
+    )
+    recent = { indexedAt: +indexedAt, loadedAt: Date.now(), candidates: Promise.all(loads).then((lists) => lists.flat()) }
+  }
+  return recent.candidates
+}
+
+/** Reads the ranked rows from the database, which drops anything unpublished since it was indexed. */
+async function loadRanked(ranked: SemanticRanking["hits"]): Promise<SearchHit[]> {
+  const kinds = [...new Set(ranked.map((hit) => hit.kind))]
+  const lists = await Promise.all(
+    kinds.map((kind) => {
+      const ids = ranked.filter((hit) => hit.kind === kind).map((hit) => hit.id)
+      return SPECS[kind]({ ids }, null, false, ids.length)
+    })
+  )
+  const byKey = new Map(lists.flat().map((candidate) => [`${candidate.hit.kind}:${candidate.hit.id}`, candidate.hit]))
+  return ranked.flatMap(({ kind, id, score }) => {
+    const hit = byKey.get(`${kind}:${id}`)
+    return hit ? [{ ...hit, score }] : []
+  })
+}
+
+interface SemanticSearch {
+  parsed: ParsedQuery
+  kind: SearchKind | null
+  sort: SearchSort
+  since: Date | null
+  openOnly: boolean
+  page: number
+  pageSize: number
+}
+
+const KINDS_WITH_DEADLINE: SearchKind[] = ["job", "private_job", "admission"]
+
+function passesFilters(hit: SearchHit, { since, openOnly }: SemanticSearch): boolean {
+  if (since && new Date(hit.date) < since) return false
+  const isOpen = hit.lastDate !== null && hit.state !== "closed"
+  return !openOnly || !KINDS_WITH_DEADLINE.includes(hit.kind) || isOpen
+}
+
+/** Null when the ranking service is not available. New posts it does not know yet lead the first page. */
+async function runSemanticSearch(search: SemanticSearch): Promise<Omit<SearchResponse, "tookMs"> | null> {
+  const { parsed, kind, sort, since, openOnly, page, pageSize } = search
+  const offset = (page - 1) * pageSize
+  const ranking = await fetchSemanticRanking({ q: parsed.raw, kind, sort, since, openOnly, offset, limit: pageSize })
+  if (!ranking) return null
+
+  const [ranked, candidates] = await Promise.all([loadRanked(ranking.hits), recentCandidates(ranking.indexedAt)])
+  const fresh = matchingHits(candidates, parsed, false).filter((hit) => passesFilters(hit, search))
+  const freshKeys = new Set(fresh.map((hit) => `${hit.kind}:${hit.id}`))
+  const shownFresh = page === 1 ? fresh.filter((hit) => !kind || hit.kind === kind).sort(hitComparator(sort)) : []
+  const hits = [...shownFresh, ...ranked.filter((hit) => !freshKeys.has(`${hit.kind}:${hit.id}`))]
+  const facets = Object.fromEntries(
+    SEARCH_KINDS.map((k) => [k, (ranking.facets[k] ?? 0) + fresh.filter((hit) => hit.kind === k).length])
+  ) as Record<SearchKind, number>
+
+  return {
+    success: true,
+    query: parsed.raw,
+    tokens: parsed.tokens,
+    suggestion: null,
+    total: kind ? facets[kind] : SEARCH_KINDS.reduce((sum, k) => sum + facets[k], 0),
+    page,
+    pageSize,
+    hasMore: offset + pageSize < ranking.total,
+    facets,
+    hits: sort === "deadline" ? hits.sort(hitComparator(sort)) : hits,
+  }
+}
+
+/* ───────────────────────────── public API ────────────────────────────── */
 
 export async function runSearch(opts: SearchOptions): Promise<SearchResponse> {
   const started = Date.now()
@@ -507,20 +624,21 @@ export async function runSearch(opts: SearchOptions): Promise<SearchResponse> {
   const since = opts.withinDays ? new Date(Date.now() - opts.withinDays * 86_400_000) : null
   const openOnly = opts.openOnly || parsed.openOnly
 
+  if (parsed.tokens.length) {
+    const search = { parsed, kind: kindFilter, sort, since, openOnly, page, pageSize }
+    const semantic = await runSemanticSearch(search).catch(logAndReturn("search-engine", null))
+    if (semantic) {
+      if (page === 1) recordSearch(parsed.raw, semantic.total)
+      return { ...semantic, tookMs: Date.now() - started }
+    }
+  }
+
   const execute = async (q: ParsedQuery, relaxed: boolean) => {
     const settled = await Promise.all(
       SEARCH_KINDS.map(async (k) => {
         try {
           const cands = await SPECS[k](q, since, openOnly, TAKE)
-          const need = relaxed || q.tokens.length <= 1 ? Math.min(1, q.tokens.length)
-            : q.tokens.length === 2 ? 2 : Math.ceil(q.tokens.length * 0.6)
-          const hits: SearchHit[] = []
-          for (const c of cands) {
-            const { score, matched } = scoreCandidate(c, q)
-            if (q.tokens.length && matched < need) continue
-            hits.push({ ...c.hit, score: Math.round(score * 10) / 10 })
-          }
-          return [k, hits] as const
+          return [k, matchingHits(cands, q, relaxed)] as const
         } catch {
           return [k, [] as SearchHit[]] as const // one failing model must not break search
         }
@@ -552,16 +670,11 @@ export async function runSearch(opts: SearchOptions): Promise<SearchResponse> {
   const facets = Object.fromEntries(SEARCH_KINDS.map((k) => [k, byKind[k].length])) as Record<SearchKind, number>
   let pool = SEARCH_KINDS.filter((k) => !kindFilter || k === kindFilter).flatMap((k) => byKind[k])
 
-  const byDate = (a: SearchHit, b: SearchHit) => +new Date(b.date) - +new Date(a.date)
-  if (sort === "latest") pool.sort(byDate)
-  else if (sort === "deadline") {
-    const t = (h: SearchHit) => (h.lastDate && h.state !== "closed" ? +new Date(h.lastDate) : Infinity)
-    pool.sort((a, b) => t(a) - t(b) || b.score - a.score)
-  } else pool.sort((a, b) => b.score - a.score || byDate(a, b))
+  pool.sort(hitComparator(sort))
 
   // Empty query = "discover" feed: interleave kinds so the page is not one-type.
   if (!parsed.tokens.length && !kindFilter && sort === "relevance") {
-    const lanes = SEARCH_KINDS.map((k) => byKind[k].slice().sort(byDate))
+    const lanes = SEARCH_KINDS.map((k) => byKind[k].slice().sort(hitComparator("latest")))
     pool = []
     for (let i = 0; lanes.some((l) => i < l.length); i++) for (const l of lanes) if (l[i]) pool.push(l[i])
   }
@@ -569,11 +682,7 @@ export async function runSearch(opts: SearchOptions): Promise<SearchResponse> {
   const start = (page - 1) * pageSize
   const hits = pool.slice(start, start + pageSize)
 
-  if (parsed.raw && page === 1) {
-    prisma.searchQuery
-      .create({ data: { term: parsed.raw.toLowerCase().slice(0, 200), resultCount: pool.length } })
-      .catch(logAndReturn("search-engine", null))
-  }
+  if (parsed.raw && page === 1) recordSearch(parsed.raw, pool.length)
 
   return {
     success: true,
