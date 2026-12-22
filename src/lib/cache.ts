@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
+import { scheduleSearchIndexRefresh } from "@/lib/search-index-refresh"
 
 export const CACHE_POLICY = {
   gov: { sMaxAge: 21600, swr: 86400 },
@@ -129,4 +130,5 @@ export function revalidatePublicContent(kind: ContentKind, slug?: string | null,
   for (const path of paths) safeRevalidatePath(path)
   if (kind === "job") safeRevalidateTag(CACHE_TAGS.govCounts)
   if (kind === "private-job") safeRevalidateTag(CACHE_TAGS.privateFilters)
+  if (kind !== "featured") scheduleSearchIndexRefresh()
 }

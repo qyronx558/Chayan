@@ -38,7 +38,7 @@ export function githubHeaders(token: string): Record<string, string> {
 
 /** Starts a workflow (content-ingest.yml by default) with the given inputs. GitHub answers 204 on success. */
 export async function dispatchWorkflow(
-  cfg: DispatchConfig,
+  cfg: Omit<DispatchConfig, "target">,
   inputs: Record<string, string>,
   fetchFn: typeof fetch = fetch,
   workflowFile: string = WORKFLOW_FILE,
