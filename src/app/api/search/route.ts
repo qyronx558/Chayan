@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const baseWhere: Record<string, unknown> = {}
+    const baseWhere: Record<string, unknown> = { moderation: "APPROVED" }
     if (q) {
       baseWhere.OR = [
         { title: { contains: q, mode: "insensitive" as const } },
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
     if (state) (jobWhere as Record<string, unknown>).stateId = state
     if (status) (jobWhere as Record<string, unknown>).status = status
 
-    const blogWhere: Record<string, unknown> = { published: true }
+    const blogWhere: Record<string, unknown> = { published: true, moderation: "APPROVED" }
     if (q) {
       blogWhere.OR = [
         { title: { contains: q, mode: "insensitive" as const } },
@@ -113,14 +113,18 @@ export async function GET(request: NextRequest) {
         take: wants("answer_key") ? limit : 0,
       }),
       prisma.privateJob.findMany({
-        where: q
-          ? {
-              OR: [
-                { title: { contains: q, mode: "insensitive" as const } },
-                { company: { name: { contains: q, mode: "insensitive" as const } } },
-              ],
-            }
-          : {},
+        where: {
+          status: "ACTIVE",
+          moderation: "APPROVED",
+          ...(q
+            ? {
+                OR: [
+                  { title: { contains: q, mode: "insensitive" as const } },
+                  { company: { name: { contains: q, mode: "insensitive" as const } } },
+                ],
+              }
+            : {}),
+        },
         select: { id: true, title: true, slug: true, company: { select: { name: true } }, createdAt: true },
         orderBy: { createdAt: "desc" },
         take: wants("private_job") ? limit : 0,

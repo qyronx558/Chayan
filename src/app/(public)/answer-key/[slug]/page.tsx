@@ -56,6 +56,7 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
     where: {
       departmentId: answerKey.departmentId,
       id: { not: answerKey.id },
+      moderation: "APPROVED",
     },
     take: 4,
     orderBy: { createdAt: "desc" },

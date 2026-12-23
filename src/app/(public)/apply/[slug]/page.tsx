@@ -83,6 +83,7 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
       departmentId: job.departmentId,
       id: { not: job.id },
       status: "ACTIVE",
+      moderation: "APPROVED",
     },
     take: 4,
     orderBy: { createdAt: "desc" },

@@ -56,6 +56,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
     where: {
       departmentId: result.departmentId,
       id: { not: result.id },
+      moderation: "APPROVED",
     },
     take: 4,
     orderBy: { createdAt: "desc" },
