@@ -56,6 +56,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
     where: {
       departmentId: admitCard.departmentId,
       id: { not: admitCard.id },
+      moderation: "APPROVED",
     },
     take: 4,
     orderBy: { createdAt: "desc" },

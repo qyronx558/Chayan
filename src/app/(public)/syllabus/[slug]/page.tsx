@@ -56,6 +56,7 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
     where: {
       departmentId: syllabus.departmentId,
       id: { not: syllabus.id },
+      moderation: "APPROVED",
     },
     take: 4,
     orderBy: { createdAt: "desc" },

@@ -55,6 +55,7 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
     where: {
       departmentId: admission.departmentId,
       id: { not: admission.id },
+      moderation: "APPROVED",
     },
     take: 4,
     orderBy: { createdAt: "desc" },

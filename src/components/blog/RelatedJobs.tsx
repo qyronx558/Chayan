@@ -12,18 +12,13 @@ export async function RelatedJobs({ tags }: { tags: string[] }) {
     if (keywords.length > 0) {
       jobs = await prisma.job.findMany({
         where: {
+          status: "ACTIVE",
+          moderation: "APPROVED",
           OR: keywords.flatMap((k) => [
             { title: { contains: k, mode: "insensitive" } },
             { education: { contains: k, mode: "insensitive" } },
           ]),
         },
-        take: 3,
-        orderBy: { createdAt: "desc" },
-        select: { id: true, title: true, slug: true, department: { select: { name: true } }, state: { select: { name: true } } },
-      })
-    }
-    if (jobs.length === 0) {
-      jobs = await prisma.job.findMany({
         take: 3,
         orderBy: { createdAt: "desc" },
         select: { id: true, title: true, slug: true, department: { select: { name: true } }, state: { select: { name: true } } },
