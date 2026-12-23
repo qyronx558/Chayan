@@ -5,6 +5,7 @@ import { notificationSchema } from "@/lib/validations"
 import { Prisma } from "@prisma/client"
 import { isAdmin } from "@/lib/roles"
 import { toErrorResponse } from "@/lib/errors"
+import { scheduleSearchIndexRefresh } from "@/lib/search-index-refresh"
 
 export async function GET(
   request: NextRequest,
@@ -68,6 +69,7 @@ export async function PUT(
     }
 
     const notification = await prisma.notification.update({ where: { id }, data })
+    scheduleSearchIndexRefresh()
 
     return NextResponse.json({ success: true, data: notification })
   } catch (error) {
@@ -95,6 +97,7 @@ export async function DELETE(
     }
 
     await prisma.notification.delete({ where: { id } })
+    scheduleSearchIndexRefresh()
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {

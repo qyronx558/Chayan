@@ -31,6 +31,7 @@
     "ingest:discover": "tsx scripts/ingest/discover-districts.ts",
     "ingest:check": "tsx scripts/ingest/check-sources.ts",
     "jobs:discover": "tsx scripts/discover-job-boards.ts",
+    "search": "uv run --directory ../chayanjobs-semantic chayan-semantic run",
     "feeds": "tsx scripts/private-feeds.ts",
     "seo-agent": "tsx scripts/seo-agent/run.ts",
     "seo-agent:dry": "tsx scripts/seo-agent/run.ts --dry",

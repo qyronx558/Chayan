@@ -8,6 +8,7 @@ import { notifyUsers, existingNotificationHrefs } from "@/lib/notifications"
 import { sendNotificationSMS } from "@/lib/sms"
 import { publicApiResponse } from "@/lib/cache"
 import { toErrorResponse } from "@/lib/errors"
+import { scheduleSearchIndexRefresh } from "@/lib/search-index-refresh"
 
 export async function GET(request: NextRequest) {
   try {
@@ -81,6 +82,7 @@ export async function POST(request: NextRequest) {
     }
 
     const notification = await prisma.notification.create({ data })
+    scheduleSearchIndexRefresh()
 
     await notifyUsers("GENERAL", notification.title, notification.slug, notification.content || undefined)
     sendNotificationSMS("GENERAL", notification.title, notification.slug, notification.content || undefined).catch(console.error)

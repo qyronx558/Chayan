@@ -122,6 +122,7 @@ The app will be available at [http://127.0.0.1:3000](http://127.0.0.1:3000) (thi
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the app locally |
+| `npm run search` | Start smart search next to the app ([docs](docs/semantic-search.md)) |
 | `npm run build` | Build for production |
 | `npm run start` | Run the production build |
 | `npm run db:generate` | Prepare the database client |
