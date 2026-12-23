@@ -11,8 +11,7 @@ import { assertPublicTarget, safeFetch, browserHeaders } from "@/lib/proxy"
 
 export const runtime = "nodejs"
 export const maxDuration = 15
-// Probe from Mumbai: official portals often answer foreign addresses differently.
-export const preferredRegion = "bom1"
+// vercel.json runs this route in Mumbai: official portals often answer foreign addresses differently.
 
 const PROBE_TIMEOUT_MS = 5000
 

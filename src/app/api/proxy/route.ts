@@ -4,17 +4,17 @@ import {
   fetchOfficialHtml,
   rewriteHtmlForPreview,
   frameErrorHtml,
+  frameErrorStatus,
   FRAME_ERROR_HEADERS,
   NotHtmlError,
 } from "@/lib/proxy"
 import { buildDocProxyUrl } from "@/lib/apply-room"
-import { errorStatus, publicErrorMessage } from "@/lib/errors"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const runtime = "nodejs"
 export const maxDuration = 30
-// Most official portals are hosted in India and many refuse or throttle
-// foreign addresses, so fetch them from Mumbai. This route never touches the DB.
-export const preferredRegion = "bom1"
+// vercel.json runs this route in Mumbai: most official portals are hosted in
+// India and many refuse or throttle foreign addresses. It never touches the DB.
 
 /**
  * GET /api/proxy?url=<official-url>
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(new URL(buildDocProxyUrl(err.finalUrl), req.nextUrl.origin), 307)
     }
     const message = publicErrorMessage(err, "Could not load the official site", "proxy route")
-    const status = errorStatus(err, 502)
+    const status = frameErrorStatus(err)
     return new NextResponse(frameErrorHtml(message, target.toString()), { status, headers: FRAME_ERROR_HEADERS })
   }
 }

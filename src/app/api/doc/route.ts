@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { openOfficialPdf, resolveDocTarget } from "@/lib/doc-proxy"
 import { sanitizeDownloadFilename } from "@/lib/apply-room"
-import { frameErrorHtml, FRAME_ERROR_HEADERS } from "@/lib/proxy"
-import { errorStatus, publicErrorMessage } from "@/lib/errors"
+import { frameErrorHtml, frameErrorStatus, FRAME_ERROR_HEADERS } from "@/lib/proxy"
+import { publicErrorMessage } from "@/lib/errors"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
-// Official files are hosted in India; fetch them from Mumbai. No DB access here.
-export const preferredRegion = "bom1"
+// vercel.json runs this route in Mumbai, close to the official files. No DB access here.
 
 /**
  * GET /api/doc?url=<official-pdf-url>[&download=1][&filename=slug]
@@ -47,7 +46,7 @@ export async function GET(req: NextRequest) {
     return new NextResponse(stream, { status: 200, headers })
   } catch (err) {
     const message = publicErrorMessage(err, "Could not load the document", "doc route")
-    const status = errorStatus(err, 502)
+    const status = frameErrorStatus(err)
     return new NextResponse(frameErrorHtml(message, target.toString()), { status, headers: FRAME_ERROR_HEADERS })
   }
 }
