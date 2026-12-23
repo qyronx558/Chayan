@@ -10,6 +10,8 @@ import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
+import { HelpfulPages } from "@/components/shared/HelpfulPages"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
@@ -132,6 +134,8 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
         />
 
         <SeoFaq entityType="RESULT" entityId={result.id} />
+        <RelatedContent kind="result" id={result.id} shownSlugs={relatedResults.map((shown) => shown.slug)} />
+        <HelpfulPages kind="result" />
         <DiscussionSection postType="RESULT" postId={result.id} path={`/result/${result.slug}`} />
       </div>
     </div>

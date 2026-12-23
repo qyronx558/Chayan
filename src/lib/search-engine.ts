@@ -10,6 +10,8 @@ import {
   type SearchSort,
 } from "@/lib/search-types"
 import { logAndReturn } from "@/lib/log-fallback"
+import { DOCS_UPDATED } from "@/components/docs/registry"
+import { sitePages, type SitePage } from "@/lib/site-pages"
 import { fetchSemanticRanking, type SemanticRanking } from "@/lib/semantic-search"
 
 /* ───────────────────────── query understanding ───────────────────────── */
@@ -393,6 +395,59 @@ const SPECS: Record<SearchKind, Loader> = {
       },
     }) as Candidate)
   },
+
+  async company(q, since, _openOnly, take) {
+    const rows: Row[] = await prisma.company.findMany({
+      where: {
+        AND: [
+          { OR: [{ description: { not: "" } }, { privateJob: { some: { status: "ACTIVE", moderation: "APPROVED" } } }] },
+          where(q, [{ name: true }, { industry: true }, { hq: true }], sinceFilter(since)),
+        ],
+      },
+      select: { id: true, name: true, slug: true, industry: true, hq: true, description: true, website: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take,
+    })
+    return rows.map((c) => ({
+      title: c.name,
+      secondary: [c.industry, c.hq].filter(Boolean).join(" "),
+      body: c.description ?? "",
+      boost: 0,
+      hit: {
+        id: c.id, kind: "company", title: c.name, slug: c.slug, href: `/companies/${c.slug}`,
+        subtitle: c.industry ?? null, location: c.hq ?? null, snippet: strip(c.description),
+        date: c.createdAt.toISOString(), lastDate: null, state: null, vacancies: null, salary: null, status: null,
+        actions: [
+          ...act("open", "See openings", `/companies/${c.slug}`, true),
+          ...act("website", "Company site", browse(c.website, c.name)),
+        ],
+      },
+    }) as Candidate)
+  },
+
+  guide: sitePageSpec("guide"),
+  tool: sitePageSpec("tool"),
+}
+
+/** Guides and tools live in the code, so they never count as newly published. */
+function sitePageSpec(kind: SitePage["kind"]): Loader {
+  const updated = new Date(DOCS_UPDATED)
+  return async (selection, since) => {
+    if ("publishedAfter" in selection || (since && updated < since)) return []
+    const pages = sitePages().filter((page) => page.kind === kind && (!("ids" in selection) || selection.ids.includes(page.id)))
+    return pages.map((page) => ({
+      title: page.title,
+      secondary: page.secondary,
+      body: page.body,
+      boost: 0,
+      hit: {
+        id: page.id, kind, title: page.title, slug: page.id, href: page.url,
+        subtitle: page.secondary, location: null, snippet: strip(page.body),
+        date: updated.toISOString(), lastDate: null, state: null, vacancies: null, salary: null, status: null,
+        actions: act("open", kind === "guide" ? "Read" : "Open tool", page.url, true),
+      },
+    }))
+  }
 }
 
 function docSpec(
@@ -549,7 +604,7 @@ function recentCandidates(indexedAt: Date): Promise<Candidate[]> {
 }
 
 /** Reads the ranked rows from the database, which drops anything unpublished since it was indexed. */
-async function loadRanked(ranked: SemanticRanking["hits"]): Promise<SearchHit[]> {
+export async function loadHits(ranked: SemanticRanking["hits"]): Promise<SearchHit[]> {
   const kinds = [...new Set(ranked.map((hit) => hit.kind))]
   const lists = await Promise.all(
     kinds.map((kind) => {
@@ -589,7 +644,7 @@ async function runSemanticSearch(search: SemanticSearch): Promise<Omit<SearchRes
   const ranking = await fetchSemanticRanking({ q: parsed.raw, kind, sort, since, openOnly, offset, limit: pageSize })
   if (!ranking) return null
 
-  const [ranked, candidates] = await Promise.all([loadRanked(ranking.hits), recentCandidates(ranking.indexedAt)])
+  const [ranked, candidates] = await Promise.all([loadHits(ranking.hits), recentCandidates(ranking.indexedAt)])
   const fresh = matchingHits(candidates, parsed, false).filter((hit) => passesFilters(hit, search))
   const freshKeys = new Set(fresh.map((hit) => `${hit.kind}:${hit.id}`))
   const shownFresh = page === 1 ? fresh.filter((hit) => !kind || hit.kind === kind).sort(hitComparator(sort)) : []

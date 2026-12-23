@@ -26,6 +26,7 @@ import { FaqBlock } from "@/components/blog/FaqBlock"
 import { SaveButton } from "@/components/blog/SaveButton"
 import { RelatedJobs } from "@/components/blog/RelatedJobs"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { SectionHeader } from "@/components/home/landing/shared"
 import "@/app/landing.css"
 
@@ -298,6 +299,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         )}
 
         <RelatedJobs tags={tags} />
+        <RelatedContent kind="blog" id={post.id} shownSlugs={relatedPosts.map((shown) => shown.slug)} />
 
         <div className="print:hidden">
           <DiscussionSection postType="BLOG" postId={post.id} path={`/blog/${post.slug}`} />

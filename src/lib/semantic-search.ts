@@ -1,6 +1,6 @@
 import "server-only"
 import { logAndReturn } from "@/lib/log-fallback"
-import type { SearchKind, SearchSort } from "@/lib/search-types"
+import { SEARCH_KINDS, type SearchKind, type SearchSort } from "@/lib/search-types"
 
 /**
  * Client of the chayanjobs-semantic service, which ranks content by keywords and meaning.
@@ -10,6 +10,7 @@ import type { SearchKind, SearchSort } from "@/lib/search-types"
 
 const TIMEOUT_MS = 1_500
 const PAUSE_AFTER_FAILURE_MS = 30_000
+const RELATED_CACHE_SECONDS = 86_400
 
 export interface SemanticQuery {
   q: string
@@ -26,31 +27,61 @@ export interface SemanticRanking {
   indexedAt: Date
   total: number
   facets: Partial<Record<SearchKind, number>>
-  hits: { kind: SearchKind; id: string; score: number }[]
+  hits: RankedId[]
+}
+
+export interface RankedId {
+  kind: SearchKind
+  id: string
+  score: number
 }
 
 let pausedUntil = 0
 
 /** Null when the service is not configured or not answering; callers then use the built-in search. */
 export async function fetchSemanticRanking(query: SemanticQuery): Promise<SemanticRanking | null> {
-  const baseUrl = process.env.SEMANTIC_SEARCH_URL
-  if (!baseUrl || Date.now() < pausedUntil) return null
-  return requestRanking(baseUrl, query).catch((error) => {
-    pausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS
-    return logAndReturn("semantic-search", null)(error)
+  return unlessUnavailable(null, async (baseUrl) => {
+    const response = await request(`${baseUrl}/v1/search?${toParams(query)}`, { cache: "no-store" })
+    if (!response.ok) throw new Error(`Semantic search answered HTTP ${response.status}`)
+    const { indexed_at, total, facets, hits } = await response.json()
+    return { indexedAt: new Date(indexed_at), total, facets, hits: hits.filter(isKnownKind) }
   })
 }
 
-async function requestRanking(baseUrl: string, query: SemanticQuery): Promise<SemanticRanking> {
-  const key = process.env.SEMANTIC_SEARCH_KEY
-  const response = await fetch(`${baseUrl.replace(/\/+$/, "")}/v1/search?${toParams(query)}`, {
-    headers: key ? { Authorization: `Bearer ${key}` } : {},
-    cache: "no-store",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+/** Ids of content about the same thing, best first. The answer is cached with the page that shows it. */
+export async function fetchRelated(kind: SearchKind, id: string, among: SearchKind[], limit: number): Promise<RankedId[]> {
+  return unlessUnavailable([], async (baseUrl) => {
+    const params = new URLSearchParams([...among.map((other) => ["among", other]), ["limit", String(limit)]])
+    const response = await request(`${baseUrl}/v1/related/${kind}/${encodeURIComponent(id)}?${params}`, {
+      next: { revalidate: RELATED_CACHE_SECONDS },
+    })
+    if (response.status === 404) return [] // published after the last index
+    if (!response.ok) throw new Error(`Related content answered HTTP ${response.status}`)
+    return (await response.json()).hits.filter(isKnownKind)
   })
-  if (!response.ok) throw new Error(`Semantic search answered HTTP ${response.status}`)
-  const { indexed_at, total, facets, hits } = await response.json()
-  return { indexedAt: new Date(indexed_at), total, facets, hits }
+}
+
+async function unlessUnavailable<T>(fallback: T, ask: (baseUrl: string) => Promise<T>): Promise<T> {
+  const baseUrl = process.env.SEMANTIC_SEARCH_URL?.replace(/\/+$/, "")
+  if (!baseUrl || Date.now() < pausedUntil) return fallback
+  return ask(baseUrl).catch((error) => {
+    pausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS
+    return logAndReturn("semantic-search", fallback)(error)
+  })
+}
+
+function request(url: string, options: RequestInit): Promise<Response> {
+  const key = process.env.SEMANTIC_SEARCH_KEY
+  return fetch(url, {
+    headers: key ? { Authorization: `Bearer ${key}` } : {},
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    ...options,
+  })
+}
+
+/** The service may learn a new kind of content before this site does. */
+function isKnownKind(hit: RankedId): boolean {
+  return SEARCH_KINDS.includes(hit.kind)
 }
 
 function toParams({ q, kind, sort, since, openOnly, offset, limit }: SemanticQuery): URLSearchParams {

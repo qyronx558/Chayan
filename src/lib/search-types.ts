@@ -11,6 +11,9 @@ export type SearchKind =
   | "admission"
   | "notification"
   | "blog"
+  | "company"
+  | "guide"
+  | "tool"
 
 export const SEARCH_KINDS: SearchKind[] = [
   "job",
@@ -22,6 +25,9 @@ export const SEARCH_KINDS: SearchKind[] = [
   "admission",
   "notification",
   "blog",
+  "company",
+  "guide",
+  "tool",
 ]
 
 export const SEARCH_KIND_META: Record<
@@ -37,6 +43,9 @@ export const SEARCH_KIND_META: Record<
   admission: { label: "Admissions", singular: "Admission", listHref: "/admissions" },
   notification: { label: "Notifications", singular: "Notification", listHref: "/notifications" },
   blog: { label: "Blog", singular: "Article", listHref: "/blog" },
+  company: { label: "Companies", singular: "Company", listHref: "/search?type=company" },
+  guide: { label: "Guides", singular: "Guide", listHref: "/docs" },
+  tool: { label: "Free Tools", singular: "Free Tool", listHref: "/tools" },
 }
 
 /**

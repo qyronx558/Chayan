@@ -8,6 +8,8 @@ import { prisma } from "@/lib/prisma"
 import { PrivateJobDetail } from "./private-job-detail"
 import { EntityViewTracker } from "@/components/analytics/EntityViewTracker"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
+import { HelpfulPages } from "@/components/shared/HelpfulPages"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import "@/app/landing.css"
@@ -119,6 +121,8 @@ export default async function PrivateJobPage({ params }: Props) {
 
       <SeoFaq entityType="PRIVATE_JOB" entityId={job.id} />
       <AdSlot position="end" className="my-10" />
+      <RelatedContent kind="private_job" id={job.id} shownSlugs={related.map((shown) => shown.slug)} />
+      <HelpfulPages kind="private_job" />
       <DiscussionSection postType="PRIVATE_JOB" postId={job.id} path={`/private-jobs/${job.slug}`} />
 
       <RelatedPrivateJobs

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { SemanticRanking } from "@/lib/semantic-search"
 
-const MODELS = ["job", "privateJob", "result", "admitCard", "answerKey", "syllabus", "admission", "notification", "blogPost"] as const
+const MODELS = ["job", "privateJob", "result", "admitCard", "answerKey", "syllabus", "admission", "notification", "blogPost", "company"] as const
 const { prismaMock, fetchSemanticRanking } = vi.hoisted(() => ({
   prismaMock: {} as Record<string, { findMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> }>,
   fetchSemanticRanking: vi.fn(),
@@ -70,7 +70,7 @@ describe("runSearch with the ranking service", () => {
   it("uses the built-in search when the service does not answer", async () => {
     fetchSemanticRanking.mockResolvedValue(null)
     prismaMock.job.findMany.mockResolvedValue([row("a", "Railway A")])
-    expect((await search()).hits.map((hit) => hit.id)).toEqual(["a"])
+    expect((await search({ kind: "job" })).hits.map((hit) => hit.id)).toEqual(["a"])
   })
 
   it("does not call the service without a query", async () => {

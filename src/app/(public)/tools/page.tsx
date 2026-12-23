@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calculator, IndianRupee, ImageIcon, BadgeCheck } from "lucide-react";
+import { Calculator, IndianRupee, ImageIcon, BadgeCheck, type LucideIcon } from "lucide-react";
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav";
+import { TOOL_PAGES, type ToolSlug } from "@/lib/tools/catalog";
 import { cn } from "@/lib/utils";
 import { handFont, typeFont } from "@/components/home/fonts";
 import { ToolObject } from "@/components/tools/tool-kit";
@@ -13,12 +14,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools" },
 };
 
-const TOOLS = [
-  { slug: "age-calculator", icon: Calculator, title: "Universal age calculator", desc: "Exact Y-M-D age on any cutoff date plus eligibility for UPSC, SSC, Railway, Banking, Police and Agniveer with category relaxation.", note: "Most used" },
-  { slug: "salary-calculator", icon: IndianRupee, title: "Salary explorer (7th + 8th Pay)", desc: "Level-wise basic, DA, HRA, TA, NPS and tax to in-hand salary, with an 8th CPC projector and fitment slider.", note: "7th + 8th CPC" },
-  { slug: "photo-resizer", icon: ImageIcon, title: "Photo, signature and PDF tools", desc: "Resize to 20KB or 50KB SSC specs, compress images and convert to PDF. Runs fully in your browser, private by default.", note: "Private and fast" },
-  { slug: "eligibility-checker", icon: BadgeCheck, title: "Eligibility checker", desc: "Enter age, qualification and category to instantly see which exam families you can apply for.", note: "Am I eligible?" },
-];
+const TOOL_CARDS: Record<ToolSlug, { icon: LucideIcon; note: string }> = {
+  "age-calculator": { icon: Calculator, note: "Most used" },
+  "salary-calculator": { icon: IndianRupee, note: "7th + 8th CPC" },
+  "photo-resizer": { icon: ImageIcon, note: "Private and fast" },
+  "eligibility-checker": { icon: BadgeCheck, note: "Am I eligible?" },
+};
+const TOOLS = TOOL_PAGES.map((tool) => ({ ...tool, desc: tool.description, ...TOOL_CARDS[tool.slug] }));
 
 const KEYS = ["age", "salary", "photo", "eligibility"] as const;
 
