@@ -7,5 +7,22 @@
     "deploymentEnabled": {
       "main": false
     }
+  },
+  "functions": {
+    "src/app/api/proxy/route.ts": {
+      "regions": [
+        "bom1"
+      ]
+    },
+    "src/app/api/doc/route.ts": {
+      "regions": [
+        "bom1"
+      ]
+    },
+    "src/app/api/apply/check/route.ts": {
+      "regions": [
+        "bom1"
+      ]
+    }
   }
 }

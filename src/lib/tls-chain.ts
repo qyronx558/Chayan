@@ -2,7 +2,7 @@ import https from "node:https"
 import tls from "node:tls"
 import zlib from "node:zlib"
 import { Readable } from "node:stream"
-import { X509Certificate } from "node:crypto"
+import { constants, X509Certificate } from "node:crypto"
 import { UserFacingError } from "@/lib/user-facing-error"
 
 /**
@@ -33,6 +33,12 @@ const intermediateCache = new Map<string, Promise<string[]>>()
 export function isIncompleteChainError(err: unknown): boolean {
   const cause = (err as { cause?: { code?: unknown } } | null)?.cause
   return typeof cause?.code === "string" && CHAIN_ERRORS.has(cause.code)
+}
+
+/** True when the site's TLS is too old for Node's defaults, though browsers still accept it. */
+export function isLegacyRenegotiationError(err: unknown): boolean {
+  const cause = (err as { cause?: { code?: unknown } } | null)?.cause
+  return cause?.code === "ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED"
 }
 
 function readLeaf(host: string, port: number): Promise<X509Certificate | null> {
@@ -103,6 +109,20 @@ function decodeBody(res: import("node:http").IncomingMessage): { body: Readable;
   return { body: res, decoded: false }
 }
 
+interface OfficialRequest {
+  method?: string
+  headers?: HeadersInit
+  signal?: AbortSignal | null
+}
+
+/**
+ * Repeat a request to a site that only speaks the older TLS handshake. The
+ * certificate and host name are verified exactly as usual.
+ */
+export function fetchWithLegacyTls(url: URL, init: OfficialRequest): Promise<Response> {
+  return requestOverHttps(url, init, { secureOptions: constants.SSL_OP_LEGACY_SERVER_CONNECT })
+}
+
 /**
  * Repeat a request that failed with an incomplete-chain error, this time
  * supplying the intermediates the site forgot. Redirects are never followed
@@ -111,7 +131,7 @@ function decodeBody(res: import("node:http").IncomingMessage): { body: Readable;
  */
 export async function fetchWithRepairedChain(
   url: URL,
-  init: { method?: string; headers?: HeadersInit; signal?: AbortSignal | null },
+  init: OfficialRequest,
   assertPublic: (url: URL) => Promise<void>
 ): Promise<Response> {
   const port = url.port ? Number(url.port) : 443
@@ -128,6 +148,11 @@ export async function fetchWithRepairedChain(
   const intermediates = await pending
   if (intermediates.length === 0) throw new UserFacingError("Official site has an invalid security certificate", 502)
 
+  return requestOverHttps(url, init, { ca: [...tls.rootCertificates, ...intermediates] })
+}
+
+/** One GET-style request with custom TLS settings, answered as a fetch() Response. */
+function requestOverHttps(url: URL, init: OfficialRequest, tlsOptions: tls.SecureContextOptions): Promise<Response> {
   const headers: Record<string, string> = { "accept-encoding": "gzip, deflate, br" }
   new Headers(init.headers).forEach((value, name) => {
     headers[name] = value
@@ -137,7 +162,7 @@ export async function fetchWithRepairedChain(
     const options: https.RequestOptions & { ALPNProtocols: string[] } = {
       method: init.method || "GET",
       headers,
-      ca: [...tls.rootCertificates, ...intermediates],
+      ...tlsOptions,
       ALPNProtocols: ["http/1.1"],
       signal: init.signal ?? undefined,
     }

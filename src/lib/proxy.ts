@@ -1,8 +1,14 @@
 import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import { normalizeExternalUrl } from "@/lib/apply-room"
-import { fetchWithRepairedChain, isIncompleteChainError } from "@/lib/tls-chain"
-import { UserFacingError } from "@/lib/user-facing-error"
+import { hasVisibleContent } from "@/lib/page-content"
+import {
+  fetchWithLegacyTls,
+  fetchWithRepairedChain,
+  isIncompleteChainError,
+  isLegacyRenegotiationError,
+} from "@/lib/tls-chain"
+import { errorStatus, UserFacingError } from "@/lib/errors"
 
 const MAX_BYTES = 5 * 1024 * 1024
 const FETCH_TIMEOUT_MS = 12000
@@ -134,17 +140,21 @@ export async function safeFetch(
     if (current.username || current.password) throw new UserFacingError("Blocked address", 400)
     await assertPublicTarget(current)
     const hopUrl = current
-    let viaRepair = false
+    const repairChain = () => fetchWithRepairedChain(hopUrl, init, assertPublicTarget)
+    const useLegacyTls = () => fetchWithLegacyTls(hopUrl, init)
+    let workaround: (() => Promise<Response>) | null = null
     const attempt = async (): Promise<Response> => {
-      if (viaRepair) return fetchWithRepairedChain(hopUrl, init, assertPublicTarget)
+      if (workaround) return workaround()
       try {
         return await fetch(hopUrl.toString(), { ...init, redirect: "manual" })
       } catch (err) {
+        if (hopUrl.protocol !== "https:") throw err
         // Site forgot to send its intermediate certificate: fetch the missing
         // piece like a browser does (the chain is still fully verified).
-        if (hopUrl.protocol !== "https:" || !isIncompleteChainError(err)) throw err
-        viaRepair = true
-        return fetchWithRepairedChain(hopUrl, init, assertPublicTarget)
+        if (isIncompleteChainError(err)) workaround = repairChain
+        else if (isLegacyRenegotiationError(err)) workaround = useLegacyTls
+        else throw err
+        return workaround()
       }
     }
     // Some portals drop a share of connections mid-handshake; a browser just
@@ -382,7 +392,9 @@ export async function fetchOfficialHtml(url: URL): Promise<{ html: string; final
     }
 
     const bytes = await readCapped(res, MAX_BYTES, "Page too large to preview")
-    return { html: decodeHtml(bytes, contentType), finalUrl }
+    const html = decodeHtml(bytes, contentType)
+    if (!hasVisibleContent(html)) throw new UserFacingError("This page only works on the official site", 422)
+    return { html, finalUrl }
   } catch (err) {
     if (controller.signal.aborted) throw new UserFacingError("Official site took too long to respond", 502)
     throw err
@@ -393,6 +405,16 @@ export async function fetchOfficialHtml(url: URL): Promise<{ html: string; final
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+}
+
+/**
+ * Status for the error page below. Cloudflare swaps 502 and 504 answers for its
+ * own page, which would hide cj-frame-error from the shell, so failures of the
+ * official site are reported as 424 (Failed Dependency) instead.
+ */
+export function frameErrorStatus(err: unknown): number {
+  const status = errorStatus(err, 502)
+  return status >= 500 ? 424 : status
 }
 
 /** Headers for the small error page below (sandboxed, never cached). */
