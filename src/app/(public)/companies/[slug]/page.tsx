@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Building2, ExternalLink, MapPin, Banknote } from "lucide-react"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { formatDate } from "@/lib/utils"
 import { TrustBadge } from "@/components/private/TrustBadge"
 import { formatSalaryRange } from "@/lib/private-jobs-trust"
@@ -87,6 +88,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
       )}
+      <RelatedContent kind="company" id={company.id} shownSlugs={company.privateJob.map((shown) => shown.slug)} />
       <div className="mt-8 text-center"><Button variant="outline" asChild><Link href="/private-jobs">Browse all private jobs</Link></Button></div>
     </div>
   )

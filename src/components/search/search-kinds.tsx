@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Award, Bell, BookOpen, Briefcase, Building2, CreditCard, GraduationCap, KeyRound, Newspaper } from "lucide-react"
+import { Award, Bell, BookOpen, Briefcase, Building2, Calculator, CreditCard, Factory, GraduationCap, KeyRound, LifeBuoy, Newspaper } from "lucide-react"
 import type { SearchKind } from "@/lib/search-types"
 
 /** Each section keeps the icon and colour it has everywhere else on the site. */
@@ -13,6 +13,9 @@ export const KIND_STYLE: Record<SearchKind, { icon: React.ElementType; tint: str
   admission: { icon: GraduationCap, tint: "amber" },
   notification: { icon: Bell, tint: "rose" },
   blog: { icon: Newspaper, tint: "red" },
+  company: { icon: Factory, tint: "violet" },
+  guide: { icon: LifeBuoy, tint: "blue" },
+  tool: { icon: Calculator, tint: "green" },
 }
 
 /** Marks the searched words inside a piece of text. */

@@ -9,6 +9,8 @@ import { cleanTitle } from "@/lib/card-helpers"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
+import { HelpfulPages } from "@/components/shared/HelpfulPages"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
 import { isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
@@ -120,6 +122,8 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
         />
 
         <SeoFaq entityType="ADMISSION" entityId={admission.id} />
+        <RelatedContent kind="admission" id={admission.id} shownSlugs={relatedAdmissions.map((shown) => shown.slug)} />
+        <HelpfulPages kind="admission" />
         <DiscussionSection postType="ADMISSION" postId={admission.id} path={`/admission/${admission.slug}`} />
       </div>
     </div>

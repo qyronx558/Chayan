@@ -10,6 +10,8 @@ import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getJourney } from "@/lib/doc-journey"
 import { DocumentDetail } from "@/components/documents/DocumentDetail"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
+import { HelpfulPages } from "@/components/shared/HelpfulPages"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
@@ -116,6 +118,8 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
         />
 
         <SeoFaq entityType="ANSWER_KEY" entityId={answerKey.id} />
+        <RelatedContent kind="answer_key" id={answerKey.id} shownSlugs={relatedKeys.map((shown) => shown.slug)} />
+        <HelpfulPages kind="answer_key" />
         <DiscussionSection postType="ANSWER_KEY" postId={answerKey.id} path={`/answer-key/${answerKey.slug}`} />
       </div>
     </div>

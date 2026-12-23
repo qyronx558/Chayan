@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { JobDetailContent } from "@/components/jobs/JobDetailContent"
 import { DiscussionSection } from "@/components/discussion/DiscussionSection"
+import { HelpfulPages } from "@/components/shared/HelpfulPages"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { EntityViewTracker } from "@/components/analytics/EntityViewTracker"
 import { formatDate, getBaseUrl, safeJsonLd } from "@/lib/utils"
 import "@/app/landing.css"
@@ -179,6 +181,8 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
 
       <SeoFaq entityType="JOB" entityId={job.id} />
       <AdSlot position="end" className="my-10" />
+      <RelatedContent kind="job" id={job.id} shownSlugs={relatedJobs.map((shown) => shown.slug)} />
+      <HelpfulPages kind="job" />
       <DiscussionSection postType="JOB" postId={job.id} path={`/apply/${job.slug}`} />
       {relatedJobs.length > 0 && (
         <section className="mt-14">

@@ -4,10 +4,12 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react"
 import { DocsToc } from "@/components/docs/DocsToc"
 import { DOCS_UPDATED, allDocs, getDoc, groupTitle, neighbours } from "@/components/docs/registry"
+import { RelatedContent } from "@/components/shared/RelatedContent"
 import { siteConfig } from "@/lib/constants"
 import { safeJsonLd } from "@/lib/utils"
 
 export const dynamicParams = false
+export const revalidate = 86400
 
 export function generateStaticParams(): { slug: string }[] {
   return allDocs().map((a) => ({ slug: a.meta.slug }))
@@ -106,6 +108,8 @@ export default async function DocArticlePage({ params }: { params: Promise<{ slu
             us improve this guide.
           </p>
         </aside>
+
+        <RelatedContent kind="guide" id={meta.slug} shownSlugs={[prev, next].flatMap((shown) => (shown ? [shown.slug] : []))} />
 
         <nav aria-label="More guides" className="docs-chrome mt-8 grid gap-px border border-rule bg-rule sm:grid-cols-2">
           {prev ? (
