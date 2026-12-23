@@ -85,19 +85,19 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const [relatedPosts, prevPost, nextPost] = await Promise.all([
     prisma.blogPost.findMany({
       where: post.categoryId
-        ? { id: { not: post.id }, published: true, categoryId: post.categoryId }
-        : { id: { not: post.id }, published: true },
+        ? { id: { not: post.id }, published: true, moderation: "APPROVED", categoryId: post.categoryId }
+        : { id: { not: post.id }, published: true, moderation: "APPROVED" },
       take: 3,
       orderBy: { createdAt: "desc" },
       select: { id: true, title: true, slug: true, excerpt: true, image: true, views: true, createdAt: true, content: true },
     }),
     prisma.blogPost.findFirst({
-      where: { published: true, createdAt: { lt: post.createdAt } },
+      where: { published: true, moderation: "APPROVED", createdAt: { lt: post.createdAt } },
       orderBy: { createdAt: "desc" },
       select: { title: true, slug: true },
     }),
     prisma.blogPost.findFirst({
-      where: { published: true, createdAt: { gt: post.createdAt } },
+      where: { published: true, moderation: "APPROVED", createdAt: { gt: post.createdAt } },
       orderBy: { createdAt: "asc" },
       select: { title: true, slug: true },
     }),
