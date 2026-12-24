@@ -2019,6 +2019,14 @@ model SeoRedirect {
   @@index([hits])
 }
 
+/// Job pages Google was told about through its Indexing API (one row per live address).
+model GoogleIndexNotice {
+  path   String   @id
+  sentAt DateTime @default(now())
+
+  @@index([sentAt])
+}
+
 // ── SEO autopilot (AI agents that draft, verify and apply SEO fixes; docs/seo-autopilot.md) ──
 
 /// Autopilot settings (single row "default"). Super admins only.

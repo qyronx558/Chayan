@@ -158,20 +158,3 @@ export function UpdateListing({ kind, title, intro, noun, helper, search, contro
     </div>
   )
 }
-
-/** Shown while the list's own code loads. */
-export function UpdateListingFallback({ title }: { title: string }) {
-  return (
-    <div className="cj-home cj-soft text-foreground">
-      <div className="cj-container pb-16 pt-6 sm:pt-10" role="status" aria-label={`Loading ${title.toLowerCase()}`}>
-        <h1 className="cj-title text-foreground">{title}</h1>
-        <div className="cj-skel mt-6 h-12 w-full !rounded-full" />
-        <div className="mt-8 grid gap-3 sm:gap-4 lg:grid-cols-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <UpdateRowSkeleton key={i} />
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}

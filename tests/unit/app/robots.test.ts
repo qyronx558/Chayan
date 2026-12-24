@@ -20,7 +20,7 @@ describe("robots.txt", () => {
     count.mockResolvedValue(85_000)
     const r = await robots()
     expect(r.rules).toEqual([
-      expect.objectContaining({ userAgent: "*", allow: "/", disallow: expect.arrayContaining(["/api/", "/browse", "/search"]) }),
+      expect.objectContaining({ userAgent: "*", allow: expect.arrayContaining(["/", "/api/jobs?"]), disallow: expect.arrayContaining(["/api/", "/browse", "/search"]) }),
       { userAgent: "Mediapartners-Google", allow: "/" },
       expect.objectContaining({ userAgent: expect.arrayContaining(["AhrefsBot", "SemrushBot"]), disallow: "/" }),
     ])

@@ -130,9 +130,9 @@ GitHub's built-in cron starts this repository's scheduled jobs hours late (obser
 
 | Job | URL (GET) | When (Asia/Kolkata) |
 |---|---|---|
-| Central + state boards | `https://www.chayanjobs.com/api/cron/ingest/trigger?slot=frequent` | every 6 h, e.g. 00:00, 06:00, 12:00, 18:00 |
-| All districts | `https://www.chayanjobs.com/api/cron/ingest/trigger?slot=district` | 06:00 daily |
-| Expire closed jobs | `https://www.chayanjobs.com/api/cron/expire-jobs` | 00:15 daily |
+| Central + state boards | `https://chayanjobs.com/api/cron/ingest/trigger?slot=frequent` | every 6 h, e.g. 00:00, 06:00, 12:00, 18:00 |
+| All districts | `https://chayanjobs.com/api/cron/ingest/trigger?slot=district` | 06:00 daily |
+| Expire closed jobs | `https://chayanjobs.com/api/cron/expire-jobs` | 00:15 daily |
 
 Each call needs the header `Authorization: Bearer <CRON_SECRET>`. The trigger also needs `INGEST_GITHUB_TOKEN` on Vercel (the same token Run now uses).
 

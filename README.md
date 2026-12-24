@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.chayanjobs.com"><img src="https://img.shields.io/badge/Live_Site-chayanjobs.com-0f766e?style=flat-square" alt="Live site" /></a>
+  <a href="https://chayanjobs.com"><img src="https://img.shields.io/badge/Live_Site-chayanjobs.com-0f766e?style=flat-square" alt="Live site" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-All_Rights_Reserved-red?style=flat-square" alt="License: All Rights Reserved" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -22,7 +22,7 @@ ChayanJobs helps job seekers stop checking dozens of websites every day. It brin
 
 The platform is free to use, works on mobile and desktop, and can be installed like an app.
 
-**Live website:** [www.chayanjobs.com](https://www.chayanjobs.com)
+**Live website:** [chayanjobs.com](https://chayanjobs.com)
 
 ---
 
@@ -212,7 +212,7 @@ The code is public for viewing only. You may not use, copy, modify, or distribut
 ## Contact
 
 - **Maintainer:** [Amit Kumar](https://github.com/qyronx558)
-- **Website:** [www.chayanjobs.com](https://www.chayanjobs.com)
+- **Website:** [chayanjobs.com](https://chayanjobs.com)
 - **Project:** [github.com/qyronx558/Chayan](https://github.com/qyronx558/Chayan)
 
 ---

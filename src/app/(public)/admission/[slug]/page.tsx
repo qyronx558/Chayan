@@ -12,6 +12,7 @@ import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { HelpfulPages } from "@/components/shared/HelpfulPages"
 import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { NoAds } from "@/components/ads/NoAds"
 import { isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: cleanTitle(admission.title),
     description: `${admission.title} - ${admission.department.name}${admission.startDate ? ` | Apply from: ${formatDate(admission.startDate)}` : ""}${admission.lastDate ? ` to ${formatDate(admission.lastDate)}` : ""}`,
     alternates: { canonical: `${baseUrl}/admission/${admission.slug}` },
-    robots: robotsFor(admission.moderation, isThinDocument(admission.description)),
+    robots: robotsFor(admission.moderation),
     twitter: { card: "summary_large_image", title: `${admission.title} | ChayanJobs`, description: `${admission.department.name} - ${admission.lastDate ? `Last date: ${formatDate(admission.lastDate)}` : ""}` },
   }, "ADMISSION", admission.id)
 }
@@ -76,6 +77,7 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
 
   return (
     <div className="cj-home cj-soft text-foreground">
+      {isThinDocument(admission.description) && <NoAds />}
       <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
         <BreadcrumbNav

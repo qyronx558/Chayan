@@ -6,6 +6,8 @@ import { getSeoSettingsSafe } from "@/lib/seo/settings"
 export const revalidate = 86400
 
 const ADSENSE_CRAWLER = "Mediapartners-Google"
+/** Public list data. Google needs it to render filtered lists such as /jobs?search=SSC. */
+const PUBLIC_LIST_APIS = ["/api/jobs?", "/api/private-jobs?", "/api/results?", "/api/admit-cards?", "/api/answer-keys?", "/api/admissions?", "/api/syllabus?"]
 const BLOCKED_BOTS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "Bytespider", "PetalBot", "DataForSeoBot"]
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
@@ -22,7 +24,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ["/", ...PUBLIC_LIST_APIS],
         disallow: [
           "/admin/",
           "/api/",

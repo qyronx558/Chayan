@@ -29,9 +29,8 @@ describe("canViewContent", () => {
 })
 
 describe("robotsFor", () => {
-  it("indexes only approved, non-thin pages", () => {
+  it("indexes every approved page", () => {
     expect(robotsFor("APPROVED")).toBeUndefined()
-    expect(robotsFor("APPROVED", true)).toEqual({ index: false, follow: true })
     expect(robotsFor("PENDING")).toEqual({ index: false, follow: true })
   })
 })

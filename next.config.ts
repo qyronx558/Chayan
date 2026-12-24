@@ -1,10 +1,16 @@
 import type { NextConfig } from "next";
 import { isProduction } from "./src/lib/app-env";
+import { MOVED_PAGES } from "./src/lib/moved-pages";
+
+const ACCOUNT_PAGES = ["/login", "/register", "/forgot-password", "/reset-password", "/private-applications", "/employer", "/connect/:path*"]
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   output: process.env.DOCKER === "true" ? "standalone" : undefined,
   poweredByHeader: false,
+  async redirects() {
+    return MOVED_PAGES.map((page) => ({ ...page, permanent: true }))
+  },
   async headers() {
     // Pages that host the in-app browser. Official application forms framed
     // there need the camera (live photo), location (exam centre) and payment
@@ -54,6 +60,10 @@ const nextConfig: NextConfig = {
         "/api/mcp/:path*",
         "/connect/:path*",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "private, no-store" }] })),
+      // Account screens: useful to the person signing in, useless as a search result.
+      ...ACCOUNT_PAGES.map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
+      // Google may read list data to render a page, but never lists the data itself in search.
+      { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       // Listed after the site-wide rule so this value wins on these routes.
       ...browserShellRoutes.map((source) => ({ source, headers: [browserShellPolicy] })),
       // Local and dev copies: tell search engines not to index anything.

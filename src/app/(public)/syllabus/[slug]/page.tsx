@@ -13,6 +13,7 @@ import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { HelpfulPages } from "@/components/shared/HelpfulPages"
 import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: cleanTitle(syllabus.title),
     description: `${syllabus.title} - ${syllabus.department.name}${syllabus.subjects ? ` | Subjects: ${syllabus.subjects}` : ""}${syllabus.description ? ` | ${excerpt(stripTemplateText(syllabus.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/syllabus/${syllabus.slug}` },
-    robots: robotsFor(syllabus.moderation, isThinDocument(syllabus.description)),
+    robots: robotsFor(syllabus.moderation),
     twitter: { card: "summary_large_image", title: `${syllabus.title} | ChayanJobs`, description: `${syllabus.department.name} - ${syllabus.subjects ? `Subjects: ${syllabus.subjects}` : "Download syllabus"}` },
   }, "SYLLABUS", syllabus.id)
 }
@@ -79,6 +80,7 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
 
   return (
     <div className="cj-home cj-soft text-foreground">
+      {isThinDocument(syllabus.description) && <NoAds />}
       <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
         <BreadcrumbNav

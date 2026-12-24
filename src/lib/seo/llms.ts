@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma"
 import { formatDate } from "@/lib/utils"
-import { isThinJob } from "@/lib/ingest/quality"
 import { SITE_NAME } from "./entities"
 import { siteBase } from "./indexnow"
 import { getSeoSettingsSafe } from "./settings"
@@ -62,8 +61,7 @@ export async function buildLlmsTxt(full = false): Promise<string> {
         orderBy: { createdAt: "desc" },
         take,
         select: {
-          slug: true, title: true, summary: true, totalVacancies: true, lastDate: true, education: true, ageLimit: true, applicationFee: true,
-          selectionProcess: true, salary: true, howToApply: true, importantDates: true, department: { select: { name: true } },
+          slug: true, title: true, summary: true, totalVacancies: true, lastDate: true, department: { select: { name: true } },
         },
       }),
       prisma.result.findMany({ where: { moderation: "APPROVED" }, orderBy: { createdAt: "desc" }, take, select: { slug: true, title: true, resultDate: true, department: { select: { name: true } } } }),
@@ -78,7 +76,7 @@ export async function buildLlmsTxt(full = false): Promise<string> {
     }
     block(
       "Open government jobs",
-      jobs.filter((j) => !isThinJob(j)).map((j) =>
+      jobs.map((j) =>
         line(j.title, `/apply/${j.slug}`, [j.department.name, j.totalVacancies ? `${j.totalVacancies} posts` : "", j.lastDate ? `last date ${formatDate(j.lastDate)}` : "", j.summary ?? ""].filter(Boolean).join(" · "))
       )
     )

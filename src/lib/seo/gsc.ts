@@ -14,7 +14,7 @@ import { logAndReturn } from "@/lib/log-fallback"
  * ("sc-domain:example.com" or "https://example.com/"). Optional GSC_INSPECT_PER_RUN.
  */
 
-const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
+const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 const DAY = 86_400_000
 
 export function gscConfigured(): boolean {
@@ -25,16 +25,16 @@ function b64url(input: string | Buffer): string {
   return Buffer.from(input).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
 }
 
-export function signJwt(clientEmail: string, privateKey: string, now = Math.floor(Date.now() / 1000)): string {
+export function signJwt(clientEmail: string, privateKey: string, scope: string = SEARCH_CONSOLE_SCOPE, now = Math.floor(Date.now() / 1000)): string {
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }))
-  const claims = b64url(JSON.stringify({ iss: clientEmail, scope: SCOPE, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }))
+  const claims = b64url(JSON.stringify({ iss: clientEmail, scope, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }))
   const signer = createSign("RSA-SHA256")
   signer.update(`${header}.${claims}`)
   return `${header}.${claims}.${b64url(signer.sign(privateKey.replace(/\\n/g, "\n")))}`
 }
 
-export async function accessToken(fetchFn: typeof fetch): Promise<string> {
-  const jwt = signJwt(cred("GSC_CLIENT_EMAIL")!, cred("GSC_PRIVATE_KEY")!)
+export async function accessToken(fetchFn: typeof fetch, scope?: string): Promise<string> {
+  const jwt = signJwt(cred("GSC_CLIENT_EMAIL")!, cred("GSC_PRIVATE_KEY")!, scope)
   const res = await fetchFn("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },

@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { appendUnique, PUBLIC_INFINITE_LIMIT, useInfiniteScroll } from "@/hooks/useInfiniteScroll"
 import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
-
-type FilterValue = string | number | boolean | null | undefined
+import { useInitialListing } from "@/components/providers/InitialListing"
+import { filterKey, type ListingFilters } from "@/lib/listing/initial"
 
 interface UseInfiniteListingOptions {
   endpoint: string
-  params: Record<string, FilterValue>
+  params: ListingFilters
   limit?: number
   enabled?: boolean
 }
@@ -22,6 +22,7 @@ interface ListingResponse<T> {
 
 /**
  * Shared list state for public catalogue pages.
+ * - starts from the rows that came with the page, and keeps them if the API cannot be reached
  * - aborts stale requests when filters change
  * - keeps the current results visible while a filter refresh is in flight
  * - appends unique pages for infinite scroll
@@ -32,22 +33,25 @@ export function useInfiniteListing<T extends { id: string }>({
   limit = PUBLIC_INFINITE_LIMIT,
   enabled = true,
 }: UseInfiniteListingOptions) {
-  const paramsKey = JSON.stringify(params)
+  const paramsKey = filterKey(params)
   const version = useDataVersion()
 
-  const [items, setItems] = useState<T[]>([])
-  const [total, setTotal] = useState(0)
-  const [hasMore, setHasMore] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const initial = useInitialListing(endpoint, paramsKey)
+
+  const [items, setItems] = useState<T[]>((initial?.items as T[] | undefined) ?? [])
+  const [total, setTotal] = useState(initial?.total ?? 0)
+  const [hasMore, setHasMore] = useState((initial?.totalPages ?? 0) > 1)
+  const [loading, setLoading] = useState(!initial)
   const [refreshing, setRefreshing] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState("")
   const [loadMoreError, setLoadMoreError] = useState("")
 
   const pageRef = useRef(1)
-  const cursorRef = useRef<string | null>(null)
+  const cursorRef = useRef<string | null>(initial?.nextCursor ?? null)
   const abortRef = useRef<AbortController | null>(null)
-  const loadedOnceRef = useRef(false)
+  const loadedOnceRef = useRef(initial !== null)
+  const preloadedKeyRef = useRef(initial ? paramsKey : null)
 
   const fetchPage = useCallback(
     async (pageNum: number, replace: boolean, signal: AbortSignal) => {
@@ -61,12 +65,7 @@ export function useInfiniteListing<T extends { id: string }>({
       }
 
       try {
-        const query = new URLSearchParams()
-        const parsed = JSON.parse(paramsKey) as Record<string, FilterValue>
-        for (const [key, value] of Object.entries(parsed)) {
-          if (value === undefined || value === null || value === "" || value === false) continue
-          query.set(key, String(value))
-        }
+        const query = new URLSearchParams(paramsKey)
         if (!replace && cursorRef.current) query.set("cursor", cursorRef.current)
         else query.set("page", String(pageNum))
         query.set("limit", String(limit))
@@ -105,7 +104,8 @@ export function useInfiniteListing<T extends { id: string }>({
   )
 
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || preloadedKeyRef.current === paramsKey) return
+    preloadedKeyRef.current = null
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
@@ -113,7 +113,7 @@ export function useInfiniteListing<T extends { id: string }>({
     setHasMore(false)
     fetchPage(1, true, controller.signal)
     return () => controller.abort()
-  }, [fetchPage, enabled])
+  }, [fetchPage, enabled, paramsKey])
 
   const loadMore = useCallback(() => {
     if (loading || refreshing || loadingMore || !hasMore) return

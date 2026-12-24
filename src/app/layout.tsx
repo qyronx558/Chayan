@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: siteConfig.name,
-    url: siteConfig.url,
+    url: "./",
     title: `${siteConfig.name} - Latest Government Jobs, Results, Admit Cards`,
     description: siteConfig.description,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630 }],
@@ -70,7 +70,8 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },
-  alternates: { canonical: siteConfig.url },
+  // Relative, so every page that sets no canonical of its own points to itself, not to the home page.
+  alternates: { canonical: "./" },
   other: {
     "google-adsense-account": ADSENSE_PUBLISHER_ID,
   },

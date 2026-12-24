@@ -1,16 +1,15 @@
 import { prisma } from "@/lib/prisma"
 import { DOCS_UPDATED, allDocs } from "@/components/docs/registry"
 import { districtPagePath, statePagePath } from "@/lib/locations"
-import { isLongClosedJob, isThinJob } from "@/lib/ingest/quality"
-import { isThinDocument } from "@/lib/content/document-text"
-import { LIVE_JOB_WHERE } from "@/lib/location-pages"
+import { archivePaths } from "@/lib/listing/archive"
+import { MOVED_PAGES } from "@/lib/moved-pages"
+import { INDEXABLE_PRIVATE_JOB_WHERE } from "@/lib/private-jobs/indexing"
 import { noindexPaths } from "@/lib/seo/public"
 
 export const revalidate = 86400
 
-function substantial<T extends { slug: string; createdAt: Date; description: string | null }>(rows: T[]) {
-  return rows.filter((r) => !isThinDocument(r.description)).map(({ slug, createdAt }) => ({ slug, createdAt }))
-}
+const LIST_PATHS = ["/results", "/admit-cards", "/answer-keys", "/admissions", "/syllabus", "/exam-calendar"]
+const POLICY_PATHS = ["/editorial-policy", "/privacy", "/terms", "/disclaimer", "/cookie-policy", "/copyright", "/dmca"]
 
 export default async function sitemap() {
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "")
@@ -25,42 +24,45 @@ export default async function sitemap() {
   let categories: { slug: string }[] = []
   let states: { slug: string; updatedAt: Date; districts: { slug: string; updatedAt: Date }[] }[] = []
 
+  let companies: { slug: string }[] = []
+  let archives: string[] = []
+
   try {
     const data = await Promise.all([
       prisma.job.findMany({
         where: { moderation: "APPROVED" },
-        select: {
-          slug: true, updatedAt: true, summary: true, totalVacancies: true, education: true, ageLimit: true,
-          applicationFee: true, selectionProcess: true, salary: true, howToApply: true, importantDates: true, lastDate: true, status: true,
-        },
+        select: { slug: true, updatedAt: true },
       }),
-      prisma.result.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
-      prisma.admitCard.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
-      prisma.answerKey.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
-      prisma.admission.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
-      prisma.syllabus.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true, description: true } }),
+      prisma.result.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
+      prisma.admitCard.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
+      prisma.answerKey.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
+      prisma.admission.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
+      prisma.syllabus.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
       prisma.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
-      prisma.category.findMany({ select: { slug: true } }),
+      // An empty category has nothing to show in search until its first job arrives.
+      prisma.category.findMany({ where: { job: { some: { moderation: "APPROVED" } } }, select: { slug: true } }),
       prisma.state.findMany({
         where: { districts: { some: {} } },
         select: {
           slug: true,
           updatedAt: true,
-          // District pages with no district-level jobs repeat the state page, so only listed ones count.
-          districts: { where: { jobs: { some: { ...LIVE_JOB_WHERE, jobLevel: "DISTRICT" } } }, select: { slug: true, updatedAt: true } },
+          districts: { select: { slug: true, updatedAt: true } },
         },
       }),
+      prisma.company.findMany({ where: { privateJob: { some: INDEXABLE_PRIVATE_JOB_WHERE } }, select: { slug: true } }),
+      archivePaths(),
     ])
-    // Thin and long-closed pages stay out of the sitemap (and carry noindex) - see quality.ts.
-    jobs = data[0].filter((j) => !isThinJob(j) && !isLongClosedJob(j)).map(({ slug, updatedAt }) => ({ slug, updatedAt }))
-    results = substantial(data[1])
-    admitCards = substantial(data[2])
-    answerKeys = substantial(data[3])
-    admissions = substantial(data[4])
-    syllabi = substantial(data[5])
+    jobs = data[0]
+    results = data[1]
+    admitCards = data[2]
+    answerKeys = data[3]
+    admissions = data[4]
+    syllabi = data[5]
     blogPosts = data[6]
     categories = data[7]
     states = data[8]
+    companies = data[9]
+    archives = data[10]
   } catch {
     // Database unavailable during build, return static pages only
   }
@@ -81,6 +83,8 @@ export default async function sitemap() {
       changeFrequency: "hourly" as const,
       priority: path === "/private-jobs" ? 0.9 : 0.8,
     })),
+    ...LIST_PATHS.map((path) => ({ url: `${baseUrl}${path}`, lastModified: new Date(), changeFrequency: "hourly" as const, priority: 0.9 })),
+    ...POLICY_PATHS.map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     { url: `${baseUrl}/notifications`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
     { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
     { url: `${baseUrl}/sitemap`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.3 },
@@ -168,8 +172,12 @@ export default async function sitemap() {
     })),
   ])
 
+  const companyPages = companies.map(({ slug }) => ({ url: `${baseUrl}/companies/${slug}`, changeFrequency: "daily" as const, priority: 0.5 }))
+  const archivePages = archives.map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "daily" as const, priority: 0.4 }))
+
   // Pages a super admin marked noindex (Admin → SEO) stay out of the sitemap.
   const hidden = await noindexPaths()
+  for (const { source } of MOVED_PAGES) hidden.add(source)
   const visible = (e: { url: string }) => !hidden.has(e.url.slice(baseUrl.length))
 
   return [
@@ -183,5 +191,7 @@ export default async function sitemap() {
     ...syllabusPages,
     ...blogPages,
     ...categoryPages,
+    ...companyPages,
+    ...archivePages,
   ].filter(visible)
 }

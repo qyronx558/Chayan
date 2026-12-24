@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { redirectRenamedPost } from "@/lib/seo/renamed"
 import { revalidateLocationPages, revalidatePublicContent, type ContentKind, type RevalidateScope } from "@/lib/cache"
 
 const JOB_SCOPE_SELECT = {
@@ -49,11 +50,15 @@ export function revalidateScoped(
 }
 
 export async function revalidateJobById(id: string, previous?: { slug: string; scope: RevalidateScope } | null) {
-  revalidateScoped("job", await getJobScope(id), previous)
+  const current = await getJobScope(id)
+  revalidateScoped("job", current, previous)
+  if (previous && current) await redirectRenamedPost("job", previous.slug, current.slug)
 }
 
 export async function revalidatePrivateJobById(id: string, previous?: { slug: string; scope: RevalidateScope } | null) {
-  revalidateScoped("private-job", await getPrivateJobScope(id), previous)
+  const current = await getPrivateJobScope(id)
+  revalidateScoped("private-job", current, previous)
+  if (previous && current) await redirectRenamedPost("private-job", previous.slug, current.slug)
 }
 
 export async function getScopeFor(kind: ContentKind, id: string): Promise<RevalidateScope> {

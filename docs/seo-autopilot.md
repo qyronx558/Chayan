@@ -26,7 +26,7 @@ The scheduled run is the **"SEO autopilot" step in `private-job-feeds.yml`**. It
 | Search snippet (`meta`) | metaTitle, metaDescription, focusKeyword | Gemini, 5–8 pages per call | once earned |
 | AI answers (`answer`) | tldr, faq | Gemini | once earned |
 | Internal links (`links`) | relatedLinks (rendered after the FAQ) | none (SQL) | once earned |
-| Freshness (`freshness`) | noindex and a successor link on closed pages | none | once earned |
+| Freshness (`freshness`) | a link to the result or admit card on closed pages | none | once earned |
 | Body text (`body`) | blog content and excerpt, job summary, description | Gemini, section-level edits | **never** |
 
 Facts are never written. That covers dates, fees, vacancies, eligibility and links. Each agent may write only its own fields from `registry.ts`, and the protected-field check enforces this.

@@ -1,6 +1,7 @@
 import { loadSeoCredentials } from "./credentials"
 import { refreshTrends } from "./insights"
 import { flushIndexNow } from "./indexnow"
+import { notifyGoogleOfJobs } from "./google-indexing"
 import { syncSearchConsole } from "./gsc"
 import { sendWeeklyReport } from "./report"
 import { refreshTraffic, runSeoScan } from "./scan"
@@ -8,17 +9,17 @@ import { runVisibilityChecks } from "./visibility"
 
 /**
  * Scheduled SEO work, one entry point for the GitHub Actions script and the cron route.
- *  - "frequent" (every 6 h, inside the ingest wake window): incremental scan, traffic, IndexNow flush
+ *  - "frequent" (every 6 h, inside the ingest wake window): incremental scan, traffic, IndexNow flush, Google job notices
  *  - "daily" (once a day): full scan, traffic, Search Console, trends, AI visibility, weekly report
  * Network-heavy tasks (trends, GSC, AI engines) run before the DB writes they lead to.
  */
 
-export const SEO_TASKS = ["scan", "full-scan", "traffic", "ping", "gsc", "trends", "visibility", "report"] as const
+export const SEO_TASKS = ["scan", "full-scan", "traffic", "ping", "google", "gsc", "trends", "visibility", "report"] as const
 export type SeoTask = (typeof SEO_TASKS)[number]
 
 export const TIERS: Record<"frequent" | "daily", SeoTask[]> = {
-  frequent: ["scan", "traffic", "ping"],
-  daily: ["trends", "gsc", "visibility", "full-scan", "traffic", "ping", "report"],
+  frequent: ["scan", "traffic", "ping", "google"],
+  daily: ["trends", "gsc", "visibility", "full-scan", "traffic", "ping", "google", "report"],
 }
 
 export interface TaskOutcome {
@@ -48,6 +49,9 @@ export async function runSeoTasks(tasks: SeoTask[], opts: { maxDocs?: number; lo
           break
         case "ping":
           result = await flushIndexNow()
+          break
+        case "google":
+          result = await notifyGoogleOfJobs()
           break
         case "gsc":
           result = await syncSearchConsole()

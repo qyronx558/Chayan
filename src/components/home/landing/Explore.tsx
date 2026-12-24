@@ -16,9 +16,9 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "By sector",
     links: [
-      { label: "Central govt", href: "/category/central" },
-      { label: "State govt", href: "/category/state" },
-      { label: "Banking", href: "/category/bank" },
+      { label: "Central govt", href: "/category/central-government" },
+      { label: "State govt", href: "/category/state-government" },
+      { label: "Banking", href: "/category/banking" },
       { label: "Railway", href: "/category/railway" },
       { label: "Defence", href: "/category/defence" },
       { label: "Teaching", href: "/category/teaching" },

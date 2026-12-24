@@ -1,6 +1,7 @@
 import { cache } from "react"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
 import { AdSlot } from "@/components/ads/AdSlot"
+import { NoAds } from "@/components/ads/NoAds"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -22,6 +23,7 @@ import { getJourney } from "@/lib/doc-journey"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
 import { LiveDaysLeft } from "@/components/shared/DaysLeft"
 import { isLongClosedJob, isThinJob } from "@/lib/ingest/quality"
+import { isJobOpen } from "@/lib/jobs/open"
 
 export const revalidate = 86400
 
@@ -63,7 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       ? job.summary.length > 160 ? `${job.summary.slice(0, 157).replace(/\s+\S*$/, "")}...` : job.summary
       : `${job.title} - ${job.department.name} | ${job.totalVacancies ? `${job.totalVacancies} vacancies` : ""} | Apply before ${job.lastDate ? formatDate(job.lastDate) : "N/A"}`,
     alternates: { canonical: `${baseUrl}/apply/${job.slug}` },
-    robots: robotsFor(job.moderation, isThinJob(job) || isLongClosedJob(job)),
+    robots: robotsFor(job.moderation),
     twitter: { card: "summary_large_image", title: `${job.title} | ChayanJobs`, description: `${job.department.name} - ${job.location || "All India"} | ${job.salary || "As per norms"}` },
     openGraph: {
       title: job.title,
@@ -108,7 +110,8 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
     ],
   }
 
-  const jsonLd = {
+  // Google removes sites from job search when JobPosting data stays on closed vacancies.
+  const jobPostingLd = isJobOpen(job) && {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
@@ -131,9 +134,10 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="cj-home cj-soft text-foreground">
+      {(isThinJob(job) || isLongClosedJob(job)) && <NoAds />}
       <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
+      {jobPostingLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jobPostingLd) }} />}
 
       <BreadcrumbNav
         segments={[

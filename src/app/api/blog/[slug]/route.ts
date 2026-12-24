@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { blogPostSchema } from "@/lib/validations"
 import { isAdmin } from "@/lib/roles"
 import { revalidatePublicContent } from "@/lib/cache"
+import { redirectRenamedPost } from "@/lib/seo/renamed"
 import { Prisma } from "@prisma/client"
 import { staffAudit } from "@/lib/moderation"
 import { requireAction } from "@/lib/admin/access"
@@ -78,8 +79,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       user: session.user,
       note: `Updated "${post.title}"`,
     })
-    revalidatePublicContent("blog", existing.slug)
-    if (post.slug !== existing.slug) revalidatePublicContent("blog", post.slug)
+    revalidatePublicContent("blog", post.slug)
+    await redirectRenamedPost("blog", existing.slug, post.slug)
 
     return NextResponse.json({ success: true, data: post })
   } catch (error) {

@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client"
 import { isAdmin } from "@/lib/roles"
 import { staffAudit } from "@/lib/moderation"
 import { publicApiResponse, revalidatePublicContent } from "@/lib/cache"
+import { redirectRenamedPost } from "@/lib/seo/renamed"
 import { requireAction } from "@/lib/admin/access"
 import { normalizeOptionalId, normalizeRequiredId, normalizeOptionalText, findMissingRelation, missingRelationResponse, prismaRelationErrorResponse } from "@/lib/relations"
 import { toErrorResponse } from "@/lib/errors"
@@ -109,7 +110,7 @@ export async function PUT(
     })
 
     revalidatePublicContent("syllabus", updatedSyllabus.slug)
-    if (existing.slug !== updatedSyllabus.slug) revalidatePublicContent("syllabus", existing.slug)
+    await redirectRenamedPost("syllabus", existing.slug, updatedSyllabus.slug)
     return NextResponse.json({ success: true, data: updatedSyllabus })
   } catch (error) {
     const friendly = prismaRelationErrorResponse(error)

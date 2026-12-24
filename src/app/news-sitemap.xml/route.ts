@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma"
 import { noindexPaths } from "@/lib/seo/public"
-import { isThinJob } from "@/lib/ingest/quality"
 
 /**
  * Google News sitemap: pages published in the last 48 hours (the window Google News reads).
@@ -18,13 +17,7 @@ export async function GET() {
   let items: { path: string; title: string; at: Date }[] = []
   try {
     const [jobs, results, admits, keys, admissions, blogs, hidden] = await Promise.all([
-      prisma.job.findMany({
-        where: approved,
-        // Thin jobs carry noindex and stay out of every sitemap (same rule as sitemap.ts).
-        select: { ...sel, summary: true, totalVacancies: true, education: true, ageLimit: true, applicationFee: true, selectionProcess: true, salary: true, howToApply: true, importantDates: true, lastDate: true },
-        orderBy: { createdAt: "desc" },
-        take: 300,
-      }),
+      prisma.job.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 300 }),
       prisma.result.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 200 }),
       prisma.admitCard.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 200 }),
       prisma.answerKey.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 100 }),
@@ -34,7 +27,7 @@ export async function GET() {
     ])
     const map = (prefix: string, rows: { slug: string; title: string; createdAt: Date }[]) => rows.map((r) => ({ path: `${prefix}/${r.slug}`, title: r.title, at: r.createdAt }))
     items = [
-      ...map("/apply", jobs.filter((j) => !isThinJob(j))),
+      ...map("/apply", jobs),
       ...map("/result", results),
       ...map("/admit-card", admits),
       ...map("/answer-key", keys),

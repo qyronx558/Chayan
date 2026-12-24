@@ -10,6 +10,7 @@ beforeEach(() => {
   revalidateTag.mockReset()
 })
 
+const SITEMAPS = ["/sitemap.xml", "/news-sitemap.xml"]
 const paths = () => revalidatePath.mock.calls.map((c) => c[0])
 const tags = () => revalidateTag.mock.calls.map((c) => c[0])
 
@@ -43,6 +44,7 @@ describe("revalidatePublicContent", () => {
       "/category/ssc",
       "/jobs/state/bihar",
       "/jobs/district/bihar/patna",
+      ...SITEMAPS,
     ])
     expect(tags()).toEqual(["gov-counts"])
     expect(paths().some((p) => p.includes("["))).toBe(false)
@@ -50,7 +52,7 @@ describe("revalidatePublicContent", () => {
 
   it("revalidates results and their detail + viewer pages", () => {
     revalidatePublicContent("result", "x")
-    expect(paths()).toEqual(["/", "/results", "/result/x", "/result/x/view"])
+    expect(paths()).toEqual(["/", "/results", "/result/x", "/result/x/view", ...SITEMAPS])
   })
 
   it("revalidates private job hubs, the detail page and the company page", () => {
@@ -64,6 +66,8 @@ describe("revalidatePublicContent", () => {
       "/private-jobs/dev",
       "/private-jobs/dev/apply",
       "/companies/acme",
+      ...SITEMAPS,
+      "/sitemaps/private-jobs/sitemap/0.xml",
     ])
     expect(tags()).toEqual(["private-filters"])
   })
@@ -73,7 +77,7 @@ describe("revalidatePublicContent", () => {
     expect(paths()).toEqual(["/"])
     revalidatePath.mockReset()
     revalidatePublicContent("blog", "post")
-    expect(paths()).toEqual(["/", "/blog", "/blog/post"])
+    expect(paths()).toEqual(["/", "/blog", "/blog/post", ...SITEMAPS])
   })
 
   it("is best-effort outside a request scope", () => {

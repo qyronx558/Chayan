@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
     const [syllabusList, total] = await Promise.all([
       prisma.syllabus.findMany({
         where,
-        include: { department: true, category: true, job: true, ...CREATED_BY_SELECT },
+        include: { department: true, category: true, job: true, ...(isAdminScope ? CREATED_BY_SELECT : {}) },
         orderBy,
         skip,
         take: limit,
