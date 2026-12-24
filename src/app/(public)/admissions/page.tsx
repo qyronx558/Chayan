@@ -1,8 +1,5 @@
-import { Suspense } from "react"
 import type { Metadata } from "next"
-import { DataVersionProvider } from "@/components/providers/DataVersion"
-import { UpdateListingFallback } from "@/components/updates/UpdateListing"
-import { renderVersion } from "@/lib/data-version"
+import { ListingPage } from "@/components/listing/ListingPage"
 import { AdmissionsClient } from "./admissions-client"
 import "@/app/landing.css"
 
@@ -17,10 +14,8 @@ export const revalidate = 86400
 
 export default function AdmissionsPage() {
   return (
-    <DataVersionProvider version={renderVersion()}>
-      <Suspense fallback={<UpdateListingFallback title="Admissions" />}>
-        <AdmissionsClient />
-      </Suspense>
-    </DataVersionProvider>
+    <ListingPage kind="admissions" heading="Admissions" filters={{ sort: "latest" }}>
+      <AdmissionsClient />
+    </ListingPage>
   )
 }

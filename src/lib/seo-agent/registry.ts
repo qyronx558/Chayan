@@ -44,7 +44,7 @@ export const SEO_LAYER_FIELDS: Record<AgentId, string[]> = {
   meta: ["metaTitle", "metaDescription", "focusKeyword"],
   answer: ["tldr", "faq"],
   links: ["relatedLinks"],
-  freshness: ["noindex", "relatedLinks"],
+  freshness: ["relatedLinks"],
   body: [],
 }
 
@@ -126,16 +126,16 @@ export const AGENTS: AgentDef[] = [
   {
     id: "freshness",
     label: "Freshness keeper",
-    description: "Closed pages still in Google: hides them from search and points readers to the result or admit card that replaced them.",
+    description: "Closed pages: points readers to the result or admit card that replaced them. The page stays in search.",
     icon: "CalendarClock",
     fixes: ["expired_indexed"],
-    writes: ["noindex", "Link to the follow-up page"],
+    writes: ["Link to the follow-up page"],
     usesLlm: false,
     batchSize: 50,
     autopilotAllowed: true,
     cost: 0,
     scoreGate: "no-regress",
-    promptVersion: "freshness@1",
+    promptVersion: "freshness@2",
     defaultMode: "propose",
     types: ["JOB", "PRIVATE_JOB", "ADMISSION", "ADMIT_CARD", "ANSWER_KEY"],
   },

@@ -1,117 +1,31 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { Search, SearchX, TriangleAlert, X } from "lucide-react"
 import { InlineAds } from "@/components/ads/InlineAds"
 import { GovJobRow, type GovListJob } from "@/components/jobs/GovJobRow"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { ListMessage } from "@/components/listing/ListMessage"
 import { PrivateJobRowSkeleton } from "@/components/private/PrivateJobRow"
-import {
- useInfiniteScroll,
- appendUnique,
- PUBLIC_INFINITE_LIMIT as LIMIT,
-} from "@/hooks/useInfiniteScroll"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
+import { useInfiniteListing } from "@/hooks/useInfiniteListing"
 import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
-import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
 
 interface CategoryInfo {
  id: string
  name: string
  slug: string
- jobCount: number
 }
 
 export function CategoryClient({ category }: { category: CategoryInfo }) {
- const dataVersion = useDataVersion()
- const [jobs, setJobs] = useState<GovListJob[]>([])
+ const searchParams = useSearchParams()
  const [nowMs] = useState(() => Date.now())
- const [total, setTotal] = useState(0)
- const [hasMore, setHasMore] = useState(false)
- const [loading, setLoading] = useState(true)
- const [loadingMore, setLoadingMore] = useState(false)
- const [error, setError] = useState("")
- const [loadMoreError, setLoadMoreError] = useState("")
- const [search, setSearch] = useState("")
- const [debouncedSearch, setDebouncedSearch] = useState("")
- const pageRef = useRef(1)
- const abortRef = useRef<AbortController | null>(null)
-
- useEffect(() => {
-  const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300)
-  return () => clearTimeout(timer)
- }, [search])
-
- const fetchPage = useCallback(async (pageNum: number, replace: boolean, signal: AbortSignal) => {
-  if (replace) {
-   setLoading(true)
-   setError("")
-  } else {
-   setLoadingMore(true)
-   setLoadMoreError("")
-  }
-  try {
-   const params = new URLSearchParams()
-   params.set("categoryId", category.id)
-   if (debouncedSearch) params.set("search", debouncedSearch)
-   params.set("page", String(pageNum))
-   params.set("limit", String(LIMIT))
-
-   const res = await fetch(withDataVersion(`/api/jobs?${params}`, dataVersion), { signal })
-   const json = await res.json()
-   if (signal.aborted) return
-   if (json.success) {
-    setJobs((prev) => (replace ? json.data : appendUnique(prev, json.data)))
-    setTotal(json.pagination.total ?? 0)
-    setHasMore(pageNum < (json.pagination.totalPages ?? 1))
-    pageRef.current = pageNum
-   } else if (replace) {
-    setError(json.error || "Failed to fetch jobs")
-   } else {
-    setLoadMoreError(json.error || "Failed to load more. Please retry.")
-   }
-  } catch {
-   if (signal.aborted) return
-   if (replace) setError("Failed to fetch jobs. Please try again.")
-   else setLoadMoreError("Failed to load more. Please retry.")
-  } finally {
-   if (!signal.aborted) {
-    if (replace) setLoading(false)
-    else setLoadingMore(false)
-   }
-  }
- }, [debouncedSearch, category.id, dataVersion])
-
- useEffect(() => {
-  abortRef.current?.abort()
-  const controller = new AbortController()
-  abortRef.current = controller
-  pageRef.current = 1
-  setHasMore(false)
-  fetchPage(1, true, controller.signal)
-  return () => controller.abort()
- }, [fetchPage])
-
- const loadMore = useCallback(() => {
-  if (loading || loadingMore || !hasMore) return
-  const controller = new AbortController()
-  abortRef.current = controller
-  fetchPage(pageRef.current + 1, false, controller.signal)
- }, [loading, loadingMore, hasMore, fetchPage])
-
- const retryInitial = useCallback(() => {
-  abortRef.current?.abort()
-  const controller = new AbortController()
-  abortRef.current = controller
-  fetchPage(1, true, controller.signal)
- }, [fetchPage])
-
- const sentinelRef = useInfiniteScroll({
-  hasMore,
-  isLoading: loading || loadingMore,
-  onLoadMore: loadMore,
- })
+ const [search, setSearch] = useState(searchParams.get("search") ?? "")
+ const debouncedSearch = useDebouncedValue(search.trim(), 300)
+ const params = useMemo(() => ({ categoryId: category.id, search: debouncedSearch }), [category.id, debouncedSearch])
+ const { items: jobs, total, hasMore, loading, loadingMore, error, loadMoreError, loadMore, retry, sentinelRef } = useInfiniteListing<GovListJob>({ endpoint: "/api/jobs", params })
 
  return (
   <div className="cj-home cj-soft text-foreground">
@@ -154,9 +68,9 @@ export function CategoryClient({ category }: { category: CategoryInfo }) {
        <PrivateJobRowSkeleton key={i} />
       ))}
      </div>
-    ) : error ? (
+    ) : error && jobs.length === 0 ? (
      <ListMessage icon={TriangleAlert} title="We couldn't load the jobs" text={error}>
-      <button type="button" onClick={retryInitial} className="cj-btn cj-btn-primary">
+      <button type="button" onClick={retry} className="cj-btn cj-btn-primary">
        Try again
       </button>
      </ListMessage>

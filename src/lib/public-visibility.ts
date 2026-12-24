@@ -21,6 +21,6 @@ export function isPubliclyVisible(moderation: string | null | undefined): boolea
 }
 
 /** robots meta for detail pages: anything not approved stays out of search indexes. */
-export function robotsFor(moderation: string | null | undefined, thin = false) {
-  return moderation === "APPROVED" && !thin ? undefined : { index: false, follow: true }
+export function robotsFor(moderation: string | null | undefined) {
+  return moderation === "APPROVED" ? undefined : { index: false, follow: true }
 }

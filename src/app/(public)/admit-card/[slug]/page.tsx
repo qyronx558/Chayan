@@ -13,6 +13,7 @@ import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { HelpfulPages } from "@/components/shared/HelpfulPages"
 import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: cleanTitle(admitCard.title),
     description: `${admitCard.title} - ${admitCard.department.name}${admitCard.examDate ? ` | Exam Date: ${formatDate(admitCard.examDate)}` : ""}${admitCard.description ? ` | ${excerpt(stripTemplateText(admitCard.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/admit-card/${admitCard.slug}` },
-    robots: robotsFor(admitCard.moderation, isThinDocument(admitCard.description)),
+    robots: robotsFor(admitCard.moderation),
     twitter: { card: "summary_large_image", title: `${admitCard.title} | ChayanJobs`, description: `${admitCard.department.name}${admitCard.examDate ? ` - Exam: ${formatDate(admitCard.examDate)}` : ""}` },
   }, "ADMIT_CARD", admitCard.id)
 }
@@ -79,6 +80,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
 
   return (
     <div className="cj-home cj-soft text-foreground">
+      {isThinDocument(admitCard.description) && <NoAds />}
       <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
         <BreadcrumbNav

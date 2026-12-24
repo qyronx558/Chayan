@@ -1,8 +1,6 @@
 import "@/app/landing.css"
-import { Suspense } from "react"
 import type { Metadata } from "next"
-import { DataVersionProvider } from "@/components/providers/DataVersion"
-import { renderVersion } from "@/lib/data-version"
+import { ListingPage } from "@/components/listing/ListingPage"
 import { PrivateJobsClient } from "../private-jobs-client"
 
 export const metadata: Metadata = {
@@ -15,10 +13,8 @@ export const revalidate = 86400
 
 export default function WalkinJobsPage() {
   return (
-    <DataVersionProvider version={renderVersion()}>
-      <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading walk-in jobs</p></div>}>
-        <PrivateJobsClient preset={{ walkin: "1" }} />
-      </Suspense>
-    </DataVersionProvider>
+    <ListingPage kind="private-jobs" heading="Walk-in interviews" filters={{ walkin: "1", sort: "new" }}>
+      <PrivateJobsClient preset={{ walkin: "1" }} />
+    </ListingPage>
   )
 }

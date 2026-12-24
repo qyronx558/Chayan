@@ -176,7 +176,7 @@ export async function GET(request: NextRequest) {
     const [items, total] = await Promise.all([
       prisma.privateJob.findMany({
         where,
-        include: { company: true, ...CREATED_BY_SELECT },
+        include: { company: true, ...(isAdminScope ? CREATED_BY_SELECT : {}) },
         orderBy,
         skip,
         take: limit,

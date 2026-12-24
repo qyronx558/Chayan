@@ -1,5 +1,4 @@
 import "@/app/landing.css"
-import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
@@ -8,8 +7,7 @@ import { districtPagePath, statePagePath, STATE_TYPE_LABEL } from "@/lib/locatio
 import { getDistrictJobCounts, getStateBySlug } from "@/lib/location-pages"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { JobsClient } from "../../jobs-client"
-import { DataVersionProvider } from "@/components/providers/DataVersion"
-import { renderVersion } from "@/lib/data-version"
+import { ListingPage } from "@/components/listing/ListingPage"
 
 export const revalidate = 21600
 
@@ -53,6 +51,9 @@ export default async function StateJobsPage({ params }: Props) {
   }
   const kind = STATE_TYPE_LABEL[state.type]?.toLowerCase() ?? "state"
 
+  const heading = `Government Jobs in ${state.name}`
+  const intro = `Jobs open to candidates from ${state.name}: ${kind}-level recruitment plus central government jobs open to all of India. Choose a district for local jobs.`
+
   return (
     <div className="cj-home cj-soft text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }} />
@@ -65,17 +66,15 @@ export default async function StateJobsPage({ params }: Props) {
         />
       </div>
 
-      <DataVersionProvider version={renderVersion()}>
-        <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading jobs</p></div>}>
-          <JobsClient
-            preset={{
-              eligibleState: state.slug,
-              heading: `Government Jobs in ${state.name}`,
-              intro: `Jobs open to candidates from ${state.name}: ${kind}-level recruitment plus central government jobs open to all of India. Choose a district for local jobs.`,
-            }}
-          />
-        </Suspense>
-      </DataVersionProvider>
+      <ListingPage kind="jobs" heading={heading} intro={intro} filters={{ eligibleState: state.slug, sort: "latest" }}>
+        <JobsClient
+          preset={{
+            eligibleState: state.slug,
+            heading,
+            intro,
+          }}
+        />
+      </ListingPage>
 
       {state.districts.length > 0 && (
         <section className="cj-container pb-16" aria-labelledby="districts-heading">

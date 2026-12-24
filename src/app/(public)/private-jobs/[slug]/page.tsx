@@ -1,6 +1,7 @@
 import { cache } from "react"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
 import { AdSlot } from "@/components/ads/AdSlot"
+import { NoAds } from "@/components/ads/NoAds"
 import { SeoFaq, SeoSummary } from "@/components/seo/SeoExtras"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
@@ -14,7 +15,7 @@ import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { getBaseUrl, safeJsonLd } from "@/lib/utils"
 import "@/app/landing.css"
 import { isPubliclyVisible } from "@/lib/public-visibility"
-import { isIndexablePrivateJob } from "@/lib/private-jobs/indexing"
+import { isCopiedPrivateJob, isIndexablePrivateJob } from "@/lib/private-jobs/indexing"
 import { RelatedPrivateJobs } from "@/components/private/RelatedPrivateJobs"
 import { buildPrivateJobPostingLd } from "@/lib/private-jobs/seo"
 import { cleanJobDescription } from "@/lib/private-jobs/description"
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${job.title} - ${job.company.name}`,
     description: `Apply for ${job.title} at ${job.company.name}. ${job.location ? `Location: ${job.location}.` : ""} ${job.salary ? `Salary: ${job.salary}.` : ""}`,
     alternates: { canonical: `${baseUrl}/private-jobs/${job.slug}` },
-    // Closed, unreviewed and feed-copied postings stay out of search indexes.
+    // Closed and unreviewed postings stay out of search indexes.
     robots: isIndexablePrivateJob(job) ? undefined : { index: false, follow: true },
     twitter: { card: "summary_large_image", title: `${job.title} at ${job.company.name} | ChayanJobs`, description: `${job.company.name} - ${job.location || "India"} | ${job.salary || "As per company"}` },
     openGraph: {
@@ -104,6 +105,7 @@ export default async function PrivateJobPage({ params }: Props) {
 
   return (
     <div className="cj-home cj-soft text-foreground">
+      {isCopiedPrivateJob(job) && <NoAds />}
       <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />}
       <BreadcrumbNav

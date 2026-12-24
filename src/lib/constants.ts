@@ -77,9 +77,9 @@ export const footerLinks = [
   {
     title: "Categories",
     links: [
-      { label: "Central Govt Jobs", href: "/category/central" },
-      { label: "State Govt Jobs", href: "/category/state" },
-      { label: "Bank Jobs", href: "/category/bank" },
+      { label: "Central Govt Jobs", href: "/category/central-government" },
+      { label: "State Govt Jobs", href: "/category/state-government" },
+      { label: "Bank Jobs", href: "/category/banking" },
       { label: "Railway Jobs", href: "/category/railway" },
       { label: "Defence Jobs", href: "/category/defence" },
       { label: "Teaching Jobs", href: "/category/teaching" },
@@ -90,7 +90,7 @@ export const footerLinks = [
 export const trendingTags = [  { label: "Age Calculator", href: "/tools/age-calculator" },
   { label: "Salary Calculator", href: "/tools/salary-calculator" },
   { label: "Railway Jobs", href: "/category/railway" },
-  { label: "Bank Jobs", href: "/category/bank" },
+  { label: "Bank Jobs", href: "/category/banking" },
   { label: "SSC Exams", href: "/jobs" },
   { label: "UPSC Updates", href: "/notifications" },
   { label: "Latest Results", href: "/results" },
@@ -235,7 +235,7 @@ export const exploreFooterLinks = [
     links: [
       { label: "UPSC", href: "/jobs?search=UPSC" },
       { label: "SSC", href: "/jobs?search=SSC" },
-      { label: "Bank Jobs", href: "/category/bank" },
+      { label: "Bank Jobs", href: "/category/banking" },
       { label: "Railway Jobs", href: "/category/railway" },
       { label: "Defence Jobs", href: "/category/defence" },
       { label: "Teaching Jobs", href: "/category/teaching" },

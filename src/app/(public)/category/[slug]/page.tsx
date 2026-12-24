@@ -4,31 +4,14 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { CategoryClient } from "./category-client"
-import { DataVersionProvider } from "@/components/providers/DataVersion"
-import { renderVersion } from "@/lib/data-version"
+import { ListingPage } from "@/components/listing/ListingPage"
 
-const slugMap: Record<string, string> = {
-  central: "central-govt",
-  state: "state-govt",
-  bank: "banking",
-  railway: "railways",
-  defence: "defence",
-  teaching: "teaching",
-  police: "police",
-  engineering: "engineering",
-  medical: "medical",
-  public_sector: "public-sector",
-  judiciary: "judiciary",
-  research: "research",
-}
-
-const getCategory = cache(async (slug: string) => {
-  const dbSlug = slugMap[slug] || slug
-  return prisma.category.findUnique({
-    where: { slug: dbSlug },
-    include: { _count: { select: { job: true } } },
+const getCategory = cache((slug: string) =>
+  prisma.category.findUnique({
+    where: { slug },
+    include: { _count: { select: { job: { where: { moderation: "APPROVED" } } } } },
   })
-})
+)
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -38,7 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${category.name} Jobs`,
     description: `Browse latest ${category.name} government jobs. Find current openings, notifications, and application details for ${category.name} positions.`,
-    alternates: { canonical: `${baseUrl}/category/${slug}` },
+    alternates: { canonical: `${baseUrl}/category/${category.slug}` },
+    // Nothing to show in search until the first job arrives; then this goes away by itself.
+    ...(category._count.job === 0 ? { robots: { index: false, follow: true } } : {}),
     twitter: { card: "summary_large_image", title: `${category.name} Jobs | ChayanJobs`, description: `Browse latest ${category.name} government jobs across India.` },
   }
 }
@@ -54,9 +39,10 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const category = await getCategory(slug)
   if (!category) notFound()
 
+  const heading = `${category.name} jobs`
   return (
-    <DataVersionProvider version={renderVersion()}>
-      <CategoryClient category={{ id: category.id, name: category.name, slug: category.slug, jobCount: category._count.job }} />
-    </DataVersionProvider>
+    <ListingPage kind="jobs" heading={heading} intro={category.description ?? undefined} filters={{ categoryId: category.id }}>
+      <CategoryClient category={{ id: category.id, name: category.name, slug: category.slug }} />
+    </ListingPage>
   )
 }

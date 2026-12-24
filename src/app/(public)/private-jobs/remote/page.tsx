@@ -1,8 +1,6 @@
 import "@/app/landing.css"
-import { Suspense } from "react"
 import type { Metadata } from "next"
-import { DataVersionProvider } from "@/components/providers/DataVersion"
-import { renderVersion } from "@/lib/data-version"
+import { ListingPage } from "@/components/listing/ListingPage"
 import { PrivateJobsClient } from "../private-jobs-client"
 
 export const metadata: Metadata = {
@@ -15,10 +13,8 @@ export const revalidate = 86400
 
 export default function RemoteJobsPage() {
   return (
-    <DataVersionProvider version={renderVersion()}>
-      <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading remote jobs</p></div>}>
-        <PrivateJobsClient preset={{ remote: "REMOTE" }} />
-      </Suspense>
-    </DataVersionProvider>
+    <ListingPage kind="private-jobs" heading="Remote private jobs" filters={{ remote: "REMOTE", sort: "new" }}>
+      <PrivateJobsClient preset={{ remote: "REMOTE" }} />
+    </ListingPage>
   )
 }

@@ -27,7 +27,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
    { label: "Government jobs", href: "/jobs" },
    { label: "Private jobs", href: "/private-jobs" },
    { label: "Jobs by state", href: "/jobs/states" },
-   { label: "Bank jobs", href: "/category/bank" },
+   { label: "Bank jobs", href: "/category/banking" },
    { label: "Railway jobs", href: "/category/railway" },
    { label: "Defence jobs", href: "/category/defence" },
   ],

@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 import { scheduleSearchIndexRefresh } from "@/lib/search-index-refresh"
+import { scheduleSearchEngineNotice } from "@/lib/seo/announce"
 
 export const CACHE_POLICY = {
   gov: { sMaxAge: 21600, swr: 86400 },
@@ -67,7 +68,11 @@ const LIST_ROUTES: Record<ContentKind, string[]> = {
   featured: [],
 }
 
-const DETAIL_ROUTE: Partial<Record<ContentKind, string>> = {
+/** Search engines read these to find new pages, so they change together with the content. */
+const SITEMAPS = ["/sitemap.xml", "/news-sitemap.xml"]
+const PRIVATE_JOB_SITEMAP = "/sitemaps/private-jobs/sitemap/0.xml"
+
+export const DETAIL_ROUTE: Partial<Record<ContentKind, string>> = {
   job: "/apply",
   "private-job": "/private-jobs",
   result: "/result",
@@ -127,8 +132,13 @@ export function revalidatePublicContent(kind: ContentKind, slug?: string | null,
   if (scope.stateSlug) paths.add(`/jobs/state/${scope.stateSlug}`)
   if (scope.stateSlug && scope.districtSlug) paths.add(`/jobs/district/${scope.stateSlug}/${scope.districtSlug}`)
   if (scope.companySlug) paths.add(`/companies/${scope.companySlug}`)
+  if (kind !== "featured") for (const sitemap of SITEMAPS) paths.add(sitemap)
+  if (kind === "private-job") paths.add(PRIVATE_JOB_SITEMAP)
   for (const path of paths) safeRevalidatePath(path)
   if (kind === "job") safeRevalidateTag(CACHE_TAGS.govCounts)
   if (kind === "private-job") safeRevalidateTag(CACHE_TAGS.privateFilters)
-  if (kind !== "featured") scheduleSearchIndexRefresh()
+  if (kind !== "featured") {
+    scheduleSearchIndexRefresh()
+    scheduleSearchEngineNotice()
+  }
 }

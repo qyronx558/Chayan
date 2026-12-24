@@ -7,7 +7,7 @@ UUID idempotency key when a request times out, preventing duplicate tickets.
 
 ## Manual deployment (PowerShell)
 
-The live Vercel project is **chayan**, serving `https://www.chayanjobs.com`.
+The live Vercel project is **chayan**, serving `https://chayanjobs.com`.
 The checkout is linked to that project. The contact page now uses the homepage's
 shared green-tick logo in its header and footer.
 
@@ -52,7 +52,7 @@ in `prisma/migrations` must show as applied before deploying the new app.
 
 In **Vercel → chayan → Settings → Environment Variables → Production**, verify
 the settings listed below. Their names already exist; preserve working secrets.
-Use `https://www.chayanjobs.com` for `NEXT_PUBLIC_APP_URL`. Verify the sender
+Use `https://chayanjobs.com` for `NEXT_PUBLIC_APP_URL`. Verify the sender
 domain in Resend and confirm the receiving mailboxes in `src/lib/channels.ts`.
 
 Commit the contact code, migrations, tests and `.github/workflows/contact-delivery.yml`
@@ -70,7 +70,7 @@ npx vercel deploy --prod --yes
 ### 4. Enable and test cron
 
 In GitHub **Settings → Secrets and variables → Actions**, verify `APP_URL` is
-`https://www.chayanjobs.com` and `CRON_SECRET` matches Vercel. Both secret names
+`https://chayanjobs.com` and `CRON_SECRET` matches Vercel. Both secret names
 already exist. Scheduled retries run as the first steps of
 `private-job-feeds.yml` (every 6 hours; GitHub schedules can be delayed), so no
 separate cron spends runner minutes and Vercel is only called when a ticket is
@@ -83,7 +83,7 @@ To trigger retries manually after deployment:
 $cronSecret = Read-Host "CRON_SECRET" -AsSecureString
 $cronToken = [System.Net.NetworkCredential]::new("", $cronSecret).Password
 try {
-    Invoke-RestMethod -Uri "https://www.chayanjobs.com/api/cron/contact" `
+    Invoke-RestMethod -Uri "https://chayanjobs.com/api/cron/contact" `
         -Headers @{ Authorization = "Bearer $cronToken" }
 } finally {
     Remove-Variable cronSecret, cronToken -ErrorAction SilentlyContinue
@@ -95,7 +95,7 @@ Without the authorization header, this endpoint must return HTTP 401.
 
 ### 5. Confirm real email delivery
 
-Submit one test at `https://www.chayanjobs.com/contact`, using your configured
+Submit one test at `https://chayanjobs.com/contact`, using your configured
 sender mailbox as the form's email address. Confirm a saved reference appears,
 the team receives the notification, and the sender receives an acknowledgment.
 

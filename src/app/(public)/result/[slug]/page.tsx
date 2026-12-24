@@ -13,6 +13,7 @@ import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { HelpfulPages } from "@/components/shared/HelpfulPages"
 import { RelatedContent } from "@/components/shared/RelatedContent"
 import { isPubliclyVisible, robotsFor } from "@/lib/public-visibility"
+import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: cleanTitle(result.title),
     description: `${result.title} - ${result.department.name}${result.resultDate ? ` | Result Date: ${formatDate(result.resultDate)}` : ""}${result.description ? ` | ${excerpt(stripTemplateText(result.description), 120)}` : ""}`,
     alternates: { canonical: `${baseUrl}/result/${result.slug}` },
-    robots: robotsFor(result.moderation, isThinDocument(result.description)),
+    robots: robotsFor(result.moderation),
     twitter: { card: "summary_large_image", title: `${result.title} | ChayanJobs`, description: `${result.department.name} - ${result.resultDate ? `Result: ${formatDate(result.resultDate)}` : ""}` },
   }, "RESULT", result.id)
 }
@@ -88,6 +89,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
 
   return (
     <div className="cj-home cj-soft text-foreground">
+      {isThinDocument(result.description) && <NoAds />}
       <div className="cj-container !max-w-6xl pb-16 pt-5 sm:pt-8">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadCrumbLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />

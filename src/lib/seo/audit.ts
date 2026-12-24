@@ -63,7 +63,7 @@ export function auditDoc(doc: SeoDoc, now: Date = new Date()): AuditResult {
   if (doc.autoDescription && descLen) add("desc_auto", "info", "seo", "Meta description is auto-generated. Write one or enable a template.")
 
   const words = wordCount(doc.body)
-  if (doc.thin) add("thin_content", "critical", "seo", "Thin page: too few facts, so it is noindexed and left out of the sitemap.")
+  if (doc.thin) add("thin_content", "critical", "seo", "Thin page: too few facts, so Google may choose not to index it. Add details from the official notice.")
   else if (doc.type !== "JOB") {
     // Gov jobs are judged by their facts (isThinJob above); documents are short by nature.
     const [min, severity] = MIN_WORDS[doc.type]
@@ -85,7 +85,7 @@ export function auditDoc(doc: SeoDoc, now: Date = new Date()): AuditResult {
   // ── Freshness ──
   if (doc.closesAt && doc.closesAt.getTime() < now.getTime() && doc.live && !doc.noindex) {
     const days = Math.floor((now.getTime() - doc.closesAt.getTime()) / DAY)
-    add("expired_indexed", days > 7 ? "warning" : "info", "freshness", `Closed ${days} day(s) ago but still indexable. Redirect, update or noindex it.`)
+    add("expired_indexed", days > 7 ? "warning" : "info", "freshness", `Closed ${days} day(s) ago. Link it to the result or admit card, or update it.`)
   }
   const ageDays = (now.getTime() - doc.updatedAt.getTime()) / DAY
   if (TIME_SENSITIVE.has(doc.type) && doc.live && ageDays > 45 && !(doc.closesAt && doc.closesAt < now)) {

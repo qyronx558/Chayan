@@ -1,8 +1,6 @@
 import "@/app/landing.css"
-import { Suspense } from "react"
 import type { Metadata } from "next"
-import { DataVersionProvider } from "@/components/providers/DataVersion"
-import { renderVersion } from "@/lib/data-version"
+import { ListingPage } from "@/components/listing/ListingPage"
 import { JobsClient } from "./jobs-client"
 
 export const metadata: Metadata = {
@@ -16,10 +14,8 @@ export const revalidate = 86400
 
 export default function JobsPage() {
   return (
-    <DataVersionProvider version={renderVersion()}>
-      <Suspense fallback={<div className="cj-home"><p className="cj-container py-10 text-muted-foreground">Loading jobs</p></div>}>
-        <JobsClient />
-      </Suspense>
-    </DataVersionProvider>
+    <ListingPage kind="jobs" heading="Government jobs" intro="Central, state and district vacancies in one list." filters={{ sort: "latest" }}>
+      <JobsClient />
+    </ListingPage>
   )
 }

@@ -5,10 +5,9 @@ import { ZERO_USAGE } from "../types"
 import type { AgentRunner } from "./common"
 
 /**
- * Freshness keeper: no LLM. A closed page still in Google is hidden from search
- * (noindex) and, when the job has moved on, points readers to the page they need now
- * (its result, else its admit card) at the top of the related links. The page itself
- * stays online for anyone who has it bookmarked.
+ * Freshness keeper: no LLM. When a closed job has moved on, it points readers to the page they
+ * need now (its result, else its admit card) at the top of the related links. The closed page
+ * stays in search, because people still look it up.
  */
 
 export async function loadSuccessors(pages: { entityType: SeoEntityType; entityId: string }[]): Promise<Map<string, { path: string; title: string }>> {
@@ -36,13 +35,12 @@ export const runFreshness: AgentRunner = async (pages) =>
     const base = {
       taskId: p.taskId,
       usage: ZERO_USAGE,
-      before: { seo: { noindex: p.overrides.noindex, relatedLinks: was.length ? was : null }, view: { status: p.overrides.noindex ? "Hidden from search" : "In search, but closed", relatedLinks: was.map((l) => l.title).join("\n") } },
+      before: { seo: { relatedLinks: was.length ? was : null }, view: { relatedLinks: was.map((l) => l.title).join("\n") } },
     }
     const closed = p.doc.closesAt && p.doc.closesAt.getTime() < Date.now()
-    if (!closed || p.overrides.noindex) return { ...base, change: {}, skip: "Page is open again or already hidden" }
-    // Fresh closures keep their traffic for a week: people look up "last date" right after it passes.
-    if ((Date.now() - p.doc.closesAt!.getTime()) / 86_400_000 < 7) return { ...base, change: {}, skip: "Closed less than a week ago" }
+    if (!closed) return { ...base, change: {}, skip: "Page is open again" }
     const next = p.successor
-    const links = next ? [next, ...was.filter((l) => l.path !== next.path)].slice(0, 6) : null
-    return { ...base, change: { seo: { noindex: true, ...(links ? { relatedLinks: links } : {}) } } }
+    if (!next) return { ...base, change: {}, skip: "No result or admit card to point to yet" }
+    if (was[0]?.path === next.path) return { ...base, change: {}, skip: "Already points to the follow-up page" }
+    return { ...base, change: { seo: { relatedLinks: [next, ...was.filter((l) => l.path !== next.path)].slice(0, 6) } } }
   })
