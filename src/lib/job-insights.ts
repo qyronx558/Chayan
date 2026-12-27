@@ -1,4 +1,5 @@
 import { stripHtmlToText } from "@/lib/blog-prose"
+import { endOfIndianDay, parseIndianDate } from "@/lib/dates"
 import { formatDate } from "@/lib/utils"
 
 /** Split plain or newline text into clean steps. Shared so parsing never invents data. */
@@ -148,9 +149,9 @@ export function buildTimeline(
   const stages: TimelineStage[] = []
   const push = (key: string, label: string, date: string | null | undefined, isLast = false) => {
     if (!date) return
-    const t = new Date(date).getTime()
-    if (!isFinite(t)) return
-    stages.push({ key, label, date, done: t < nowMs, isLast })
+    const iso = parseIndianDate(date)
+    if (!iso) return
+    stages.push({ key, label, date: iso, done: Date.parse(iso) < nowMs, isLast })
   }
 
   // Prefer explicit importantDates entries when present (they are the source of truth)
@@ -158,13 +159,13 @@ export function buildTimeline(
     const entries = Object.entries(importantDates).slice(0, 6)
     for (const [label, date] of entries) {
       if (!date) continue
-      const t = new Date(date).getTime()
-      if (!isFinite(t)) continue
+      const iso = parseIndianDate(date)
+      if (!iso) continue
       stages.push({
         key: label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         label,
-        date,
-        done: t < nowMs,
+        date: iso,
+        done: Date.parse(iso) < nowMs,
       })
     }
     if (stages.length > 0) {
@@ -246,7 +247,7 @@ export function getDeadline(
   status: string | null | undefined,
   nowMs = Date.now(),
 ): Deadline {
-  const last = lastDate ? new Date(lastDate).getTime() : NaN
+  const last = lastDate ? endOfIndianDay(new Date(lastDate)).getTime() : NaN
   const start = startDate ? new Date(startDate).getTime() : NaN
   const hasLast = isFinite(last)
   const progress = windowProgress(startDate, lastDate, nowMs)
@@ -264,8 +265,8 @@ export function getDeadline(
   }
   if (!hasLast) return { state: "none", daysLeft: null, label: "Applications open", progress }
 
-  const daysLeft = Math.ceil((last - nowMs) / 86400000)
-  const label = daysLeft <= 1 ? "Closes today" : `${daysLeft} days left`
+  const daysLeft = Math.floor((last - nowMs) / 86400000)
+  const label = daysLeft === 0 ? "Closes today" : daysLeft === 1 ? "Closes tomorrow" : `${daysLeft} days left`
   return { state: daysLeft <= 7 ? "urgent" : "open", daysLeft, label, progress }
 }
 
@@ -278,6 +279,15 @@ export interface DateRow {
   key: boolean
 }
 
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/
+const PRINTED_DATE = /^\d{1,2}(st|nd|rd|th)?[\s./-]+(\d{1,2}|[a-z]{3,9})\.?,?[\s./-]+\d{2,4}$/i
+
+/** False when the text also carries a time or a second date, which a reformatted date would hide. */
+function isOnlyDate(raw: string): boolean {
+  const text = raw.trim()
+  return ISO_TIMESTAMP.test(text) || PRINTED_DATE.test(text)
+}
+
 /** Rows for the dates section: stored importantDates, plus start/last date if not already listed. */
 export function buildDateRows(
   importantDates: Record<string, string> | null | undefined,
@@ -287,9 +297,13 @@ export function buildDateRows(
   const rows: DateRow[] = []
   const add = (label: string, raw: string | null | undefined) => {
     if (!raw || typeof raw !== "string" || !raw.trim()) return
-    const t = new Date(raw).getTime()
-    const ok = isFinite(t)
-    rows.push({ label, value: ok ? formatDate(raw) : raw.trim(), ms: ok ? t : null, key: /last|clos|end/i.test(label) })
+    const iso = parseIndianDate(raw)
+    rows.push({
+      label,
+      value: iso && isOnlyDate(raw) ? formatDate(iso) : raw.trim(),
+      ms: iso ? Date.parse(iso) : null,
+      key: /last|clos|end/i.test(label),
+    })
   }
   if (importantDates && typeof importantDates === "object") {
     for (const [label, raw] of Object.entries(importantDates)) add(label, raw)

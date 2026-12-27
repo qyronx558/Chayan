@@ -17,11 +17,11 @@ The weekly email goes out from the live site, which has `RESEND_API_KEY`. The Gi
 
 ## What runs when (and what it costs)
 
-Scheduled work is the **"SEO scan" step at the end of `private-job-feeds.yml`**. It uses the same runner in the same Neon wake window, so it adds no extra compute wake-ups. `scripts/seo/run.ts --tier auto` picks the tier:
+Scheduled work is the **"SEO scan" task at the end of the newsroom main shift** (`scripts/agents/seo-steps.ts`). It uses the same Neon wake window, so it adds no extra compute wake-ups. `scripts/seo/run.ts --tier auto` picks the tier:
 
 | Tier | When | Tasks |
 |---|---|---|
-| frequent | every 6-hourly run | incremental scan (only rows changed since the last scan), traffic snapshot, IndexNow ping for changed URLs |
+| frequent | a run within 20 h of the last daily one | incremental scan (only rows changed since the last scan), traffic snapshot, IndexNow ping for changed URLs |
 | daily | first run after 20 h | Google Trends, Search Console sync, AI visibility (`visibilityPerRun` keywords, default 5), full scan, traffic, ping, weekly report (sends once per 7 days) |
 
 Cost controls:

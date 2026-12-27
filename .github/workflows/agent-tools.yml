@@ -1,0 +1,84 @@
+name: agent-tools
+
+# Tools for the content agents, started by hand. The same work runs every day in the newsroom main shift.
+#
+#   clean-up            repairs Apply links and unpublishes wrong posts ("dry run" only lists them)
+#   list-runs           shows the last agent runs and their ids
+#   undo-run            brings back everything one run changed (needs run_id)
+#   undo-action         brings back one change (needs run_id = the action id)
+#   research-dates      fills the expected-date pages (/exams)
+#   find-sources        looks for official notice boards that are not watched yet
+#
+# Automation environment secrets: DATABASE_URL, CLAUDE_CODE_OAUTH_TOKEN. Repository secrets: APP_URL, CRON_SECRET.
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [clean-up, list-runs, undo-run, undo-action, research-dates, find-sources]
+        default: list-runs
+      dry_run:
+        description: "Only show what would change (clean-up, research-dates, find-sources)"
+        type: boolean
+        default: true
+      run_id:
+        description: "Run id or action id to undo"
+        type: string
+        required: false
+      limit:
+        description: "Posts to check, or exams to research"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-tools
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.repository == 'qyronx558/Chayan'
+    runs-on: ubuntu-latest
+    environment: Automation
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      - uses: ./.github/actions/claude-code
+
+      - name: Run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          INGEST_PUBLIC_URL: ${{ secrets.APP_URL }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TASK: ${{ inputs.task }}
+          RUN_ID: ${{ inputs.run_id }}
+          LIMIT: ${{ inputs.limit }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL is not set for the Automation environment."
+            exit 1
+          fi
+          case "$TASK" in
+            clean-up)       npx tsx scripts/agents/janitor.ts $DRY_RUN "--judge=${LIMIT:-200}" ;;
+            list-runs)      npx tsx scripts/agents/undo.ts --list ;;
+            undo-run)       test -n "$RUN_ID" && npx tsx scripts/agents/undo.ts "--run=$RUN_ID" ;;
+            undo-action)    test -n "$RUN_ID" && npx tsx scripts/agents/undo.ts "--action=$RUN_ID" ;;
+            research-dates) npx tsx scripts/agents/research-dates.ts $DRY_RUN "--limit=${LIMIT:-10}" ;;
+            find-sources)   npx tsx scripts/agents/scout.ts $DRY_RUN ;;
+          esac

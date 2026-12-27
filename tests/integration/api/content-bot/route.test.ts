@@ -6,6 +6,7 @@ const { auth, prismaMock, writeAuditLog } = vi.hoisted(() => ({
   prismaMock: {
     ingestSettings: { findUnique: vi.fn(), upsert: vi.fn() },
     ingestSource: { findMany: vi.fn(), create: vi.fn(), upsert: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    sourceHealth: { findMany: vi.fn() },
     ingestItem: { groupBy: vi.fn(), count: vi.fn(), findMany: vi.fn() },
     crawlerRun: { findMany: vi.fn() },
     state: { findUnique: vi.fn() },
@@ -41,6 +42,7 @@ const mpsc = { name: "Maharashtra PSC", level: "STATE", url: "https://mpsc.gov.i
 
 beforeEach(() => {
   vi.clearAllMocks()
+  prismaMock.sourceHealth.findMany.mockResolvedValue([])
   vi.unstubAllEnvs()
   auth.mockResolvedValue(superAdmin)
   prismaMock.ingestSettings.findUnique.mockResolvedValue(null)

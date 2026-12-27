@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { publishedFrom } from "../../../scripts/ingest/run"
+import { publishedFrom } from "../../../scripts/ingest/notices"
 import { wantsDirect } from "../../../scripts/ingest/transport"
 import { groupPublished, revalidateSite } from "../../../scripts/ingest/site"
 import type { IngestPost } from "@/lib/ingest/schema"
@@ -39,12 +39,29 @@ describe("published posts", () => {
 })
 
 describe("revalidateSite", () => {
+  it("tries again when the site fails, so no old page stays stored", async () => {
+    vi.useFakeTimers()
+    let refreshes = 0
+    const fetchFn = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      if (init?.method === "HEAD") return { url: "https://site.test/" } as Response
+      refreshes++
+      return { ok: refreshes === 2, status: refreshes === 2 ? 200 : 503 } as Response
+    }) as unknown as typeof fetch
+    const log = vi.fn()
+    const done = revalidateSite([{ kind: "job", slugs: ["a"] }], log, { APP_URL: "https://site.test", CRON_SECRET: "s" }, fetchFn)
+    await vi.runAllTimersAsync()
+    await done
+    vi.useRealTimers()
+    expect(refreshes).toBe(2)
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("HTTP 200"))
+  })
+
   it("calls the site once per kind, after following its redirect", async () => {
     const calls: { url: string; body?: string }[] = []
     const fetchFn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       calls.push({ url: String(url), body: init?.body as string | undefined })
       if (init?.method === "HEAD") return { url: "https://www.site.test/" } as Response
-      return { status: 200 } as Response
+      return { ok: true, status: 200 } as Response
     }) as unknown as typeof fetch
     await revalidateSite(
       [

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"
-import { revalidatePublicContent } from "@/lib/cache"
+import { expireJobs } from "@/lib/jobs/lifecycle"
+import { revalidateSlugs } from "@/lib/revalidate-content"
 import { requireSecret } from "@/lib/ingest/auth"
 import { todayIST } from "@/lib/ingest/normalize"
 import { expirePrivateJobs } from "@/lib/private-jobs/lifecycle"
@@ -16,17 +16,14 @@ export async function GET(request: NextRequest) {
   if (denied) return denied
   // lastDate is stored as a calendar day; anything before today (IST) is closed.
   const cutoff = new Date(`${todayIST()}T00:00:00.000Z`)
-  const { count } = await prisma.job.updateMany({
-    where: { status: { not: "EXPIRED" }, lastDate: { lt: cutoff } },
-    data: { status: "EXPIRED" },
-  })
+  const expired = await expireJobs(cutoff)
   // Private jobs: past last date, or past the hard expiry of feed postings.
   const privateExpired = await expirePrivateJobs(cutoff)
   try {
-    if (count > 0) revalidatePublicContent("job")
-    if (privateExpired > 0) revalidatePublicContent("private-job")
+    if (expired.length) await revalidateSlugs("job", expired)
+    if (privateExpired.length) await revalidateSlugs("private-job", privateExpired)
   } catch (error) {
-    console.error("[api/cron/expire-jobs] revalidatePublicContent failed:", error)
+    console.error("[api/cron/expire-jobs] revalidateSlugs failed:", error)
   }
-  return NextResponse.json({ success: true, expired: count, privateExpired })
+  return NextResponse.json({ success: true, expired: expired.length, privateExpired: privateExpired.length })
 }

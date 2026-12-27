@@ -41,9 +41,10 @@ Each sync has safety brakes:
 haven't synced in 6 hours, oldest first, within a 45 s budget. Each call continues where the
 last one stopped, so you can add any number of boards.
 
-- **Recommended:** add a cron-job.org job every 30 minutes, then set the
-  `INGEST_EXTERNAL_SCHEDULER=true` repository variable.
-- **Backup:** `.github/workflows/private-job-feeds.yml` runs hourly.
+The schedule is the newsroom's: the main and evening shifts sync the feeds from the PC in India
+([newsroom-schedule.md](newsroom-schedule.md)). At most `FEEDS_DAILY_NEW_CAP` new jobs a day are added
+(100 when it is not set), India feeds first. **Backup:** start `private-job-feeds.yml` by hand.
+Don't let an external timer call this route: every call wakes the database and Vercel.
 
 ## Expiry
 
@@ -95,15 +96,13 @@ Admin → Job feeds → Sources → *Catalog* adds verified boards of well-known
 
 ## Scheduling for freshness
 
-Call `GET /api/cron/private-feeds` (Bearer `CRON_SECRET`) every **30 minutes** (cron-job.org). Each call syncs the sources
-whose last run is older than the configured interval, oldest first, in a 45 s budget. The GitHub workflow
-`private-job-feeds.yml` is an hourly backup.
+Two shifts a day sync the sources whose last run is older than the configured interval, oldest first.
 
 ## Deploy checklist
 
 1. `prisma migrate deploy` (migrations `20261116000000_private_jobs_scale` and `20261116000001_private_job_ai_feeds`).
 2. Set `GEMINI_API_KEY` and `CRON_SECRET` in the site environment.
-3. Add the cron-job.org call above; open Admin → Job feeds → Settings to confirm both show green.
+3. Open Admin → Job feeds → Settings to confirm both show green.
 
 ## Company logos (automatic)
 

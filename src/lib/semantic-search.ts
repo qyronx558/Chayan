@@ -10,7 +10,7 @@ import { SEARCH_KINDS, type SearchKind, type SearchSort } from "@/lib/search-typ
 
 const TIMEOUT_MS = 1_500
 const PAUSE_AFTER_FAILURE_MS = 30_000
-const RELATED_CACHE_SECONDS = 86_400
+const RELATED_CACHE_SECONDS = 2_592_000
 
 export interface SemanticQuery {
   q: string

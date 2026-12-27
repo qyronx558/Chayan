@@ -1,12 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { ArrowRight, ArrowUpRight, FileText, Flag, ListChecks, ShieldCheck } from "lucide-react"
+import { ArrowUpRight, FileText, Flag, ListChecks, ShieldCheck } from "lucide-react"
 import { cn, formatCompact, formatDate } from "@/lib/utils"
 import type { Deadline } from "@/lib/job-insights"
+import type { ApplyAction } from "@/lib/links/apply-action"
 import { AdSlot } from "@/components/ads/AdSlot"
 import { ApplicationTracker } from "@/components/jobs/ApplicationTracker"
+import { ApplyButton } from "@/components/jobs/ApplyButton"
 import { BeforeYouApply } from "@/components/jobs/BeforeYouApply"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
@@ -20,7 +21,7 @@ interface Props {
   department: string
   officialNotification: string | null
   officialWebsite: string | null
-  canApply: boolean
+  applyAction: ApplyAction | null
   deadline: Deadline
   lastDate: string | null
   updatedAt: string | null
@@ -88,11 +89,7 @@ export function JobApplyRail(p: Props) {
         </div>
 
         <div className="space-y-2">
-          {p.canApply && !closed && (
-            <Link href={`/apply/${p.slug}/start`} target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-primary w-full">
-              Apply now <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
+          {p.applyAction && <ApplyButton action={p.applyAction} slug={p.slug} title={p.title} opensLabel={deadline.label} className="w-full" />}
           {p.officialNotification && (
             <SmartExternalLink href={p.officialNotification} linkTitle={`${p.title} - official notification`} className="cj-btn cj-btn-outline w-full">
               <FileText className="h-4 w-4" aria-hidden /> Official notification

@@ -17,7 +17,7 @@ import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getSyllabus = cache((slug: string) => prisma.syllabus.findUnique({ where: { slug }, include: { department: true, category: true, job: true } }))
 
@@ -113,6 +113,8 @@ export default async function SyllabusDetailPage({ params }: { params: Promise<{
           viewerHref={`/syllabus/${syllabus.slug}/view`}
           bookmarkSyllabusId={syllabus.id}
           publishedAt={syllabus.createdAt.toISOString()}
+          officialLinks={syllabus.officialLinks}
+          builtAt={new Date().getTime()}
           relatedTitle="Related Syllabus"
           relatedItems={relatedSyllabus.map((rs) => ({
             href: `/syllabus/${rs.slug}`,

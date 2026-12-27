@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto"
+import { parseIndianDate } from "@/lib/dates"
+
+export { parseIndianDate }
 
 /** Hex sha256 of a string. */
 export function sha256(input: string): string {
@@ -33,38 +36,6 @@ export function normalizeUrl(raw: string, base?: string): string | null {
 export function urlHash(url: string): string {
   const n = normalizeUrl(url) ?? url
   return sha256(n.replace(/^https?:\/\/(www\.)?/i, ""))
-}
-
-const MONTHS: Record<string, number> = {
-  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5,
-  jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
-  oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
-}
-
-function iso(y: number, m: number, d: number): string | null {
-  if (y < 100) y += 2000
-  if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null
-  const dt = new Date(Date.UTC(y, m - 1, d))
-  if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null // 31/02 etc.
-  return dt.toISOString().slice(0, 10)
-}
-
-/**
- * Parses the date formats used on Indian government sites into YYYY-MM-DD.
- * Numeric dates are always day-first (dd/mm/yyyy), never US month-first.
- */
-export function parseIndianDate(raw: string | null | undefined): string | null {
-  if (!raw) return null
-  const s = raw.trim().replace(/(\d)(st|nd|rd|th)\b/gi, "$1")
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/)
-  if (m) return iso(+m[1], +m[2], +m[3])
-  m = s.match(/(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{2,4})/)
-  if (m) return iso(+m[3], +m[2], +m[1])
-  m = s.match(/(\d{1,2})[\s-]+([A-Za-z]{3,9})\.?,?[\s-]+(\d{4})/)
-  if (m && MONTHS[m[2].toLowerCase()]) return iso(+m[3], MONTHS[m[2].toLowerCase()], +m[1])
-  m = s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/)
-  if (m && MONTHS[m[1].toLowerCase()]) return iso(+m[3], MONTHS[m[1].toLowerCase()], +m[2])
-  return null
 }
 
 /** Today's date in India (YYYY-MM-DD) - deadlines are IST calendar days. */
@@ -132,13 +103,21 @@ export function cleanText(s: string | null | undefined): string {
 
 const DATE_LIKE = /\b\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4}\b|\b\d{1,2}(?:st|nd|rd|th)?[\s-]+[A-Za-z]{3,9}\.?,?[\s-]+\d{4}\b/g
 
+const YEAR = /(?<!\d)20[0-3]\d(?!\d)/g
+
+/** Only years before last year are printed, as in "/2014/05/result.pdf". */
+function isArchiveYear(text: string, today: string): boolean {
+  const years = (text.match(YEAR) ?? []).map(Number)
+  return years.length > 0 && Math.max(...years) < Number(today.slice(0, 4)) - 1
+}
+
 /**
  * Old archive entries must not be re-published as "new" (stale content is a
  * poor reader experience and a scaled-content signal). An item is stale when its
  * end date has passed, or when every date printed with it is older than maxAgeDays.
  */
 export function isStaleListing(
-  item: { title: string; description?: string; startDate?: string; endDate?: string },
+  item: { title: string; description?: string; startDate?: string; endDate?: string; url?: string },
   today: string,
   maxAgeDays = 45,
 ): boolean {
@@ -147,7 +126,7 @@ export function isStaleListing(
   const found = [item.startDate ?? "", ...`${item.title} ${item.description ?? ""}`.match(DATE_LIKE) ?? []]
     .map((d) => parseIndianDate(d))
     .filter((d): d is string => Boolean(d))
-  if (!found.length) return false
+  if (!found.length) return isArchiveYear(`${item.title} ${item.url ?? ""}`, today)
   const newest = found.sort().at(-1)!
   const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - maxAgeDays * 86400_000).toISOString().slice(0, 10)
   return newest < cutoff

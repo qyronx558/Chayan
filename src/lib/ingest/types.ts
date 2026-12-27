@@ -28,8 +28,8 @@ export interface SourceDef {
   include?: string
   /** Hosts that official links for this source may point to (in addition to *.gov.in / *.nic.in). */
   allowHosts?: string[]
-  /** Cadence bucket used by the scheduler. */
-  schedule?: "frequent" | "daily"
+  /** "busy" boards are also checked by the half-hourly "due" run. */
+  schedule?: "busy" | "frequent" | "daily"
   disabled?: boolean
 }
 

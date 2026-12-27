@@ -13,10 +13,10 @@ export function expiredPrivateJobsWhere(today: Date, now: Date): Prisma.PrivateJ
   }
 }
 
-export async function expirePrivateJobs(today: Date, now = new Date()): Promise<number> {
-  const { count } = await prisma.privateJob.updateMany({
-    where: expiredPrivateJobsWhere(today, now),
-    data: { status: "EXPIRED", closedAt: now },
-  })
-  return count
+export async function expirePrivateJobs(today: Date, now = new Date()): Promise<string[]> {
+  const closing = await prisma.privateJob.findMany({ where: expiredPrivateJobsWhere(today, now), select: { id: true, slug: true } })
+  if (closing.length) {
+    await prisma.privateJob.updateMany({ where: { id: { in: closing.map((job) => job.id) } }, data: { status: "EXPIRED", closedAt: now } })
+  }
+  return closing.map((job) => job.slug)
 }

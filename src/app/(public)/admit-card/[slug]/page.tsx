@@ -17,7 +17,7 @@ import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getAdmitCard = cache((slug: string) => prisma.admitCard.findUnique({ where: { slug }, include: { department: true, category: true, job: true } }))
 
@@ -117,6 +117,8 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
           primaryDateLabel="Exam date"
           primaryDateMode="countdown"
           publishedAt={admitCard.createdAt.toISOString()}
+          officialLinks={admitCard.officialLinks}
+          builtAt={new Date().getTime()}
           relatedTitle="Related Admit Cards"
           relatedItems={relatedCards.map((rc) => ({
             href: `/admit-card/${rc.slug}`,

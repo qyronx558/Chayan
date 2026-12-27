@@ -1,0 +1,19 @@
+name: Install Claude Code
+description: Installs a fixed version of Claude Code outside the project and sets CLAUDE_BIN to it.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: 2.1.358
+      run: |
+        folder="$RUNNER_TEMP/claude-code-$VERSION"
+        package="$folder/node_modules/@anthropic-ai/claude-code"
+        npm install --prefix "$folder" --no-audit --no-fund "@anthropic-ai/claude-code@$VERSION"
+        # Newer npm versions skip install scripts, and this one puts the program in place.
+        node "$package/install.cjs"
+        bin="$package/bin/claude.exe"
+        if command -v cygpath > /dev/null; then bin=$(cygpath -m "$bin"); fi
+        "$bin" --version
+        echo "CLAUDE_BIN=$bin" >> "$GITHUB_ENV"

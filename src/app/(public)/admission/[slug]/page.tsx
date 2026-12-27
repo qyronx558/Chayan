@@ -16,7 +16,7 @@ import { NoAds } from "@/components/ads/NoAds"
 import { isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getAdmission = cache((slug: string) => prisma.admission.findUnique({ where: { slug }, include: { department: true, category: true } }))
 
@@ -114,6 +114,8 @@ export default async function AdmissionDetailPage({ params }: { params: Promise<
           primaryDateMode="countdown"
           windowStart={admission.startDate ? admission.startDate.toISOString() : null}
           publishedAt={admission.createdAt.toISOString()}
+          officialLinks={admission.officialLinks}
+          builtAt={new Date().getTime()}
           relatedTitle="Related Admissions"
           relatedItems={relatedAdmissions.map((ra) => ({
             href: `/admission/${ra.slug}`,

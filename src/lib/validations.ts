@@ -70,6 +70,8 @@ export const jobSchema = z.object({
   officialNotification: z.string().nullable().optional(),
   officialWebsite: z.string().nullable().optional(),
   applyLink: z.string().nullable().optional(),
+  applyMode: z.enum(["ONLINE", "OFFLINE", "EMAIL", "WALK_IN"]).nullable().optional(),
+  applicationEmail: z.email().nullable().optional(),
   status: z.enum(["ACTIVE", "EXPIRED", "UPCOMING"]).default("ACTIVE"),
   experience: z.string().nullable().optional(),
   summary: z.string().max(2000, "Overview is too long").nullable().optional(),

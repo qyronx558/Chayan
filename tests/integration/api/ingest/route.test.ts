@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { urlHash } from "@/lib/ingest/normalize"
 import { NOTICE_TEXT, extraction } from "../../../unit/lib/ingest/fixtures"
 
-const { prismaMock, importContent, revalidatePublicContent, revalidateJobsByIds, writeAuditLog } = vi.hoisted(() => ({
+const { prismaMock, importContent, revalidatePublicContent, revalidateJobsByIds, revalidateSlugs, writeAuditLog } = vi.hoisted(() => ({
   prismaMock: {
     user: { upsert: vi.fn() },
     category: { findMany: vi.fn() },
@@ -12,17 +12,21 @@ const { prismaMock, importContent, revalidatePublicContent, revalidateJobsByIds,
     ingestSettings: { findUnique: vi.fn() },
     crawlerRun: { create: vi.fn() },
     job: { findMany: vi.fn(), updateMany: vi.fn() },
-    privateJob: { updateMany: vi.fn() },
+    privateJob: { findMany: vi.fn(), updateMany: vi.fn() },
+    agentAction: { create: vi.fn() },
+    followUpWatch: { createMany: vi.fn() },
+    examEvent: { findMany: vi.fn().mockResolvedValue([]) },
     result: { findMany: vi.fn() },
   },
   importContent: vi.fn(),
+  revalidateSlugs: vi.fn(),
   revalidatePublicContent: vi.fn(),
   revalidateJobsByIds: vi.fn(),
   writeAuditLog: vi.fn(),
 }))
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
 vi.mock("@/lib/cache", () => ({ revalidatePublicContent }))
-vi.mock("@/lib/revalidate-content", () => ({ revalidateJobsByIds }))
+vi.mock("@/lib/revalidate-content", () => ({ revalidateJobsByIds, revalidateSlugs }))
 vi.mock("@/lib/moderation", () => ({ writeAuditLog }))
 vi.mock("@/lib/bulk-upload/import", () => ({
   importContent,
@@ -166,10 +170,10 @@ describe("POST /api/cron/ingest", () => {
     expect(importContent).not.toHaveBeenCalled()
   })
 
-  it("auto-approves clean posts only when enabled, within the daily cap", async () => {
+  it("auto-approves clean, confirmed posts only when enabled, within the daily cap", async () => {
     vi.stubEnv("INGEST_AUTO_APPROVE", "true")
     vi.stubEnv("INGEST_AUTO_APPROVE_DAILY_CAP", "1")
-    const items = [post({ sourceUrl: "https://a.gov.in/1.pdf" }), post({ sourceUrl: "https://a.gov.in/2.pdf" }, extraction({ title: "District Health Society Patna ANM Recruitment 2026", advertisementNo: null }))]
+    const items = [post({ confirmed: true, sourceUrl: "https://a.gov.in/1.pdf" }), post({ confirmed: true, sourceUrl: "https://a.gov.in/2.pdf" }, extraction({ title: "District Health Society Patna ANM Recruitment 2026", advertisementNo: null }))]
     const { results } = await (await INGEST(req("/api/cron/ingest", { items }))).json()
     expect(results.map((r: { moderation: string }) => r.moderation)).toEqual(["APPROVED", "PENDING"])
     expect(revalidateJobsByIds).toHaveBeenCalledTimes(1)
@@ -240,16 +244,17 @@ describe("helper routes", () => {
   })
 
   it("/expire-jobs uses CRON_SECRET and expires by IST calendar day", async () => {
-    prismaMock.job.updateMany.mockResolvedValue({ count: 4 })
-    prismaMock.privateJob.updateMany.mockResolvedValue({ count: 2 })
+    prismaMock.job.findMany.mockResolvedValue([{ id: "j1", slug: "clerk" }, { id: "j2", slug: "nurse" }])
+    prismaMock.privateJob.findMany.mockResolvedValue([{ id: "p1", slug: "driver" }])
     expect((await EXPIRE(req("/api/cron/expire-jobs", undefined, SECRET, "GET"))).status).toBe(401)
     const json = await (await EXPIRE(req("/api/cron/expire-jobs", undefined, "cron-secret", "GET"))).json()
-    expect(json).toEqual({ success: true, expired: 4, privateExpired: 2 })
-    expect(prismaMock.job.updateMany.mock.calls[0][0].where).toEqual({ status: { not: "EXPIRED" }, lastDate: { lt: new Date("2026-11-14T00:00:00.000Z") } })
-    expect(revalidatePublicContent).toHaveBeenCalledWith("job")
-    const privateWhere = prismaMock.privateJob.updateMany.mock.calls[0][0].where
+    expect(json).toEqual({ success: true, expired: 2, privateExpired: 1 })
+    expect(prismaMock.job.findMany.mock.calls[0][0].where).toEqual({ status: { not: "EXPIRED" }, lastDate: { lt: new Date("2026-11-14T00:00:00.000Z") } })
+    expect(prismaMock.job.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["j1", "j2"] } }, data: { status: "EXPIRED" } })
+    expect(revalidateSlugs).toHaveBeenCalledWith("job", ["clerk", "nurse"])
+    const privateWhere = prismaMock.privateJob.findMany.mock.calls[0][0].where
     expect(privateWhere.status).toBe("ACTIVE")
     expect(privateWhere.OR[0]).toEqual({ lastDate: { lt: new Date("2026-11-14T00:00:00.000Z") } })
-    expect(revalidatePublicContent).toHaveBeenCalledWith("private-job")
+    expect(revalidateSlugs).toHaveBeenCalledWith("private-job", ["driver"])
   })
 })

@@ -282,6 +282,17 @@ function SourceDialog({ editing, states, onClose }: { editing: SourceRow | null;
 
 // ─── tab ────────────────────────────────────────────────────────────
 
+function LastCheck({ health }: Pick<SourceRow, "health">) {
+  if (!health) return <>Not checked yet</>
+  const ago = formatDistanceToNow(new Date(health.lastCheckedAt), { addSuffix: true })
+  if (!health.failures) return <>Worked {ago}</>
+  return (
+    <span className="text-brick" title={health.lastError ?? undefined}>
+      Failed {health.failures} {health.failures === 1 ? "time" : "times"}, {ago}
+    </span>
+  )
+}
+
 export function SourcesTab() {
   const qc = useQueryClient()
   const [input, setInput] = useState("")
@@ -382,6 +393,7 @@ export function SourcesTab() {
               <SelectItem value="enabled">On only</SelectItem>
               <SelectItem value="disabled">Off only</SelectItem>
               <SelectItem value="custom">Added by admin</SelectItem>
+              <SelectItem value="failing">Not reachable</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -417,16 +429,17 @@ export function SourcesTab() {
                 <TableHead className={cn(T_HEAD_CELL, "text-right")}>Posted · 30 d</TableHead>
                 <TableHead className={cn(T_HEAD_CELL, "text-right")}>Dup / skip / fail</TableHead>
                 <TableHead className={T_HEAD_CELL}>Last activity</TableHead>
+                <TableHead className={T_HEAD_CELL}>Last check</TableHead>
                 <TableHead className={cn(T_HEAD_CELL, "text-right")}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {list.isLoading
                 ? Array.from({ length: 8 }).map((_, i) => (
-                    <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-6" /></TableCell></TableRow>
+                    <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-6" /></TableCell></TableRow>
                   ))
                 : rows.length === 0
-                  ? <TableRow><TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">No sources match these filters.</TableCell></TableRow>
+                  ? <TableRow><TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">No sources match these filters.</TableCell></TableRow>
                   : rows.map((r) => (
                       <TableRow key={r.id} className={cn(!r.enabled && "opacity-60")}>
                         <TableCell>
@@ -459,6 +472,7 @@ export function SourcesTab() {
                         <TableCell className="text-xs text-muted-foreground">
                           {r.stats.lastActivity ? formatDistanceToNow(new Date(r.stats.lastActivity), { addSuffix: true }) : "—"}
                         </TableCell>
+                        <TableCell className="text-xs text-muted-foreground"><LastCheck health={r.health} /></TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
                             <Button type="button" size="sm" variant="ghost" title="Check what the bot would pick up" onClick={() => check.mutate(r)}>

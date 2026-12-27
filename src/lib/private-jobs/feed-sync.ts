@@ -293,6 +293,13 @@ export interface FeedRunResult {
   /** How the source was read (careers pages: jsonld / ats / ai / unchanged / none). */
   method?: string
   aiUsed: boolean
+  /** Existing postings whose stored page may now be wrong. */
+  changedIds?: string[]
+}
+
+/** New postings all feeds of one run may still add together. */
+export interface CreateBudget {
+  left: number
 }
 
 function chunks<T>(items: T[], size: number): T[][] {
@@ -318,6 +325,7 @@ export async function syncFeed(
     /** Careers pages: whether this run may spend a Gemini call. */
     allowAi?: boolean
     settings?: FeedSettings
+    createBudget?: CreateBudget
   } = {}
 ): Promise<FeedRunResult> {
   const now = opts.now ?? new Date()
@@ -433,6 +441,13 @@ export async function syncFeed(
     stats.duplicates = plan.creates.length - creates.length
   }
 
+  if (opts.createBudget) {
+    const allowed = Math.min(creates.length, opts.createBudget.left)
+    opts.createBudget.left -= allowed
+    stats.overflow += creates.length - allowed
+    creates = creates.slice(0, allowed)
+  }
+
   for (const batch of chunks(creates, 200)) {
     const rows = batch.map(({ externalId, fields, postedAt, confidence }) => {
       const moderation = moderationForCreate(confidence, settings)
@@ -504,7 +519,8 @@ export async function syncFeed(
       // best-effort outside a request context
     }
   }
-  return { feedId: feed.id, status, message, stats, method, aiUsed }
+  const changedIds = [...plan.updates.map((update) => update.id), ...plan.reopenIds, ...plan.missingIds]
+  return { feedId: feed.id, status, message, stats, method, aiUsed, changedIds }
 }
 
 /**
@@ -521,6 +537,8 @@ export async function runDueFeeds(opts: {
   ignorePause?: boolean
   /** Treat every enabled feed as due, not only those past the re-sync interval. */
   allFeeds?: boolean
+  /** Most new postings this run may add over all feeds; feeds limited to India go first. */
+  maxNew?: number
 } = {}): Promise<{ ran: FeedRunResult[]; remaining: number; paused: boolean }> {
   const started = Date.now()
   const now = opts.now ?? new Date()
@@ -530,10 +548,11 @@ export async function runDueFeeds(opts: {
   const dueBefore = opts.allFeeds ? now : new Date(now.getTime() - settings.intervalHours * 3_600_000)
   const due = await prisma.privateJobFeed.findMany({
     where: { enabled: true, OR: [{ lastRunAt: null }, { lastRunAt: { lt: dueBefore } }] },
-    orderBy: [{ lastRunAt: { sort: "asc", nulls: "first" } }],
+    orderBy: [...(opts.maxNew === undefined ? [] : [{ indiaOnly: "desc" as const }]), { lastRunAt: { sort: "asc", nulls: "first" } }],
     select: { id: true, provider: true },
     take: 300,
   })
+  const createBudget = opts.maxNew === undefined ? undefined : { left: opts.maxNew }
   const ran: FeedRunResult[] = []
   let aiPages = 0
   let aiBusy = false
@@ -552,6 +571,7 @@ export async function runDueFeeds(opts: {
           fetchImpl: opts.fetchImpl,
           revalidate: false,
           settings,
+          createBudget,
           allowAi: aiPages < settings.maxAiPagesPerRun,
         })
         if (r.aiUsed) aiPages++

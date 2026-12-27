@@ -12,7 +12,7 @@ import { Tools } from "@/components/home/landing/Tools"
 import { Blog } from "@/components/home/landing/Blog"
 import { CallToAction } from "@/components/home/landing/CallToAction"
 
-export const revalidate = 21600
+export const revalidate = 86400
 
 /**
  * Home page. Header and footer come from the root layout; everything here is

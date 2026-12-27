@@ -1,27 +1,35 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowRight, ClipboardList, MapPin } from "lucide-react"
+import { useNow } from "@/hooks/useNow"
+import { ClipboardList, MapPin } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { cleanTitle } from "@/lib/card-helpers"
 import { containsHtml, stripHtmlToText } from "@/lib/blog-prose"
 import type { JourneyStage } from "@/lib/doc-journey"
 import { buildDateRows, getDeadline, stepify } from "@/lib/job-insights"
+import { parseVacancyRows } from "@/lib/jobs/vacancies"
+import { resolveApplyAction, type ApplyMode } from "@/lib/links/apply-action"
+import { importantLinkRows, parseOfficialLinks } from "@/lib/links/official-links"
 import { districtPagePath, statePagePath } from "@/lib/locations"
 import { AdSlot } from "@/components/ads/AdSlot"
 import { GutterAd } from "@/components/ads/GutterAd"
 import { ApplicationTracker } from "@/components/jobs/ApplicationTracker"
+import { ApplyButton } from "@/components/jobs/ApplyButton"
 import { JobApplyRail } from "@/components/jobs/JobApplyRail"
 import { JobDocumentsChecklist } from "@/components/jobs/JobDocumentsChecklist"
 import { jobFacts } from "@/components/jobs/job-facts"
 import { JobJourney } from "@/components/jobs/JobJourney"
 import { JobSelectionStepper } from "@/components/jobs/JobSelectionStepper"
+import { JobUpdates, type JobUpdateEntry } from "@/components/jobs/JobUpdates"
+import { VacancyTable } from "@/components/jobs/VacancyTable"
 import { DateList, DetailList, FactGrid, FeeList, JobStatusBadge } from "@/components/jobs/job-ui"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { CompanyLogo } from "@/components/private/CompanyLogo"
 import { JOB_PROSE, ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
 import { DetailSection, DetailSectionNav } from "@/components/shared/DetailSection"
+import { ImportantLinks } from "@/components/shared/ImportantLinks"
 import { RichTextView } from "@/components/shared/RichTextView"
 
 interface JobDetailContentProps {
@@ -49,6 +57,15 @@ interface JobDetailContentProps {
   officialNotification: string | null
   officialWebsite: string | null
   applyLink: string | null
+  applyMode: ApplyMode | null
+  applicationEmail: string | null
+  /** Stored JSON, read with parseOfficialLinks. */
+  officialLinks: unknown
+  /** Stored JSON, read with parseVacancyRows. */
+  vacancyDetails: unknown
+  updates: JobUpdateEntry[]
+  /** When the stored page was built (ms). */
+  builtAt: number
   experience: string | null
   startDate: string | null
   lastDate: string | null
@@ -114,6 +131,12 @@ export function JobDetailContent({
   officialNotification,
   officialWebsite,
   applyLink,
+  applyMode,
+  applicationEmail,
+  officialLinks,
+  vacancyDetails,
+  updates,
+  builtAt,
   experience,
   startDate,
   lastDate,
@@ -123,17 +146,16 @@ export function JobDetailContent({
   journey = null,
   summary = null,
 }: JobDetailContentProps) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60_000)
-    return () => clearInterval(t)
-  }, [])
+  const now = useNow(builtAt)
 
   const title = cleanTitle(rawTitle)
   const deadline = getDeadline(startDate, lastDate, status, now)
-  const closed = deadline.state === "closed"
   const urgent = deadline.state === "urgent"
-  const canApply = Boolean(applyLink || officialWebsite)
+  const links = parseOfficialLinks(officialLinks)
+  const applyAction = resolveApplyAction({ applyMode, applyLink, applicationEmail, officialWebsite, officialLinks: links }, deadline.state)
+  const onlineUrl = applyAction?.kind === "online" ? applyAction.url : null
+  const linkRows = importantLinkRows(links, { apply: onlineUrl, notification: officialNotification, website: officialWebsite })
+  const vacancies = parseVacancyRows(vacancyDetails)
 
   const { facts, eligibility, feeBars, feeNeedsSection } = jobFacts(
     { totalVacancies, salary, ageLimit, ageRelaxation, education, experience, applicationFee, lastDate },
@@ -141,15 +163,20 @@ export function JobDetailContent({
   )
   const dateRows = buildDateRows(importantDates, startDate, lastDate)
   const showDates = dateRows.length >= 2
+  const isWalkIn = applyMode === "WALK_IN"
+  const showHowToApply = Boolean(howToApply) || isWalkIn
 
   const sections = [
-    { id: "journey", label: "Progress", show: Boolean(journey) },
     { id: "dates", label: "Dates", show: showDates },
+    { id: "vacancies", label: "Vacancies", show: vacancies.length > 0 },
     { id: "eligibility", label: "Eligibility", show: eligibility.length > 0 },
-    { id: "selection", label: "Selection", show: Boolean(selectionProcess) },
     { id: "fee", label: "Fee", show: feeNeedsSection },
+    { id: "selection", label: "Selection", show: Boolean(selectionProcess) },
     { id: "documents", label: "Documents", show: Boolean(documentsRequired) },
-    { id: "how-to-apply", label: "How to apply", show: Boolean(howToApply) },
+    { id: "how-to-apply", label: "How to apply", show: showHowToApply },
+    { id: "links", label: "Links", show: linkRows.length > 0 },
+    { id: "journey", label: "Progress", show: Boolean(journey) },
+    { id: "updates", label: "Updates", show: updates.length > 0 },
   ].filter((s) => s.show)
 
   const advt = advertisementNo ? (/^\s*(advt|advertisement)/i.test(advertisementNo) ? advertisementNo : `Advt. ${advertisementNo}`) : null
@@ -201,15 +228,15 @@ export function JobDetailContent({
 
         <DetailSectionNav label="Job sections" sections={sections} />
 
-        {journey && (
-          <DetailSection id="journey" title="Recruitment progress">
-            <JobJourney stages={journey} />
-          </DetailSection>
-        )}
-
         {showDates && (
           <DetailSection id="dates" title="Important dates">
             <DateList rows={dateRows} nowMs={now} />
+          </DetailSection>
+        )}
+
+        {vacancies.length > 0 && (
+          <DetailSection id="vacancies" title="Vacancy details">
+            <VacancyTable rows={vacancies} />
           </DetailSection>
         )}
 
@@ -220,12 +247,6 @@ export function JobDetailContent({
         )}
 
         {sections.length > 0 && <AdSlot position="content" />}
-
-        {selectionProcess && (
-          <DetailSection id="selection" title="Selection process">
-            <JobSelectionStepper selectionProcess={selectionProcess} />
-          </DetailSection>
-        )}
 
         {feeNeedsSection && (
           <DetailSection id="fee" title="Application fee">
@@ -239,15 +260,39 @@ export function JobDetailContent({
           </DetailSection>
         )}
 
+        {selectionProcess && (
+          <DetailSection id="selection" title="Selection process">
+            <JobSelectionStepper selectionProcess={selectionProcess} />
+          </DetailSection>
+        )}
+
         {documentsRequired && (
           <DetailSection id="documents" title="Documents required">
             <JobDocumentsChecklist key={jobId} jobId={jobId} documentsRequired={documentsRequired} />
           </DetailSection>
         )}
 
-        {howToApply && (
+        {showHowToApply && (
           <DetailSection id="how-to-apply" title="How to apply">
-            <HowToApply text={howToApply} />
+            {howToApply ? <HowToApply text={howToApply} /> : <p>Attend the walk-in interview at the venue, date and time given in the official notification.</p>}
+          </DetailSection>
+        )}
+
+        {linkRows.length > 0 && (
+          <DetailSection id="links" title="Important links">
+            <ImportantLinks rows={linkRows} />
+          </DetailSection>
+        )}
+
+        {journey && (
+          <DetailSection id="journey" title="Recruitment progress">
+            <JobJourney stages={journey} />
+          </DetailSection>
+        )}
+
+        {updates.length > 0 && (
+          <DetailSection id="updates" title="Updates to this job">
+            <JobUpdates updates={updates} />
           </DetailSection>
         )}
 
@@ -266,7 +311,7 @@ export function JobDetailContent({
         department={department}
         officialNotification={officialNotification}
         officialWebsite={officialWebsite}
-        canApply={canApply}
+        applyAction={applyAction}
         deadline={deadline}
         lastDate={lastDate}
         updatedAt={updatedAt}
@@ -274,16 +319,14 @@ export function JobDetailContent({
       />
 
       {/* Phones and tablets: Apply stays within thumb reach. */}
-      {canApply && !closed && (
+      {applyAction && (
         <div className="sticky bottom-0 z-40 -mx-4 border-t border-[var(--cj-border)] bg-background sm:-mx-6 lg:hidden print:hidden">
           <div className="flex items-center gap-3 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-foreground">{title}</p>
               <p className={cn("cj-small truncate", urgent ? "text-brick" : "text-muted-foreground")}>{deadline.label}</p>
             </div>
-            <Link href={`/apply/${slug}/start`} target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-primary">
-              Apply now <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+            <ApplyButton action={applyAction} slug={slug} title={title} opensLabel={deadline.label} />
           </div>
         </div>
       )}

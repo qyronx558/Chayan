@@ -1,5 +1,28 @@
 # Content ingest bot
 
+## The agent newsroom (since December 2026)
+
+`scripts/ingest/run.ts` passes each new notice through a team of Claude agents (`.claude/agents/*.md`). Agents see one document each and have no database, shell or secrets. Code does all the writing.
+
+1. **Watch** (code): boards are listed; only new, relevant, current notices go on.
+2. **Read**: `notice-extractor` returns the facts, each with an exact quote. Every printed date must be placed or explained.
+3. **Check**: `fact-checker` reads the notice again on its own. If the two readings differ, `referee` decides from the notice; if it is still unclear, nothing is published.
+4. **Links**: `link-finder` labels every address, then code opens each one. A PDF or home page can never be the Apply link.
+5. **Edit**: `policy-editor` rewrites an overview that is missing, thin or copied.
+6. **Act**: a new notice becomes a post; an extension or correction changes the original job and is listed under "Updates to this job"; a withdrawal unpublishes it. Only confirmed posts are auto-approved.
+
+**Schedule.** Scheduled tasks in the Claude app start `scripts/agents/shift.ts` on the PC in India; a cloud task, the chief, checks on them. Times, setup and the text of each task: [newsroom-schedule.md](newsroom-schedule.md). The GitHub workflow has no timer and is the backup.
+
+**Undo.** Every agent change keeps a full copy for 90 days. In the live folder: `npm run newsroom:undo` lists the last runs, `npm run newsroom:undo -- --run=<id>` brings one back. Or on GitHub: Actions → **agent-tools** → `list-runs`, then `undo-run`.
+
+**Daily clean-up** only lists what it would change until `AGENT_JANITOR=on` is set (in `.env.newsroom`; on GitHub, as a repository variable). When it wants to unpublish more than 20% of the posts it judged, or 100, it changes nothing.
+
+**Expected dates** (`/exams`): `research-dates.ts` finds past dates; a date counts only when an official page, or two different sites, print it. `src/lib/exams/estimate.ts` calculates the range from at least three past years. No AI writes a date. The exam list is `scripts/agents/exams.json`.
+
+**Engine.** A shift uses the Claude login of the PC. On GitHub, Claude runs when `CLAUDE_CODE_OAUTH_TOKEN` is set. The variable `INGEST_ENGINE=gemini` switches back; those posts wait for review, because only one reader saw them.
+
+**GitHub environment.** The backup uses `Automation` (branch `main` only, no reviewer), so it never waits for a release approval. For a backup run it needs `DATABASE_URL` and `CLAUDE_CODE_OAUTH_TOKEN`. Because the repository is public, require approval for workflow runs of all external contributors.
+
 The ingest bot finds new government notices on official websites across India and adds them to ChayanJobs as structured posts: jobs, results, admit cards, answer keys, admissions and syllabus. It costs ₹0 to run. Scheduling uses GitHub Actions, extraction uses Gemini's free tier (Groq is an optional fallback), and storage uses the existing Postgres and Vercel setup.
 
 ```text
@@ -46,7 +69,7 @@ S3WaaS district sites keep their notice PDFs on `cdn.s3waas.gov.in`. That CDN an
 - They are **not** marked as seen, so a later run that is allowed to read them picks them up.
 
 To read district PDFs, run the **district tier from a machine in India**, either way:
-- **Self-hosted runner (recommended):** on a PC or VM in India, add a runner in GitHub (Settings → Actions → Runners → New self-hosted runner) with the label `india`, and keep it running. Then set the repository variable **`INGEST_DISTRICT_RUNNER=india`**. District shards then run there; central and state runs stay on GitHub's runners. On Windows the runner needs Git Bash, which comes with Git for Windows. Keep the repository private: GitHub advises against self-hosted runners on public repositories.
+- **Self-hosted runner (recommended):** on a PC or VM in India, add a runner in GitHub (Settings → Actions → Runners → New self-hosted runner) with the label `india`, and keep it running. Then set the repository variable **`INGEST_DISTRICT_RUNNER=india`**. District shards then run there; central and state runs stay on GitHub's runners. On Windows the runner needs Git Bash, which comes with Git for Windows. GitHub advises against self-hosted runners on public repositories: keep this one private, or require approval for the workflow runs of all external contributors.
 - **Or by hand:** `npm run ingest -- --tier=district --shard=1/4` (and 2/4, 3/4, 4/4) on that machine, with `.env` holding `INGEST_API_URL`, `INGEST_SECRET` and `GEMINI_API_KEY`.
 
 Assam districts and the central / state boards keep their files on their own hosts, so they work from GitHub as before.
@@ -124,21 +147,9 @@ Pause and the tier switches apply to **scheduled** runs only. Manual runs (Run n
 
 **Run now** starts the GitHub workflow through the API. It needs `INGEST_GITHUB_TOKEN` on Vercel: a fine-grained personal access token with access to this repository only and the permission **Actions: Read and write**. Production sites send `target=production`, all others `target=dev` (override with `INGEST_DISPATCH_TARGET`).
 
-## On-time schedule (recommended)
+## On-time schedule
 
-GitHub's built-in cron starts this repository's scheduled jobs hours late (observed: a 02:30 UTC job running at about 09:30 UTC, and a 15-minute job running about every 6 hours). For exact times, use a free external cron such as [cron-job.org](https://cron-job.org) to call the site. The site then starts the workflow as a **scheduled** run, so Admin → Content bot's pause and tier switches still apply.
-
-| Job | URL (GET) | When (Asia/Kolkata) |
-|---|---|---|
-| Central + state boards | `https://chayanjobs.com/api/cron/ingest/trigger?slot=frequent` | every 6 h, e.g. 00:00, 06:00, 12:00, 18:00 |
-| All districts | `https://chayanjobs.com/api/cron/ingest/trigger?slot=district` | 06:00 daily |
-| Expire closed jobs | `https://chayanjobs.com/api/cron/expire-jobs` | 00:15 daily |
-
-Each call needs the header `Authorization: Bearer <CRON_SECRET>`. The trigger also needs `INGEST_GITHUB_TOKEN` on Vercel (the same token Run now uses).
-
-Once the external jobs run, set the repository variable **`INGEST_EXTERNAL_SCHEDULER=true`** (Settings → Secrets and variables → Actions → Variables). The GitHub crons in `content-ingest.yml` are then skipped, so nothing runs twice. Delete the variable to fall back to GitHub's schedule.
-
-Use the final site address (`https://www.…`). The bot and the cron workflows follow an apex → www redirect by themselves, because `fetch` and `curl` drop the `Authorization` header when a redirect changes the host.
+The schedule lives in the Claude app: see [newsroom-schedule.md](newsroom-schedule.md). **Remove old cron-job.org jobs** that call `/api/cron/ingest/trigger`, `/api/cron/expire-jobs` or `/api/cron/private-feeds`: each call wakes Vercel and the database, and the work would run twice.
 
 ## Running it
 
@@ -155,10 +166,7 @@ The scripts read `.env` / `.env.local` themselves; shell or GitHub Actions varia
 2. On Vercel, set `INGEST_SECRET`, plus `INGEST_AUTO_APPROVE=false`.
 3. In GitHub repo secrets, set `APP_URL`, `INGEST_SECRET`, `CRON_SECRET`, `GEMINI_API_KEY` and optionally `GROQ_API_KEY`. For manual dev runs, also set `DEV_APP_URL` and `DEV_INGEST_SECRET`.
 4. Go to **Actions → content-ingest → Run workflow** with `target=dev`, `dry_run=true`. Read the uploaded `ingest-dry-run.json`, then repeat with `dry_run=false`.
-5. The schedule then runs:
-   - central + state boards every 6 h
-   - districts daily at 06:00 IST
-   - the expiry job at 00:15 IST
+5. Set up the schedule: [newsroom-schedule.md](newsroom-schedule.md).
 
 **Free-tier budget:**
 - Each shard makes at most 120 LLM calls (`INGEST_MAX_LLM_CALLS`), paced 4.5 s apart (`LLM_MIN_INTERVAL_MS`).

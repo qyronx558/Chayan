@@ -1,18 +1,20 @@
 import { cache } from "react"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { ApplicationShell } from "@/components/apply/ApplicationShell"
 import type { ApplicationInfoRow } from "@/components/apply/application-types"
 import { formatDate } from "@/lib/utils"
-import { normalizeExternalUrl, getExternalHostname } from "@/lib/apply-room"
+import { getExternalHostname } from "@/lib/apply-room"
+import { onlineApplyUrl } from "@/lib/links/apply-action"
+import { parseOfficialLinks } from "@/lib/links/official-links"
 import { isPubliclyVisible } from "@/lib/public-visibility"
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getJob = cache((slug: string) => prisma.job.findUnique({ where: { slug }, include: { department: true } }))
 
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * Government jobs - unified Application Mode.
- * URL resolution logic unchanged: applyLink first, then officialWebsite.
+ * Opens only the exact application page; anything else belongs on the job page.
  */
 export default async function ApplyStartPage({ params }: Props) {
   const { slug } = await params
@@ -41,8 +43,8 @@ export default async function ApplyStartPage({ params }: Props) {
 
   if (!job || !isPubliclyVisible(job.moderation)) notFound()
 
-  const targetUrl = normalizeExternalUrl(job.applyLink || job.officialWebsite)
-  if (!targetUrl) notFound()
+  const targetUrl = onlineApplyUrl({ applyMode: job.applyMode, applyLink: job.applyLink, officialLinks: parseOfficialLinks(job.officialLinks) })
+  if (!targetUrl) redirect(`/apply/${job.slug}`)
 
   const hostname = getExternalHostname(targetUrl)
   const deadlineLabel = job.lastDate ? formatDate(job.lastDate) : null
@@ -68,6 +70,7 @@ export default async function ApplyStartPage({ params }: Props) {
       title={job.title}
       organization={job.department.name}
       officialUrl={targetUrl}
+      leaveWhenBlocked
       hostname={hostname}
       deadlineLabel={deadlineLabel}
       updatedLabel={job.updatedAt ? formatDate(job.updatedAt) : null}

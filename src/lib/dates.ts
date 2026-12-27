@@ -100,3 +100,49 @@ export function daysBefore(date: Date, days: number): Date {
 export function toUtcDayKey(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
+
+const DEVANAGARI_ZERO = 0x0966
+
+/** Hindi digits (०-९) as 0-9. */
+export function toAsciiDigits(text: string): string {
+  return text.replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - DEVANAGARI_ZERO))
+}
+
+const MONTHS: Record<string, number> = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5,
+  jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+}
+
+function iso(y: number, m: number, d: number): string | null {
+  if (y < 100) y += 2000
+  if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null // 31/02 etc.
+  return dt.toISOString().slice(0, 10)
+}
+
+/**
+ * Parses the date formats used on Indian government sites into YYYY-MM-DD.
+ * Numeric dates are always day-first (dd/mm/yyyy), never US month-first.
+ */
+export function parseIndianDate(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const s = toAsciiDigits(raw.trim()).replace(/(\d)(st|nd|rd|th)\b/gi, "$1")
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/)
+  if (m) return iso(+m[1], +m[2], +m[3])
+  m = s.match(/(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{2,4})/)
+  if (m) return iso(+m[3], +m[2], +m[1])
+  m = s.match(/(\d{1,2})[\s-]+([A-Za-z]{3,9})\.?,?[\s-]+(\d{4})/)
+  if (m && MONTHS[m[2].toLowerCase()]) return iso(+m[3], MONTHS[m[2].toLowerCase()], +m[1])
+  m = s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/)
+  if (m && MONTHS[m[1].toLowerCase()]) return iso(+m[3], MONTHS[m[1].toLowerCase()], +m[2])
+  return null
+}
+
+const IST_OFFSET_MS = 5.5 * 3600_000
+
+/** Last moment of an Indian calendar day that is stored as midnight UTC. */
+export function endOfIndianDay(date: Date): Date {
+  return new Date(startOfUtcDay(date).getTime() + DAY_MS - IST_OFFSET_MS - 1)
+}

@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
+import { useNow } from "@/hooks/useNow"
 import { useSession } from "next-auth/react"
 import { ArrowRight, BadgeCheck, CalendarPlus, ChevronDown, ExternalLink, Mail, MapPin, Navigation } from "lucide-react"
 import { cn, formatDate } from "@/lib/utils"
 import { containsHtml } from "@/lib/blog-prose"
 import { getDeadline, shortFact, stepify } from "@/lib/job-insights"
 import { cleanJobDescription } from "@/lib/private-jobs/description"
+import { isGeneralCareersPage } from "@/lib/links/official-links"
 import { countryName } from "@/lib/private-jobs/geo"
 import { salaryInrHint } from "@/lib/private-jobs/salary"
 import { computeTrustScore, formatSalaryRange } from "@/lib/private-jobs-trust"
@@ -17,6 +19,7 @@ import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { AppliedBadge } from "@/components/private/AppliedBadge"
 import { CompanyLogo } from "@/components/private/CompanyLogo"
 import { JOB_PROSE, JOB_TYPE_LABEL, ROUND_ICON_BUTTON, WORK_MODE_LABEL } from "@/components/private/job-list-utils"
+import { PrivateApplyLink } from "@/components/private/PrivateApplyLink"
 import { MatchScoreBar } from "@/components/private/MatchScoreBar"
 import { PrepKit } from "@/components/private/PrepKit"
 import { PrivateApplyRail } from "@/components/private/PrivateApplyRail"
@@ -168,13 +171,10 @@ function Requirement({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) {
+/** `builtAt`: when the stored page was built (ms). */
+export function PrivateJobDetailContent({ job, builtAt }: { job: PrivateJobDetailData; builtAt: number }) {
   const { data: session } = useSession()
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60_000)
-    return () => clearInterval(t)
-  }, [])
+  const now = useNow(builtAt)
 
   const trackClick = (kind: "APPLY" | "EMAIL") => {
     fetch(`/api/private-jobs/${job.id}/click`, {
@@ -228,7 +228,11 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
 
   const applySteps = stepify(
     [
-      job.applicationUrl ? "Open the application page and complete the form on the company's site." : null,
+      job.applicationUrl
+        ? isGeneralCareersPage(job.applicationUrl)
+          ? `Open the company's careers page and look for "${job.title}".`
+          : "Open the application page and complete the form on the company's site."
+        : null,
       job.applicationEmail ? `${job.applicationUrl ? "Or email" : "Email"} your resume to ${job.applicationEmail} with "${job.title}" in the subject.` : null,
     ]
       .filter(Boolean)
@@ -453,9 +457,7 @@ export function PrivateJobDetailContent({ job }: { job: PrivateJobDetailData }) 
               <p className={cn("cj-small truncate", urgent ? "text-brick" : "text-muted-foreground")}>{deadline.label}</p>
             </div>
             {job.applicationUrl ? (
-              <Link href={`/private-jobs/${job.slug}/apply`} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("APPLY")} className="cj-btn cj-btn-primary">
-                Apply now <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
+              <PrivateApplyLink slug={job.slug} applicationUrl={job.applicationUrl} onOpen={() => trackClick("APPLY")} />
             ) : (
               <a href={`mailto:${job.applicationEmail}`} onClick={() => trackClick("EMAIL")} className="cj-btn cj-btn-primary">
                 <Mail className="h-4 w-4" aria-hidden /> Apply by email

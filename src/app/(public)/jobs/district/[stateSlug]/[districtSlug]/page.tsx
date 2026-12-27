@@ -11,7 +11,7 @@ import { JobsClient } from "../../../jobs-client"
 import { ListingPage } from "@/components/listing/ListingPage"
 import { NoAds } from "@/components/ads/NoAds"
 
-export const revalidate = 21600
+export const revalidate = 604800
 
 export function generateStaticParams(): Record<string, string>[] {
   return []

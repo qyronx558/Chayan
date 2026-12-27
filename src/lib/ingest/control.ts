@@ -184,7 +184,7 @@ export interface BotRuntimeConfig {
 
 export const runRequestSchema = z
   .object({
-    tier: z.enum(["central", "state", "district", "all"]).optional(),
+    tier: z.enum(["central", "state", "frequent", "district", "all", "expire"]).optional(),
     source: z.string().trim().min(1).max(120).regex(/^[\w:./-]+$/).optional(),
     dryRun: z.boolean().default(false),
   })

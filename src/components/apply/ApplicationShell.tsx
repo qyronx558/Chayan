@@ -72,6 +72,11 @@ async function fetchFrameCheck(url: string): Promise<FrameCheck | null> {
  }
 }
 
+/** An unreachable check (frameable null) proves nothing, so the frame still gets its chance. */
+function canFillFormInFrame(check: FrameCheck): boolean {
+ return check.frameable !== false && check.directUrl !== null && check.sessionInFrame !== false
+}
+
 const HOST_HINT_PREFIX = "cj-frame-host:"
 
 function hostKey(url: string): string | null {
@@ -131,6 +136,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
   backHref,
   backLabel,
   infoRows,
+  leaveWhenBlocked = false,
  } = props
 
  const router = useRouter()
@@ -322,6 +328,11 @@ export function ApplicationShell(props: ApplicationShellProps) {
    return
   }
   setCheck({ url, data })
+  if (leaveWhenBlocked && url === officialUrl && !data.notFound && !canFillFormInFrame(data)) {
+   trackApplyEvent("iframe_failed", { job_id: jobId, job_slug: slug, job_type: type, destination_domain: getExternalHostname(url) })
+   window.location.replace(url)
+   return
+  }
   if (data.notFound) {
    showInterstitial()
    return
@@ -350,7 +361,7 @@ export function ApplicationShell(props: ApplicationShellProps) {
     })
    }
   }
- }, [jobId, slug, type, applyMode, showInterstitial])
+ }, [jobId, slug, type, officialUrl, leaveWhenBlocked, applyMode, showInterstitial])
 
  // Reset per-tab view state when switching tabs / navigating.
  useEffect(() => {

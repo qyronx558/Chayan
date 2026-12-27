@@ -1,13 +1,16 @@
 "use client"
 
-import { useEffect, useState } from "react"
+
 import Link from "next/link"
+import { useNow } from "@/hooks/useNow"
 import { ArrowRight, Check, Info } from "lucide-react"
 import { cn, formatDate } from "@/lib/utils"
 import { cleanTitle } from "@/lib/card-helpers"
 import { getDocState, type DocKind, type PrimaryDateMode } from "@/lib/doc-state"
 import type { JourneyStage } from "@/lib/doc-journey"
 import { shortFact } from "@/lib/job-insights"
+import { extraDocumentActions, primaryDocumentAction } from "@/lib/links/document-action"
+import { importantLinkRows, parseOfficialLinks } from "@/lib/links/official-links"
 import { AdSlot } from "@/components/ads/AdSlot"
 import { GutterAd } from "@/components/ads/GutterAd"
 import { EntityViewTracker, type TrackedEntityType } from "@/components/analytics/EntityViewTracker"
@@ -23,6 +26,7 @@ import { JobJourney } from "@/components/jobs/JobJourney"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { JOB_PROSE, ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
 import { DetailSection, DetailSectionNav } from "@/components/shared/DetailSection"
+import { ImportantLinks } from "@/components/shared/ImportantLinks"
 import { RichTextView } from "@/components/shared/RichTextView"
 import { KindTile } from "@/components/updates/KindTile"
 import { DOC_KIND } from "@/components/updates/kinds"
@@ -74,6 +78,10 @@ interface DocumentDetailProps {
  tracking?: { entityType: TrackedEntityType; entityId: string } | null
  /** Notification -> syllabus -> admit card -> answer key -> result, built from the linked job. */
  journey?: JourneyStage[] | null
+ /** Stored JSON, read with parseOfficialLinks. */
+ officialLinks?: unknown
+ /** When the stored page was built (ms). */
+ builtAt: number
 }
 
 const KIND_CONFIG: Record<DocKind, { badge: string; listHref: string; listLabel: string }> = {
@@ -124,20 +132,20 @@ const GUIDE: Partial<Record<DocKind, { title: string; items: string[] }>> = {
 }
 
 export function DocumentDetail({
- kind, title: rawTitle, department, category, description, rows, linkRows = [], list, downloadUrl, downloadLabel,
- viewerHref = null, countdownDate, bookmarkId, bookmarkSyllabusId, application, followJob,
+ kind, title: rawTitle, department, category, description, rows, linkRows = [], list, downloadUrl: fileUrl, downloadLabel: fileLabel,
+ viewerHref: fileViewerHref = null, countdownDate, bookmarkId, bookmarkSyllabusId, application, followJob,
  relatedTitle, relatedItems, primaryDate = null, primaryDateMode = "date", windowStart = null,
- publishedAt = null, tracking = null, journey = null,
+ publishedAt = null, tracking = null, journey = null, officialLinks, builtAt,
 }: DocumentDetailProps) {
  const config = KIND_CONFIG[kind]
  const title = cleanTitle(rawTitle)
- const [now, setNow] = useState(() => Date.now())
- useEffect(() => {
-  const t = setInterval(() => setNow(Date.now()), 60000)
-  return () => clearInterval(t)
- }, [])
+ const now = useNow(builtAt)
 
- const hasFile = Boolean(downloadUrl)
+ const links = parseOfficialLinks(officialLinks)
+ const primary = primaryDocumentAction({ kind, links, fileUrl, fileLabel, viewerHref: fileViewerHref })
+ const extraActions = extraDocumentActions(kind, links)
+ const linkList = importantLinkRows(links)
+ const hasFile = Boolean(primary)
  /* One comma-separated line is really a list of topics. */
  const topics = (() => {
   const items = list?.items ?? []
@@ -167,11 +175,12 @@ export function DocumentDetail({
  const guideShown = Boolean(GUIDE[kind]) && (kind === "admit-card" || kind === "admission" || state.tone === "ok")
  const guide = guideShown ? GUIDE[kind] : undefined
  const sections = [
-  { id: "journey", label: "Progress", show: Boolean(journey) },
   { id: "topics", label: list?.label || "Topics", show: topics.length > 0 },
   ...longRows.map((r, i) => ({ id: `row-${i}`, label: r.label, show: true })),
   { id: "about", label: "About", show: Boolean(description) },
   { id: "guide", label: GUIDE[kind]?.title ?? "", show: Boolean(guideShown) },
+  { id: "links", label: "Links", show: linkList.length > 0 },
+  { id: "journey", label: "Progress", show: Boolean(journey) },
  ].filter((s) => s.show)
 
  const actions = (
@@ -226,12 +235,6 @@ export function DocumentDetail({
 
      <DetailSectionNav label={`${config.badge} sections`} sections={sections} />
 
-     {journey && (
-      <DetailSection id="journey" title="Recruitment progress">
-       <JobJourney stages={journey} />
-      </DetailSection>
-     )}
-
      {topics.length > 0 && (
       <DetailSection id="topics" title={list?.label || "Topics"}>
        <TopicChecklist storageKey={tracking?.entityId ?? rawTitle} items={topics} />
@@ -270,6 +273,18 @@ export function DocumentDetail({
       </DetailSection>
      )}
 
+     {linkList.length > 0 && (
+      <DetailSection id="links" title="Important links">
+       <ImportantLinks rows={linkList} />
+      </DetailSection>
+     )}
+
+     {journey && (
+      <DetailSection id="journey" title="Recruitment progress">
+       <JobJourney stages={journey} />
+      </DetailSection>
+     )}
+
      {facts.length === 0 && sections.length === 0 && !hasFile && (
       <div className="cj-card flex items-start gap-3.5 p-5 text-muted-foreground">
        <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
@@ -281,9 +296,8 @@ export function DocumentDetail({
     <DocumentSideRail
      title={title}
      department={department}
-     downloadUrl={downloadUrl}
-     downloadLabel={downloadLabel}
-     viewerHref={viewerHref}
+     primary={primary}
+     extraActions={extraActions}
      publishedAt={publishedAt}
      state={state}
      actions={actions}
@@ -313,14 +327,14 @@ export function DocumentDetail({
    )}
 
    {/* Phones and tablets: the file stays within thumb reach. */}
-   {downloadUrl && (
+   {primary && (
     <div className="sticky bottom-0 z-40 -mx-4 mt-5 border-t border-[var(--cj-border)] bg-background sm:-mx-6 lg:hidden print:hidden">
      <div className="flex items-center gap-3 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6">
       <div className="min-w-0 flex-1">
        <p className="truncate text-sm font-semibold text-foreground">{title}</p>
        <p className={cn("cj-small truncate", state.tone === "hot" ? "text-brick" : "text-muted-foreground")}>{state.headline}</p>
       </div>
-      <DocumentFileButton downloadUrl={downloadUrl} viewerHref={viewerHref}>
+      <DocumentFileButton downloadUrl={primary.url} viewerHref={primary.viewerHref}>
        Open
       </DocumentFileButton>
      </div>

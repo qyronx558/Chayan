@@ -1,7 +1,7 @@
 import { buildLlmsTxt } from "@/lib/seo/llms"
 
 /** https://llmstxt.org - a markdown map of the site for AI assistants (Admin → SEO → AI search). */
-export const revalidate = 21600
+export const revalidate = 86400
 
 export async function GET() {
   return new Response(await buildLlmsTxt(false), {

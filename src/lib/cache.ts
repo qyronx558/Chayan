@@ -48,6 +48,7 @@ export type ContentKind =
   | "syllabus"
   | "blog"
   | "featured"
+  | "exam"
 
 export interface RevalidateScope {
   categorySlugs?: (string | null | undefined)[]
@@ -66,6 +67,7 @@ const LIST_ROUTES: Record<ContentKind, string[]> = {
   syllabus: ["/syllabus"],
   blog: ["/blog"],
   featured: [],
+  exam: ["/exams"],
 }
 
 /** Search engines read these to find new pages, so they change together with the content. */
@@ -81,6 +83,7 @@ export const DETAIL_ROUTE: Partial<Record<ContentKind, string>> = {
   "answer-key": "/answer-key",
   syllabus: "/syllabus",
   blog: "/blog",
+  exam: "/exams",
 }
 
 const DETAIL_SUBPAGES: Partial<Record<ContentKind, string[]>> = {
@@ -93,16 +96,22 @@ const DETAIL_SUBPAGES: Partial<Record<ContentKind, string[]>> = {
   syllabus: ["/view"],
 }
 
+/** The newsroom scripts share this code but have no page cache: they ask the site to refresh instead. */
+function reportFailure(action: string, error: unknown) {
+  const isOutsideNext = error instanceof Error && error.message.includes("static generation store missing")
+  if (!isOutsideNext) console.error(`[cache] ${action} failed:`, error)
+}
+
 function safeRevalidatePath(path: string) {
   try {
     revalidatePath(path)
-  } catch (error) { console.error("[cache] revalidatePath failed:", error) }
+  } catch (error) { reportFailure("revalidatePath", error) }
 }
 
 function safeRevalidateTag(tag: string) {
   try {
     revalidateTag(tag, "max")
-  } catch (error) { console.error("[cache] revalidateTag failed:", error) }
+  } catch (error) { reportFailure("revalidateTag", error) }
 }
 
 export function revalidateTags(tags: string[]) {

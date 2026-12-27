@@ -9,7 +9,7 @@ import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { JobsClient } from "../../jobs-client"
 import { ListingPage } from "@/components/listing/ListingPage"
 
-export const revalidate = 21600
+export const revalidate = 604800
 
 export function generateStaticParams(): { stateSlug: string }[] {
   return []

@@ -17,7 +17,7 @@ import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getAnswerKey = cache((slug: string) => prisma.answerKey.findUnique({ where: { slug }, include: { department: true, category: true, job: true } }))
 
@@ -110,6 +110,8 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
           viewerHref={`/answer-key/${answerKey.slug}/view`}
           followJob={answerKey.job ? { jobId: answerKey.job.id } : null}
           publishedAt={answerKey.createdAt.toISOString()}
+          officialLinks={answerKey.officialLinks}
+          builtAt={new Date().getTime()}
           relatedTitle="Related Answer Keys"
           relatedItems={relatedKeys.map((rk) => ({
             href: `/answer-key/${rk.slug}`,

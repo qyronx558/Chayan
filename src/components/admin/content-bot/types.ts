@@ -21,6 +21,8 @@ export interface SourceRow extends SourceDef {
   enabled: boolean
   custom: boolean
   stats: SourceStats
+  /** Null until the first check. */
+  health: { lastCheckedAt: string; lastOkAt: string | null; lastNoticeAt: string | null; failures: number; lastError: string | null } | null
 }
 
 export interface SourcesResponse {

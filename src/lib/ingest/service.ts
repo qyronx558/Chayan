@@ -16,18 +16,17 @@ import { autoApproveFromSettings, canAutoApprove } from "./policy"
 import { getSeoSettingsSafe } from "@/lib/seo/settings"
 import { passesGate } from "@/lib/seo/gate"
 import { getBotSettings } from "./settings"
+import { ENTITY_FOR_KIND } from "@/lib/agents/entities"
+import { planFollowUps } from "@/lib/agents/follow-ups"
+import { planJobChange } from "@/lib/agents/notice-changes"
+import { recordCreated, unpublishPost, updatePost, type AgentRun } from "@/lib/agents/operator"
+import { isApplicationPage, isDocumentUrl, linkWithRole, type LinkRole, type OfficialLink } from "@/lib/links/official-links"
+import { linkEvidence } from "./grounding"
+import { markReleased } from "@/lib/exams/releases"
+import { matchJob, type JobCandidate } from "./match"
 import { contentHash, jaccard, titleTokens, todayIST, urlHash } from "./normalize"
 
 export const INGEST_BOT_EMAIL = "ingest-bot@chayanjobs.internal"
-
-const ENTITY_FOR_KIND: Record<IngestKind, string> = {
-  jobs: "Job",
-  results: "Result",
-  "admit-cards": "AdmitCard",
-  "answer-keys": "AnswerKey",
-  admissions: "Admission",
-  syllabus: "Syllabus",
-}
 
 export type ItemStatus = "POSTED" | "SKIPPED" | "DUPLICATE" | "FAILED"
 
@@ -36,6 +35,7 @@ export interface ItemResult {
   status: ItemStatus
   reason?: string
   entityId?: string
+  slug?: string
   moderation?: "APPROVED" | "PENDING"
   quality?: number
 }
@@ -72,15 +72,41 @@ function locationLabel(p: IngestPost): string {
   return "All India"
 }
 
+/** Two rows may share a label ("Exam"); the second one keeps its own entry. */
+function datesByLabel(rows: { label: string; date: string }[]): Record<string, string> {
+  const dates: Record<string, string> = {}
+  for (const { label, date } of rows) {
+    if (dates[label] === date) continue
+    const taken = Object.keys(dates).filter((key) => key === label || key.startsWith(`${label} (`)).length
+    dates[taken ? `${label} (${taken + 1})` : label] = date
+  }
+  return dates
+}
+
+function officialLinksFor({ officialNotification }: IngestPost, { kind, applyLink, officialLinks }: IngestPost["extraction"]): OfficialLink[] {
+  const links = officialLinks.filter((link) => link.role !== "apply" || isApplicationPage(link.url))
+  const add = (role: LinkRole, url: string) => {
+    if (!links.some((link) => link.url === url)) links.push({ role, label: "", url })
+  }
+  if (isApplicationPage(applyLink)) add(kind === "admissions" ? "admission" : "apply", applyLink)
+  if (isDocumentUrl(applyLink) && applyLink) add("application-form", applyLink)
+  add("notification", officialNotification)
+  return links
+}
+
 /** Maps a verified extraction onto the bulk-upload row keys of its module. */
 export function toImportRow(p: IngestPost, ex: IngestPost["extraction"], category: string, today: string): Record<string, unknown> {
   const common = {
+    officialNotification: p.officialNotification,
+    officialLinks: officialLinksFor(p, ex),
     title: ex.title,
     department: ex.department,
     category,
     status: "PUBLISHED",
   }
-  const dates = ex.importantDates?.length ? Object.fromEntries(ex.importantDates.map((r) => [r.label, r.date])) : null
+  const dates = ex.importantDates?.length ? datesByLabel(ex.importantDates) : null
+  const links = officialLinksFor(p, ex)
+  const exactPage = (role: LinkRole) => linkWithRole(links, role)?.url
   switch (ex.kind) {
     case "jobs":
       return {
@@ -102,19 +128,22 @@ export function toImportRow(p: IngestPost, ex: IngestPost["extraction"], categor
         documentsRequired: ex.documentsRequired,
         howToApply: ex.howToApply,
         importantDates: dates,
-        officialNotification: p.officialNotification,
+        officialNotification: exactPage("notification") ?? null,
         officialWebsite: ex.officialWebsite,
-        applyLink: ex.applyLink,
+        applyLink: isApplicationPage(ex.applyLink) ? ex.applyLink : null,
+        applyMode: ex.applyMode,
+        applicationEmail: ex.applicationEmail,
+        vacancyDetails: ex.vacancies,
         startDate: ex.startDate,
         lastDate: ex.lastDate,
         summary: ex.summary,
       }
     case "results":
-      return { ...common, description: ex.summary, pdfUrl: p.officialNotification, resultDate: ex.resultDate }
+      return { ...common, description: ex.summary, pdfUrl: exactPage("result") ?? p.officialNotification, resultDate: ex.resultDate }
     case "admit-cards":
-      return { ...common, description: ex.summary, downloadUrl: ex.applyLink ?? p.officialNotification, examDate: ex.examDate }
+      return { ...common, description: ex.summary, downloadUrl: exactPage("admit-card"), examDate: ex.examDate }
     case "answer-keys":
-      return { ...common, description: ex.summary, pdfUrl: p.officialNotification }
+      return { ...common, description: ex.summary, pdfUrl: exactPage("answer-key") ?? p.officialNotification }
     case "admissions":
       return {
         ...common,
@@ -125,7 +154,7 @@ export function toImportRow(p: IngestPost, ex: IngestPost["extraction"], categor
         pdfUrl: p.officialNotification,
       }
     case "syllabus":
-      return { ...common, description: ex.summary, pdfUrl: p.officialNotification }
+      return { ...common, description: ex.summary, pdfUrl: exactPage("syllabus") ?? p.officialNotification }
     default:
       return common
   }
@@ -168,8 +197,9 @@ async function recentTitles(kind: IngestKind): Promise<Set<string>[]> {
 /** Near-identical title already published recently ⇒ duplicate page. */
 export const NEAR_DUPLICATE_THRESHOLD = 0.88
 
-export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): Promise<ItemResult[]> {
+export async function ingestBatch(posts: IngestPost[], now: Date = new Date(), runId?: string): Promise<ItemResult[]> {
   const today = todayIST(now)
+  const run: AgentRun = { runId: runId ?? `ingest:${now.toISOString()}`, agent: "notice-desk" }
   const results: ItemResult[] = posts.map((p) => ({ sourceUrl: p.sourceUrl, status: "FAILED" as ItemStatus }))
   const meta: { hash?: string; quality?: QualityReport; kind?: string; entityId?: string; auto?: boolean }[] = posts.map(() => ({}))
 
@@ -215,6 +245,8 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
         grounded,
         verifiedRatio: g.verifiedRatio,
         llmConfidence: ex.confidence,
+        confirmed: p.confirmed,
+        applyLinkEvidenced: ex.applyLink !== null && linkEvidence(p.sourceText, p.links)(ex.applyLink),
       },
       today,
     )
@@ -222,6 +254,12 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
     meta[i].kind = kind
     if (quality.reject) {
       results[i] = { sourceUrl: p.sourceUrl, status: "SKIPPED", reason: quality.reject, quality: quality.score }
+      continue
+    }
+    if (kind === "jobs" && ex.noticeType !== "new") {
+      const outcome = p.confirmed ? await changePublishedJob(run, p, ex, today) : { status: "SKIPPED" as const, reason: `${ex.noticeType} notice not confirmed by a second reading` }
+      results[i] = { sourceUrl: p.sourceUrl, quality: quality.score, ...outcome }
+      meta[i].entityId = outcome.entityId
       continue
     }
     const category = resolveCategory(ex.category, p.level, categories)
@@ -261,6 +299,8 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
     }
   }
 
+  await linkToJobs(prepared)
+
   // 3. Insert through the shared import engine, one call per module.
   const byKind = new Map<IngestKind, Prepared[]>()
   for (const x of prepared) byKind.set(x.kind, [...(byKind.get(x.kind) ?? []), x])
@@ -269,7 +309,7 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
 
   for (const [kind, group] of byKind) {
     const decisions = group.map((x) => {
-      const auto = canAutoApprove(x.quality, cfg, approvedToday) && passesGate(kind, x.row, seoGate)
+      const auto = x.post.confirmed && canAutoApprove(x.quality, cfg, approvedToday) && passesGate(kind, x.row, seoGate)
       if (auto) approvedToday++
       return auto ? ("APPROVED" as const) : ("PENDING" as const)
     })
@@ -279,7 +319,7 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
       onRow: (i: number, outcome: RowOutcome) => {
         const x = group[i]
         if (outcome.status === "created") {
-          results[x.index] = { sourceUrl: x.post.sourceUrl, status: "POSTED", entityId: outcome.id, moderation: decisions[i], quality: x.quality.score }
+          results[x.index] = { sourceUrl: x.post.sourceUrl, status: "POSTED", entityId: outcome.id, slug: outcome.slug, moderation: decisions[i], quality: x.quality.score }
           meta[x.index].entityId = outcome.id
           meta[x.index].auto = decisions[i] === "APPROVED"
           if (decisions[i] === "APPROVED") {
@@ -295,6 +335,8 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
     })
   }
 
+  await afterPublishing(run, prepared, results, now)
+
   // 4. Remember every URL (dedupe for the next run + audit trail for reviewers).
   for (let i = 0; i < posts.length; i++) {
     const p = posts[i]
@@ -306,7 +348,7 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
       contentHash: m.hash ?? null,
       kind: m.kind ?? p.extraction.kind,
       status: r.status,
-      reason: r.reason?.slice(0, 500) ?? (m.quality?.flags.length ? m.quality.flags.join("; ").slice(0, 500) : null),
+      reason: r.reason?.slice(0, 500) ?? (r.moderation === "PENDING" && !p.confirmed ? "not confirmed by a second reading" : null) ?? (m.quality?.flags.length ? m.quality.flags.join("; ").slice(0, 500) : null),
       entityType: r.status === "POSTED" ? ENTITY_FOR_KIND[p.extraction.kind as IngestKind] : null,
       entityId: m.entityId ?? null,
       confidence: m.quality?.confidence ?? null,
@@ -336,4 +378,72 @@ export async function ingestBatch(posts: IngestPost[], now: Date = new Date()): 
     details: `Ingest batch: posted=${count("POSTED")} duplicate=${count("DUPLICATE")} skipped=${count("SKIPPED")} failed=${count("FAILED")}`,
   })
   return results
+}
+
+const CANDIDATE_DAYS = 540
+const LINKED_KINDS: IngestKind[] = ["results", "admit-cards", "answer-keys", "syllabus"]
+
+async function jobCandidates(department: string | null, advertisementNo: string | null): Promise<JobCandidate[]> {
+  const sameIssuer = department ? [{ department: { name: { equals: department, mode: "insensitive" as const } } }] : []
+  const sameNumber = advertisementNo ? [{ advertisementNo: { equals: advertisementNo, mode: "insensitive" as const } }] : []
+  const anyOf = [...sameIssuer, ...sameNumber]
+  if (!anyOf.length) return []
+  return prisma.job.findMany({
+    where: { moderation: "APPROVED", createdAt: { gte: new Date(Date.now() - CANDIDATE_DAYS * 86_400_000) }, OR: anyOf },
+    select: { id: true, title: true, advertisementNo: true },
+    orderBy: { createdAt: "desc" },
+    take: 300,
+  })
+}
+
+async function findJobFor({ title, department, advertisementNo }: IngestPost["extraction"]): Promise<string | null> {
+  return title ? matchJob({ title, advertisementNo }, await jobCandidates(department, advertisementNo)) : null
+}
+
+type ChangeOutcome = Pick<ItemResult, "status" | "reason" | "entityId" | "moderation">
+
+/** Extensions, corrections and withdrawals change the original job instead of creating a second one. */
+async function changePublishedJob(run: AgentRun, post: IngestPost, extraction: IngestPost["extraction"], today: string): Promise<ChangeOutcome> {
+  const jobId = await findJobFor(extraction)
+  if (!jobId) return { status: "SKIPPED", reason: `${extraction.noticeType} notice: the job it belongs to was not found` }
+  const ref = { entity: "Job", id: jobId } as const
+  if (extraction.noticeType === "withdrawal") {
+    await unpublishPost(run, ref, `Withdrawn by the department: ${post.sourceUrl}`)
+    return { status: "POSTED", reason: "job unpublished: recruitment withdrawn", entityId: jobId, moderation: "APPROVED" }
+  }
+  const job = await prisma.job.findUniqueOrThrow({ where: { id: jobId } })
+  const plan = planJobChange(job, extraction, post.officialNotification, today)
+  if (!plan) return { status: "SKIPPED", reason: "correction changes nothing we show", entityId: jobId }
+  await updatePost(run, ref, plan.changes, `${plan.summary} Source: ${post.sourceUrl}`)
+  await prisma.jobUpdate.create({ data: { jobId, summary: plan.summary, sourceUrl: post.officialNotification } })
+  return { status: "POSTED", reason: `updated: ${plan.summary}`, entityId: jobId, moderation: "APPROVED" }
+}
+
+async function linkToJobs(prepared: Prepared[]): Promise<void> {
+  for (const { kind, post, row } of prepared) {
+    if (LINKED_KINDS.includes(kind)) row.jobId = await findJobFor(post.extraction)
+  }
+}
+
+const STAGE_DONE_BY: Partial<Record<IngestKind, "ADMIT_CARD" | "ANSWER_KEY" | "RESULT">> = { "admit-cards": "ADMIT_CARD", "answer-keys": "ANSWER_KEY", results: "RESULT" }
+
+async function afterPublishing(run: AgentRun, prepared: Prepared[], results: ItemResult[], now: Date): Promise<void> {
+  for (const { index, kind, post, row } of prepared) {
+    const { status, moderation, entityId, slug } = results[index]
+    if (status !== "POSTED" || moderation !== "APPROVED" || !entityId) continue
+    await recordCreated(run, { entity: ENTITY_FOR_KIND[kind], id: entityId }, slug ?? "", `Published from ${post.sourceUrl}`)
+    if (kind === "jobs") await openFollowUps(entityId, post, row, now)
+    await markReleased({ kind, title: String(row.title), url: String(row.pdfUrl ?? row.downloadUrl ?? post.officialNotification) }, now)
+    const stage = STAGE_DONE_BY[kind]
+    if (stage && row.jobId) await prisma.followUpWatch.updateMany({ where: { jobId: String(row.jobId), stage, doneAt: null }, data: { doneAt: now } })
+  }
+}
+
+async function openFollowUps(jobId: string, { sourceId, extraction }: IngestPost, row: Record<string, unknown>, now: Date): Promise<void> {
+  const day = (value: string | null) => (value ? new Date(`${value}T00:00:00.000Z`) : null)
+  const plans = planFollowUps(
+    { startDate: day(extraction.startDate), lastDate: day(extraction.lastDate), examDate: day(extraction.examDate), hasApplyLink: Boolean(row.applyLink), appliesOnline: extraction.applyMode === "ONLINE" },
+    now,
+  )
+  await prisma.followUpWatch.createMany({ data: plans.map((plan) => ({ ...plan, jobId, sourceId })), skipDuplicates: true })
 }

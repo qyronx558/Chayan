@@ -12,7 +12,7 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getAdmission = cache((slug: string) => prisma.admission.findUnique({ where: { slug }, include: { department: true, category: true } }))
 

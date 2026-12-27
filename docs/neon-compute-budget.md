@@ -31,7 +31,7 @@ Invariants:
 
 ## Retention (enforced daily)
 
-`scripts/ingest/expire.ts` runs `runAnalyticsRollup()` (`src/lib/analytics/rollup.ts`) in the 18:25 UTC window. It finalises yesterday's `AnalyticsDay` row and deletes:
+`scripts/ingest/expire.ts` runs `runAnalyticsRollup()` (`src/lib/analytics/rollup.ts`) in the main shift. It finalises yesterday's `AnalyticsDay` row and deletes:
 
 | Table | Kept |
 |---|---|
@@ -48,9 +48,29 @@ Vercel functions are serverless: every warm instance holds its own Prisma pool. 
 
 `npx tsx scripts/db/index-audit.ts` (read-only) lists b-tree indexes that repeat a unique key or the leading column of a composite index, and indexes never scanned since statistics were reset. Migration `20261218000001_drop_redundant_indexes` removed the 49 redundant ones it found. Before dropping a "never scanned" index, run the audit against **production** after a few weeks of traffic; local numbers mean nothing.
 
+## Stored pages
+
+Public pages are rebuilt when their content changes, not on a short timer. Each script sends the exact pages it changed to `/api/cron/revalidate`. The timers are only a safety net:
+
+| Pages | Timer |
+|---|---|
+| Job, private job, result, admit card, answer key, admission, syllabus and exam pages | 30 days |
+| Category, state, district and company pages | 7 days |
+| Home, lists, RSS, sitemaps | 1 day (news sitemap 6 h) |
+
+Countdowns ("Closes tomorrow") are worked out in the browser (`src/hooks/useNow.ts`). Checked on a production build with a local database: 90 repeat visits to six pages made 0 queries. Any new write path **must** revalidate the slugs it changed, or visitors see the old page for weeks.
+
 ## Scheduled work
 
-New scheduled work must run inside an existing window (minutes `:15`–`:30` of hours 0, 6, 12 and 18 UTC), not on its own schedule. In long jobs, read everything up front and write in a few batches, and don't query between slow network or LLM calls.
+All scheduled content work is a **shift** (`scripts/agents/shift.ts`, [newsroom-schedule.md](newsroom-schedule.md)). Each task of a shift has up to three steps, and all tasks go through them together:
+
+1. `read`: lookups. The connection is closed afterwards.
+2. `work`: web sites, agents, link checks. **No queries**, so Neon can sleep.
+3. `write`: everything is saved in one opening, then one refresh list goes to the site.
+
+New scheduled work must be a `ShiftTask` in an existing shift, not a schedule of its own. A quick check answers from `.ingest-memory/` and opens the database only for a new notice. Every shift ends with a `SHIFT SUMMARY` line that shows how often and how long the database was open.
+
+Private feeds and the SEO scan read and save as they go, so they run in step 3 and make up most of its length.
 
 ## When to move up a rung
 

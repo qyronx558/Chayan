@@ -1,33 +1,25 @@
 name: content-ingest
 
 # Free all-India government content pipeline (see docs/content-ingest.md):
-#   scripts/ingest/run.ts → official notices → Gemini extraction → verify, score, store
+#   scripts/ingest/run.ts → official notices → agents read and check them → verify, score, store
+# The agents run on Claude when CLAUDE_CODE_OAUTH_TOKEN is set, else on Gemini (whose posts wait for review).
 # Everything runs here, inside GitHub Actions, straight against the database (DATABASE_URL in the
-# Production environment). Vercel is touched once per run, and only when posts were auto-approved:
+# Automation environment, which has no reviewer). Vercel is touched once per run, and only when posts were auto-approved:
 # one POST /api/cron/revalidate per content kind. Pending posts cost Vercel nothing.
 # Posts land in the admin review queue (moderation PENDING) unless the auto-approve policy allows them.
 # Set the repository variable INGEST_TRANSPORT=http to fall back to posting through /api/cron/ingest.
 #
-# Production environment secrets: DATABASE_URL, APP_URL, CRON_SECRET, GEMINI_API_KEY, GROQ_API_KEY (optional)
+# Automation environment secrets: DATABASE_URL, CLAUDE_CODE_OAUTH_TOKEN
+# Repo secrets: APP_URL, CRON_SECRET, GEMINI_API_KEY (optional), GROQ_API_KEY (optional)
 # Repo secrets for the http fallback / target=dev: INGEST_SECRET, DEV_APP_URL, DEV_INGEST_SECRET
-# Optional repo variables: INGEST_EXTERNAL_SCHEDULER, INGEST_DISTRICT_RUNNER, INGEST_TRANSPORT, GEMINI_MODEL, GROQ_MODEL
+# Optional repo variables: INGEST_DISTRICT_RUNNER, INGEST_TRANSPORT, INGEST_ENGINE, GEMINI_MODEL, GROQ_MODEL,
+#   AGENT_JANITOR (on = the nightly clean-up changes posts; otherwise it only lists what it would change)
 
-# On-time schedule: GitHub's cron often starts these hours late. For exact times, have a free external
-# cron (cron-job.org) start this workflow through GitHub's API directly, so Vercel is never woken up:
-#   POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/content-ingest.yml/dispatches
-#   Headers: Authorization: Bearer <fine-grained PAT, Actions: read & write>
-#            Accept: application/vnd.github+json
-#   every 6 h   {"ref":"main","inputs":{"target":"production","tier":"frequent","dry_run":"false","scheduled":"true"}}
-#   06:00 IST   {"ref":"main","inputs":{"target":"production","tier":"district","dry_run":"false","scheduled":"true"}}
-#   23:55 IST   {"ref":"main","inputs":{"target":"production","tier":"expire","dry_run":"false","scheduled":"true"}}
-# then set the repository variable INGEST_EXTERNAL_SCHEDULER=true so the GitHub crons below
-# stop (they are only the backup), and remove the old cron-job.org jobs that call the site.
+# This workflow has no timer: the newsroom's schedule lives in the Claude app and runs on the PC in India
+# (docs/newsroom-schedule.md). It is the backup for days when that PC is off, started by the newsroom chief
+# through the ChayanJobs connector, or by hand in Admin → Content bot.
 
 on:
-  schedule:
-    - cron: "15 */6 * * *"   # central + state boards, every 6h
-    - cron: "30 0 * * *"     # 06:00 IST - all district portals, 4 shards
-    - cron: "25 18 * * *"    # 23:55 IST - expire jobs whose last date passed
   workflow_dispatch:
     inputs:
       target:
@@ -38,7 +30,7 @@ on:
       tier:
         description: "Sources to crawl"
         type: choice
-        options: [central, state, frequent, district, all, expire]
+        options: [central, state, frequent, due, district, all, expire]
         default: central
       source:
         description: "Optional single source id (e.g. nic:bihar/patna) - overrides tier"
@@ -56,44 +48,41 @@ on:
 permissions:
   contents: read
 
-# One run per site at a time; a second one waits (no two runs extract the same notice at once).
+# One run per lane at a time. Lanes are separate, so a switched-off PC in India or a long board run
+# never holds up the expiry.
 concurrency:
-  group: content-ingest-${{ inputs.target || 'production' }}${{ (github.event.schedule == '25 18 * * *' || inputs.tier == 'expire') && '-expire' || '' }}
+  group: >-
+    content-ingest-${{ inputs.target || 'production' }}-${{
+    inputs.tier == 'expire' && 'expire' || inputs.tier == 'district' && 'district' || inputs.tier == 'due' && 'due' || 'boards' }}
   cancel-in-progress: false
 
 jobs:
   plan:
-    # GitHub's cron is the backup scheduler: skipped once INGEST_EXTERNAL_SCHEDULER=true.
-    # The repository check keeps forks' scheduled copies of this workflow from running.
-    if: >-
-      github.repository == 'qyronx558/Chayan' &&
-      github.event.schedule != '25 18 * * *' && inputs.tier != 'expire' &&
-      (github.event_name != 'schedule' || vars.INGEST_EXTERNAL_SCHEDULER != 'true')
+    if: github.repository == 'qyronx558/Chayan' && inputs.tier != 'expire'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - id: m
         env:
-          SCHEDULE: ${{ github.event.schedule }}
           TIER: ${{ inputs.tier }}
           SOURCE: ${{ inputs.source }}
           DISTRICT_RUNNER: ${{ vars.INGEST_DISTRICT_RUNNER }}
         run: |
           if [ -n "$SOURCE" ]; then
             m="[\"--source=$SOURCE\"]"
-          elif [ "$SCHEDULE" = "30 0 * * *" ] || [ "$TIER" = "district" ]; then
+          elif [ "$TIER" = "district" ]; then
             m='["--tier=district --shard=1/4","--tier=district --shard=2/4","--tier=district --shard=3/4","--tier=district --shard=4/4"]'
+          elif [ "$TIER" = "due" ]; then
+            m='["--tier=due"]'
           elif [ "$TIER" = "all" ]; then
             m='["--tier=central","--tier=state","--tier=district --shard=1/4","--tier=district --shard=2/4","--tier=district --shard=3/4","--tier=district --shard=4/4"]'
           elif [ "$TIER" = "frequent" ]; then
             m='["--tier=central","--tier=state"]'
           elif [ "$TIER" = "state" ]; then
             m='["--tier=state"]'
-          elif [ -z "$SCHEDULE" ]; then
-            m='["--tier=central"]'
           else
-            m='["--tier=central","--tier=state"]'
+            m='["--tier=central"]'
           fi
           # District PDFs are blocked outside India: without an India runner, district shards
           # would only spend time and LLM quota for nothing, so they are left out.
@@ -112,9 +101,9 @@ jobs:
     # INGEST_DISTRICT_RUNNER to the label of a self-hosted runner in India (e.g. "india") and
     # district shards run there; everything else stays on GitHub's runners.
     # The repo is public: a self-hosted runner is only safe because this workflow never runs
-    # on pull requests (schedule / workflow_dispatch only). Keep it that way.
+    # on pull requests (workflow_dispatch only). Keep it that way.
     runs-on: ${{ contains(matrix.args, '--tier=district') && vars.INGEST_DISTRICT_RUNNER || 'ubuntu-latest' }}
-    environment: Production
+    environment: Automation
     timeout-minutes: 45
     defaults:
       run:
@@ -137,8 +126,20 @@ jobs:
 
       - run: npx prisma generate
 
+      - uses: ./.github/actions/claude-code
+
+      # What the last run saw. With it, a check that finds nothing new never opens the database.
+      - uses: actions/cache@v4
+        if: ${{ inputs.target != 'dev' && !inputs.dry_run }}
+        with:
+          path: .ingest-memory
+          key: ingest-memory-${{ contains(matrix.args, '--tier=district') && 'district' || 'boards' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          restore-keys: ingest-memory-${{ contains(matrix.args, '--tier=district') && 'district' || 'boards' }}-
+
       - name: Run ingest
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          INGEST_ENGINE: ${{ vars.INGEST_ENGINE }}
           # target=dev never gets the production database: it posts to DEV_APP_URL over http instead.
           DATABASE_URL: ${{ inputs.target != 'dev' && secrets.DATABASE_URL || '' }}
           INGEST_TRANSPORT: ${{ vars.INGEST_TRANSPORT }}
@@ -153,7 +154,7 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           # Scheduled runs obey the pause / tier switches in Admin → Content bot; manual runs always go.
-          INGEST_SCHEDULED: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
+          INGEST_SCHEDULED: ${{ inputs.scheduled == true }}
           # District shards get 15 min each (override with INGEST_DISTRICT_TIME_BUDGET_MS) to cap Neon compute.
           INGEST_TIME_BUDGET_MS: ${{ contains(matrix.args, '--tier=district') && (vars.INGEST_DISTRICT_TIME_BUDGET_MS || '900000') || '' }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
@@ -162,7 +163,7 @@ jobs:
           direct=true
           if [ -z "$DATABASE_URL" ] || [ "$INGEST_TRANSPORT" = "http" ]; then direct=false; fi
           if [ -z "$DRY_RUN" ] && [ "$direct" = false ] && { [ -z "$INGEST_API_URL" ] || [ -z "$INGEST_SECRET" ]; }; then
-            echo "::error::Set DATABASE_URL in the Production environment (direct mode), or APP_URL / INGEST_SECRET (DEV_APP_URL / DEV_INGEST_SECRET for target=dev)."
+            echo "::error::Set DATABASE_URL in the Automation environment (direct mode), or APP_URL / INGEST_SECRET (DEV_APP_URL / DEV_INGEST_SECRET for target=dev)."
             exit 1
           fi
           if [ "$direct" = true ]; then echo "Mode: direct database (Vercel only refreshes pages for published posts)"; else echo "Mode: http via the site"; fi
@@ -180,13 +181,10 @@ jobs:
 
   expire-jobs:
     # Runs here against the database; the site is only asked to refresh listings if something expired.
-    if: >-
-      github.repository == 'qyronx558/Chayan' && (
-      (github.event.schedule == '25 18 * * *' && vars.INGEST_EXTERNAL_SCHEDULER != 'true') ||
-      (inputs.tier == 'expire' && inputs.target != 'dev' && !inputs.dry_run))
+    if: github.repository == 'qyronx558/Chayan' && inputs.tier == 'expire' && inputs.target != 'dev' && !inputs.dry_run
     runs-on: ubuntu-latest
-    environment: Production
-    timeout-minutes: 10
+    environment: Automation
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -206,7 +204,50 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "::error::DATABASE_URL is not set for the Production environment."
+            echo "::error::DATABASE_URL is not set for the Automation environment."
             exit 1
           fi
           npx tsx scripts/ingest/expire.ts
+
+      - uses: ./.github/actions/claude-code
+
+      # Repairs links and unpublishes wrong posts. Every change can be undone with agent-tools.yml.
+      - name: Care for live posts
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          INGEST_PUBLIC_URL: ${{ secrets.APP_URL }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DRY_RUN: ${{ vars.AGENT_JANITOR != 'on' && '--dry-run' || '' }}
+        run: npx tsx scripts/agents/janitor.ts $DRY_RUN
+
+      # Seven exams a night: the whole list is refreshed every week.
+      - name: Research exam dates
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          INGEST_PUBLIC_URL: ${{ secrets.APP_URL }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "No Claude token: skipped."; exit 0; fi
+          npx tsx scripts/agents/research-dates.ts --limit=7
+
+      - name: Look for new official sources (Sundays)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          INGEST_PUBLIC_URL: ${{ secrets.APP_URL }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ "$(date -u +%u)" != 7 ] || [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "Not today."; exit 0; fi
+          npx tsx scripts/agents/scout.ts

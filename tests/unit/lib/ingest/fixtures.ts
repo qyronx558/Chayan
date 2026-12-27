@@ -20,6 +20,12 @@ Important Dates: Start of application 12/11/2026, Last date 30/11/2026
 export function extraction(over: Partial<LlmExtraction> = {}): LlmExtraction {
   return {
     kind: "jobs",
+    noticeType: "new",
+    applyMode: "OFFLINE",
+    applicationEmail: null,
+    officialLinks: [],
+    vacancies: [],
+    leftOut: [],
     title: "District Health Society Patna Staff Nurse Recruitment 2026",
     department: "District Health Society, Patna",
     category: "Medical",

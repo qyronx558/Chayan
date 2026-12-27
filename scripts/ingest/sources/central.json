@@ -10,7 +10,7 @@
     "allowHosts": [
       "ibps.in"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "rrb",
@@ -24,7 +24,7 @@
       "indianrailways.gov.in",
       "rrbapply.gov.in"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "rrc-wr",
@@ -63,7 +63,7 @@
     "allowHosts": [
       "ugcnet.nta.ac.in"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "nta-cuet",
@@ -73,7 +73,7 @@
     "url": "https://cuet.nta.nic.in/",
     "include": "[.]pdf",
     "department": "National Testing Agency",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "sbi",
@@ -86,7 +86,7 @@
     "allowHosts": [
       "sbi.co.in"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "nabard",
@@ -172,7 +172,7 @@
     "url": "https://ctet.nic.in/",
     "include": "[.]pdf",
     "department": "Central Teacher Eligibility Test",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "coal-india",
@@ -276,7 +276,7 @@
     "allowHosts": [
       "csirnet.nta.ac.in"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "canara-bank",
@@ -381,7 +381,7 @@
     "url": "https://sscnr.nic.in/",
     "include": "[.]pdf",
     "department": "Staff Selection Commission",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "ssc-er",
@@ -394,7 +394,7 @@
     "allowHosts": [
       "sscer.org"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "ssc-wr",
@@ -407,7 +407,7 @@
     "allowHosts": [
       "sscwr.net"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "ssc-kkr",
@@ -417,7 +417,7 @@
     "url": "https://ssckkr.kar.nic.in/",
     "include": "[.]pdf",
     "department": "Staff Selection Commission",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "exim",

@@ -81,6 +81,9 @@ export const MAX_COPIED_RATIO = 0.35
 /** A notice whose newest date is older than this (and has no open deadline) is an archive item. */
 export const STALE_AFTER_DAYS = 45
 export const MIN_SUMMARY_CHARS = 160
+const CONFIRMED_SCAN_POINTS = 16
+/** Hides where it leads, so it is never opened from an Apply button. */
+const SHORT_LINK = /\/\/(www\.)?(bit\.ly|tinyurl\.com|goo\.gl|cutt\.ly|t\.co|rb\.gy)\//i
 
 export interface QualityInput {
   kind: IngestKind
@@ -99,6 +102,10 @@ export interface QualityInput {
   grounded: boolean
   verifiedRatio: number
   llmConfidence: number
+  /** A second, independent reading gave the same critical facts. */
+  confirmed?: boolean
+  /** The exact application address was found in the notice or on its page. */
+  applyLinkEvidenced?: boolean
 }
 
 export interface QualityReport {
@@ -148,14 +155,16 @@ export function assessQuality(q: QualityInput, today: string = todayIST()): Qual
   }
 
   for (const [name, link] of [["apply link", q.applyLink], ["official website", q.officialWebsite]] as const) {
-    if (link && !isOfficialUrl(link, q.allowHosts)) flags.push(`${name} is not an official domain`)
+    const isTrusted = isOfficialUrl(link, q.allowHosts) || (name === "apply link" && q.applyLinkEvidenced && !SHORT_LINK.test(link ?? ""))
+    if (link && !isTrusted) flags.push(`${name} is not an official domain`)
   }
 
-  if (!q.grounded) flags.push("scanned notice - facts not machine-verified")
-  else score += Math.round(q.verifiedRatio * 20)
+  if (q.grounded) score += Math.round(q.verifiedRatio * 20)
+  else if (q.confirmed) score += CONFIRMED_SCAN_POINTS
+  else flags.push("scanned notice - facts not machine-verified")
   if (q.grounded && q.verifiedRatio < 0.75) flags.push("several facts could not be verified")
 
-  const confidence = Math.max(0, Math.min(1, (q.grounded ? 0.5 + q.verifiedRatio * 0.5 : 0.4) * (0.5 + q.llmConfidence * 0.5)))
+  const confidence = Math.max(0, Math.min(1, (q.grounded ? 0.5 + q.verifiedRatio * 0.5 : q.confirmed ? 1 : 0.4) * (0.5 + q.llmConfidence * 0.5)))
   if (confidence < 0.6) flags.push("low confidence")
   return { score: Math.min(100, score), reject: null, flags, confidence }
 }

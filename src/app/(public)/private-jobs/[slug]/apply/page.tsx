@@ -15,7 +15,7 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getJob = cache((slug: string) =>
   prisma.privateJob.findUnique({
@@ -78,6 +78,7 @@ export default async function PrivateJobApplyPage({ params }: Props) {
       title={job.title}
       organization={job.company.name}
       officialUrl={targetUrl}
+      leaveWhenBlocked
       hostname={hostname}
       deadlineLabel={deadlineLabel}
       updatedLabel={job.updatedAt ? formatDate(job.updatedAt) : null}

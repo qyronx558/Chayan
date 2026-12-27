@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }, "PRIVATE_JOB", job.id)
 }
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 export async function generateStaticParams() {
   try {
@@ -118,7 +118,7 @@ export default async function PrivateJobPage({ params }: Props) {
       <SeoSummary entityType="PRIVATE_JOB" entityId={job.id} />
 
       {/* Description cleaned on the server: pasted HTML source / <style> designs never reach the browser. */}
-      <PrivateJobDetail job={JSON.parse(JSON.stringify({ ...job, description: cleanJobDescription(job.description) }))} />
+      <PrivateJobDetail builtAt={new Date().getTime()} job={JSON.parse(JSON.stringify({ ...job, description: cleanJobDescription(job.description) }))} />
       <EntityViewTracker entityType="PRIVATE_JOB" entityId={job.id} />
 
       <SeoFaq entityType="PRIVATE_JOB" entityId={job.id} />

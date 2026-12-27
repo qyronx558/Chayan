@@ -25,12 +25,18 @@ import { LiveDaysLeft } from "@/components/shared/DaysLeft"
 import { isLongClosedJob, isThinJob } from "@/lib/ingest/quality"
 import { isJobOpen } from "@/lib/jobs/open"
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getJob = cache((slug: string) =>
   prisma.job.findUnique({
     where: { slug },
-    include: { department: true, category: true, state: true, district: true },
+    include: {
+      department: true,
+      category: true,
+      state: true,
+      district: true,
+      updates: { orderBy: { createdAt: "desc" }, take: 10 },
+    },
   })
 )
 
@@ -172,6 +178,12 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
         officialNotification={job.officialNotification}
         officialWebsite={job.officialWebsite}
         applyLink={job.applyLink}
+        applyMode={job.applyMode}
+        applicationEmail={job.applicationEmail}
+        officialLinks={job.officialLinks}
+        vacancyDetails={job.vacancyDetails}
+        builtAt={new Date().getTime()}
+        updates={job.updates.map((update) => ({ id: update.id, summary: update.summary, date: update.createdAt.toISOString() }))}
         experience={job.experience}
         startDate={job.startDate?.toISOString() || null}
         lastDate={job.lastDate?.toISOString() || null}

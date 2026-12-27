@@ -20,9 +20,14 @@ async function allSources() {
   return { sources: applySourceOverrides(FILE_SOURCES, overrides), customIds }
 }
 
+async function loadHealth() {
+  const rows = await prisma.sourceHealth.findMany().catch(logAndReturn("api/admin/content-bot/sources", []))
+  return new Map(rows.map(({ sourceId, ...health }) => [sourceId, health]))
+}
+
 const bad = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status })
 
-/** GET ?q=&level=&state=&status=all|enabled|disabled|custom&page= → sources with 30-day results. */
+/** GET ?q=&level=&state=&status=all|enabled|disabled|custom|failing&page= → sources with 30-day results. */
 export async function GET(request: NextRequest) {
   const guard = await requireBotAdmin()
   if (!guard.ok) return guard.response
@@ -34,12 +39,14 @@ export async function GET(request: NextRequest) {
   const page = Math.max(1, Number(sp.get("page")) || 1)
 
   const { sources, customIds } = await allSources()
+  const health = await loadHealth()
   const filtered = sources.filter((s) => {
     if (level && s.level !== level) return false
     if (state && s.state !== state) return false
     if (status === "enabled" && s.disabled) return false
     if (status === "disabled" && !s.disabled) return false
     if (status === "custom" && !customIds.has(s.id)) return false
+    if (status === "failing" && (s.disabled || !health.get(s.id)?.failures)) return false
     if (q && ![s.id, s.name, s.state, s.district, s.url].some((v) => v?.toLowerCase().includes(q))) return false
     return true
   })
@@ -81,6 +88,7 @@ export async function GET(request: NextRequest) {
       ...s,
       enabled: !s.disabled,
       custom: customIds.has(s.id),
+      health: health.get(s.id) ?? null,
       stats: stats.get(s.id) ?? { posted: 0, duplicate: 0, skipped: 0, failed: 0, lastActivity: null },
     })),
   })
