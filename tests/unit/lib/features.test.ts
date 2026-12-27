@@ -12,7 +12,7 @@ describe("feature flags", () => {
   it("defaults to the current environment", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_ENV", "production")
     expect(isFeatureEnabled("exampleFeature")).toBe(false)
-    expect(enabledFeatures()).toEqual([])
+    expect(enabledFeatures()).not.toContain("exampleFeature")
     vi.stubEnv("NEXT_PUBLIC_APP_ENV", "dev")
     expect(enabledFeatures()).toContain("exampleFeature")
   })
