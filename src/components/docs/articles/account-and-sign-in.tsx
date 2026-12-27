@@ -27,7 +27,7 @@ export default function Body() {
           rows={[
             ["Read every post", "Everything on the left, plus:"],
             ["Search and filter", "Bookmarks and the application tracker"],
-            ["Use all free tools", "Alerts by email and SMS, and deadline reminders"],
+            ["Use all free tools, and follow jobs for alerts", "Announcements and replies in the bell"],
             ["Read discussions", "Ask questions and reply in discussions"],
             ["", "Resume match scores for private jobs"],
           ]}

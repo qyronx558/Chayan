@@ -148,6 +148,9 @@ jobs:
           INGEST_API_URL: ${{ inputs.target == 'dev' && secrets.DEV_APP_URL || secrets.APP_URL }}
           INGEST_SECRET: ${{ inputs.target == 'dev' && secrets.DEV_INGEST_SECRET || secrets.INGEST_SECRET }}
           INGEST_PUBLIC_URL: ${{ secrets.APP_URL }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           # Optional repository *variables* (Settings → Variables): change the model without a code change.
@@ -208,6 +211,16 @@ jobs:
             exit 1
           fi
           npx tsx scripts/ingest/expire.ts
+
+      - name: Alerts for followers
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: npx tsx scripts/agents/follow-alerts.ts
 
       - uses: ./.github/actions/claude-code
 

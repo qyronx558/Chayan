@@ -10,6 +10,7 @@ const { auth, prismaMock, writeAuditLog, revalidatePublicContent } = vi.hoisted(
     bookmark: { deleteMany: vi.fn() },
     jobView: { deleteMany: vi.fn() },
     application: { findMany: vi.fn() },
+    pushFollow: { findMany: vi.fn() },
     discussionThread: { findMany: vi.fn() },
     coinLedger: { findMany: vi.fn() },
     rewardEnrollment: { findMany: vi.fn() },
@@ -48,6 +49,7 @@ beforeEach(() => {
   prismaMock.job.findMany.mockImplementation(async ({ where }) => (where.id ? [] : jobs))
   prismaMock.privateJob.findMany.mockImplementation(async ({ where }) => (where.id ? [] : privateJobs))
   prismaMock.application.findMany.mockResolvedValue([{ jobId: "j2" }])
+  prismaMock.pushFollow.findMany.mockResolvedValue([])
   prismaMock.discussionThread.findMany.mockImplementation(async ({ where }) => (where.postType === "JOB" ? [{ postId: "j4" }] : []))
   prismaMock.coinLedger.findMany.mockResolvedValue([{ jobId: "p2" }])
   prismaMock.rewardEnrollment.findMany.mockResolvedValue([])
@@ -80,6 +82,12 @@ describe("purge rules", () => {
     expect(r.slugs).toEqual({ job: ["old-job"], privateJob: ["old-private"] })
     expect(prismaMock.$transaction).not.toHaveBeenCalled()
     expect(prismaMock.contentRetentionSettings.upsert).not.toHaveBeenCalled()
+  })
+
+  it("keeps a job somebody follows, so its result can still be announced", async () => {
+    prismaMock.pushFollow.findMany.mockResolvedValue([{ jobId: "j1" }])
+    const r = await purgeExpiredContent({ jobGraceDays: 30, privateJobGraceDays: 30, dryRun: true })
+    expect(r.jobs).toEqual({ deleted: 0, kept: 4 })
   })
 
   it("deletes only unprotected ids, with their bookmarks and views", async () => {

@@ -78,17 +78,14 @@ export default function Body() {
 
       <DocSection id="alerts" title="Alerts">
         <Faq q="I’m getting too many emails.">
-          <p>
-            Switch the email digest to <em>Daily</em> or <em>Weekly</em> in <UiPath items={["Profile", "Notifications"]} />, and narrow
-            your preferred states and categories in <UiPath items={["Profile"]} />.
-          </p>
+          <p>Every newsletter has an unsubscribe link at the bottom. Alerts for jobs you follow are not sent by email.</p>
         </Faq>
-        <Faq q="I’m not getting any alerts.">
+        <Faq q="I follow a job but get no alerts.">
           <ul>
-            <li>Check the alerts are switched on in <UiPath items={["Profile", "Notifications"]} />.</li>
-            <li>Make sure <em>Mute all notifications</em> is off in <UiPath items={["Profile", "Settings"]} />.</li>
-            <li>For SMS, add your phone number to your profile. Quiet hours hold SMS between 22:00 and 07:00.</li>
-            <li>Add our email address to your contacts so alerts don’t land in spam.</li>
+            <li>Check the job is listed in <Link href="/following">Following</Link> on this device.</li>
+            <li>Allow notifications for ChayanJobs in your browser, and for the browser in your phone’s settings.</li>
+            <li>On iPhone, open ChayanJobs from your home screen and tap Follow there.</li>
+            <li>We only write when there is news: a new document, a changed date or a form that closes soon.</li>
           </ul>
         </Faq>
       </DocSection>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Bell, BellRing, Check, Loader2 } from "lucide-react"
+import { Check, Loader2 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,8 +10,11 @@ import {
  PopoverContent,
  PopoverTrigger,
 } from "@/components/ui/popover"
+import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { notificationHref } from "@/lib/notifications"
+import { BellIcon, bellLabel } from "./BellIcon"
+import { GuestNotificationBell } from "./GuestNotificationBell"
 
 interface UserNotification {
  id: string
@@ -38,7 +41,7 @@ const typeLabel: Record<string, string> = {
 const NOTIFICATION_POLL_MS = 5 * 60_000
 
 export function NotificationBell() {
- const { data: session } = useSession()
+ const { data: session, status } = useSession()
  const userId = session?.user?.id
  const [open, setOpen] = React.useState(false)
  const [notifications, setNotifications] = React.useState<UserNotification[]>([])
@@ -135,21 +138,27 @@ export function NotificationBell() {
   }
  }
 
+ const markAllRead = async () => {
+  try {
+   const res = await fetch("/api/user/notifications", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ read: true }),
+   })
+   if (!res.ok) throw new Error(`HTTP ${res.status}`)
+   setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+   setUnreadCount(0)
+   if (userId) sessionStorage.removeItem(`cj_notif:${userId}`)
+  } catch (error) {
+   console.error("[notifications] could not mark all as read:", error)
+   toast("Your notifications were not marked as read. Try again.", "destructive")
+  }
+ }
+
  // Always visible in the header: guests get a bell linking to the public
  // notifications page, signed-in users get the live popover.
  if (!session?.user) {
-  return (
-   <Button
-    variant="ghost"
-    size="icon"
-    asChild
-    className="rounded-full text-muted-foreground hover:text-foreground"
-   >
-    <Link href="/notifications" aria-label="Notifications">
-     <Bell className="h-5 w-5" />
-    </Link>
-   </Button>
-  )
+  return <GuestNotificationBell isSignedOut={status === "unauthenticated"} />
  }
 
  return (
@@ -158,25 +167,19 @@ export function NotificationBell() {
     <Button
      variant="ghost"
      size="icon"
+     aria-label={bellLabel(unreadCount)}
      className="relative rounded-full text-muted-foreground hover:text-foreground"
     >
-     {unreadCount > 0 ? (
-      <BellRing className="h-5 w-5" />
-     ) : (
-      <Bell className="h-5 w-5" />
-     )}
-     {unreadCount > 0 && (
-      <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper-2 px-1 text-[10px] font-bold text-paper">
-       {unreadCount > 9 ? "9+" : unreadCount}
-      </span>
-     )}
+     <BellIcon unreadCount={unreadCount} />
     </Button>
    </PopoverTrigger>
    <PopoverContent align="end" className="w-80 p-0" sideOffset={8}>
     <div className="flex items-center justify-between border-b px-4 py-3">
      <h3 className="text-sm font-semibold">Notifications</h3>
      {unreadCount > 0 && (
-      <span className="text-xs text-muted-foreground">{unreadCount} unread</span>
+      <button type="button" onClick={markAllRead} className="text-xs font-medium text-brick hover:underline">
+       Mark all {unreadCount} as read
+      </button>
      )}
     </div>
     <div className="max-h-80 overflow-y-auto">

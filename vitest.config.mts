@@ -33,6 +33,7 @@ export default defineConfig({
         "src/lib/admin/usePageSize.ts",
         "src/lib/bulk-upload/client.ts",
         "src/lib/download-pdf.ts",
+        "src/lib/push/client.ts",
       ],
       thresholds: {
         lines: COVERAGE_THRESHOLD,

@@ -1,18 +1,19 @@
+import { isFeatureEnabled } from "@/lib/features"
 import Link from "next/link"
 import { Callout, DocSection, InfoTable, UiPath } from "../DocPrimitives"
 import type { DocMeta } from "../types"
 
 export const meta: DocMeta = {
   slug: "alerts-and-newsletter",
-  title: "Notifications, alerts and the newsletter",
-  description: "Choose exactly which updates reach you, how often, and when to keep quiet.",
+  title: "Alerts and the newsletter",
+  description: "Follow a job or exam to hear about it on your phone, and get the newsletter by email.",
   group: "account",
-  minutes: 5,
+  minutes: 4,
   toc: [
-    { id: "kinds", title: "Three ways we keep you updated" },
+    { id: "kinds", title: "Ways to stay updated" },
+    { id: "alerts", title: "Follow a job or exam" },
+    { id: "iphone", title: "On iPhone and iPad" },
     { id: "bell", title: "The bell" },
-    { id: "alerts", title: "Choosing your alerts" },
-    { id: "delivery", title: "How often, and quiet hours" },
     { id: "newsletter", title: "The newsletter" },
     { id: "stop", title: "Turning things off" },
   ],
@@ -21,77 +22,67 @@ export const meta: DocMeta = {
 export default function Body() {
   return (
     <>
-      <DocSection id="kinds" title="Three ways we keep you updated">
+      <DocSection id="kinds" title="Ways to stay updated">
         <InfoTable
           head={["Way", "What it is", "Needs an account"]}
           rows={[
-            ["Notifications page", "Public announcements: new posts, date changes, important notices", "No"],
-            ["The bell", "Your personal notifications, live on the site", "Yes"],
-            ["Email and SMS alerts", "Updates that reach you when you are not on the site", "Yes"],
+            ["Follow", "A notification on your phone or computer about one job or exam", "No"],
+            ["Newsletter", "A regular email with new jobs, results and admit cards", "No"],
+            ["The bell", "New announcements on the site, and replies to your comments when signed in", "No"],
+            ["Notifications page", "Public announcements and important notices", "No"],
           ]}
         />
+      </DocSection>
+
+      <DocSection id="alerts" title="Follow a job or exam">
+        {!isFeatureEnabled("pushAlerts") && (
+          <Callout tone="note" title="Coming soon">The Follow button is being tested and is not on the site yet.</Callout>
+        )}
         <p>
-          The <Link href="/notifications">Notifications page</Link> is open to everyone. Each notice has a button to the official
-          link and, when we have a full post about it, <strong>View details</strong>.
+          Tap <strong>Follow</strong> on a job, admit card, answer key, result or exam page, then allow notifications when your
+          browser asks. You hear from us when:
+        </p>
+        <ul>
+          <li>the admit card, answer key or result is published on ChayanJobs;</li>
+          <li>the last date or other details change;</li>
+          <li>the form closes in 3 days or less.</li>
+        </ul>
+        <Callout tone="tip" title="Keep checking the official site near important dates">
+          We read official websites several times a day, so an alert usually arrives within a few hours of the release, not at
+          the same minute.
+        </Callout>
+        <p>
+          <Link href="/following">Following</Link> lists what this device follows. Each phone or computer has its own list, so
+          tap Follow on every device where you want alerts.
+        </p>
+      </DocSection>
+
+      <DocSection id="iphone" title="On iPhone and iPad">
+        <p>
+          Apple allows alerts only for sites on your home screen. In Safari tap <UiPath items={["Share", "Add to Home Screen"]} />,
+          open ChayanJobs from your home screen, then tap Follow there.
         </p>
       </DocSection>
 
       <DocSection id="bell" title="The bell">
         <p>
-          When you are signed in, the bell in the header shows a count of unread notifications. New ones appear the moment they
-          are published, with no need to refresh. Tap a notification to open it.
-        </p>
-      </DocSection>
-
-      <DocSection id="alerts" title="Choosing your alerts">
-        <p>
-          Go to <UiPath items={["Profile", "Notifications"]} />. Each row is a kind of update; switch on the channels you want. Your
-          choices save on their own.
-        </p>
-        <InfoTable
-          head={["Alert", "You hear about"]}
-          rows={[
-            ["New jobs matching my preferences", "Jobs in your preferred states and categories"],
-            ["Results", "Result declarations"],
-            ["Admit cards", "Hall ticket releases"],
-            ["Answer keys", "Answer key releases"],
-            ["Deadline reminders", "Last dates of tracked jobs, 3 days before"],
-            ["Security alerts", "Password changes, two-step login and new sign-ins"],
-          ]}
-        />
-        <Callout tone="tip" title="Better alerts start with your profile">
-          Job alerts follow your preferred states and categories. Set them in <UiPath items={["Profile"]} /> or you may get too many
-          or too few. SMS alerts need a phone number on your profile.
-        </Callout>
-      </DocSection>
-
-      <DocSection id="delivery" title="How often, and quiet hours">
-        <InfoTable
-          head={["Email digest", "What you get"]}
-          rows={[
-            ["Instant", "An email as each update happens"],
-            ["Daily at 8:00", "One email each morning with everything new"],
-            ["Weekly", "One summary email a week"],
-          ]}
-        />
-        <p>
-          Turn on <strong>Quiet hours</strong> to stop SMS and push messages from 22:00 to 07:00. Email keeps arriving, quietly,
-          in your inbox.
+          The bell in the header turns red and shows how many notifications you have not opened. Without an account it counts
+          new public announcements, and clears when you open the Notifications page. When you are signed in, it counts your own unread announcements and replies. Choose what appears there in{" "}
+          <UiPath items={["Profile", "Notifications"]} />. The bell does not list every new post: follow a job to be told about it.
         </p>
       </DocSection>
 
       <DocSection id="newsletter" title="The newsletter">
         <p>
-          You do not need an account for the newsletter. Enter your email in the box in the footer of any page. You get a regular
-          digest of new jobs, results and deadlines. Signed-in users can also switch on the <strong>Monday weekly digest</strong>{" "}
-          in <UiPath items={["Profile", "Settings", "Communication"]} />.
+          Enter your email in the box in the footer of any page. You get a digest of new jobs, results and admit cards on Monday,
+          Wednesday, Friday and Saturday mornings, when there is something new.
         </p>
       </DocSection>
 
       <DocSection id="stop" title="Turning things off">
         <ul>
-          <li>Switch off single alerts in <UiPath items={["Profile", "Notifications"]} />.</li>
-          <li>Pause everything at once with <UiPath items={["Profile", "Settings", "Mute all notifications"]} />.</li>
+          <li>Tap <strong>Following</strong> on a page to stop its alerts, or use <Link href="/following">Following</Link> to stop them all.</li>
+          <li>You can also block notifications for ChayanJobs in your browser settings.</li>
           <li>Every newsletter email has an unsubscribe link at the bottom.</li>
         </ul>
       </DocSection>

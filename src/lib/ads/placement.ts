@@ -8,6 +8,7 @@ const BLOCKED_PREFIXES = [
   "/employer",
   "/profile",
   "/unsubscribe",
+  "/following",
   "/login",
   "/register",
   "/forgot-password",

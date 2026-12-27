@@ -5,7 +5,7 @@ import type { DocMeta } from "../types"
 export const meta: DocMeta = {
   slug: "quick-start",
   title: "Quick start",
-  description: "From your first visit to a saved, tracked job with reminders, in about ten minutes.",
+  description: "From your first visit to a saved, tracked job with alerts, in about ten minutes.",
   group: "start",
   minutes: 5,
   toc: [
@@ -22,7 +22,7 @@ export default function Body() {
   return (
     <>
       <DocSection id="before" title="Before you begin">
-        <p>You can browse everything without an account. To save jobs and get reminders, keep these ready:</p>
+        <p>You can browse everything without an account. To save and track jobs, keep these ready:</p>
         <ul>
           <li>An email address you check, or a Google account.</li>
           <li>Your date of birth and highest qualification (for eligibility).</li>
@@ -69,11 +69,11 @@ export default function Body() {
           </Step>
           <Step title="Bookmark the job">Tap the bookmark icon on the job. It appears in <Link href="/bookmarks">My Bookmarks</Link>.</Step>
           <Step title="Add it to your tracker">
-            Set the tracker on the job page to <strong>Interested</strong>. You will get reminders 3 days before the last date
-            (if reminders are on).
+            Set the tracker on the job page to <strong>Interested</strong>, and change it as you go.
           </Step>
-          <Step title="Turn on the alerts you want">
-            Go to <UiPath items={["Profile", "Notifications"]} /> and choose which updates reach you by email or SMS.
+          <Step title="Follow the job">
+            Tap <strong>Follow</strong> on the job page and allow notifications. See{" "}
+            <Link href="/docs/alerts-and-newsletter">Alerts</Link>.
           </Step>
         </Steps>
       </DocSection>
@@ -94,13 +94,13 @@ export default function Body() {
           <li>
             Move the tracker to <strong>Applied</strong>. Keep the registration number and payment receipt from the official site.
           </li>
-          <li>When the admit card comes out, we notify you. Move the tracker to <strong>Admit Card</strong>.</li>
+          <li>When the admit card comes out, we notify you if you follow the job. Move the tracker to <strong>Admit Card</strong>.</li>
           <li>After the exam, compare your answers with the answer key and move to <strong>Exam Done</strong>.</li>
           <li>When the result is declared, move to <strong>Result Out</strong>.</li>
         </ol>
         <CardGrid>
           <CardLink href="/docs/application-tracker" title="Tracker and bookmarks">
-            All the tracker stages and how reminders work.
+            All the tracker stages, and your saved items.
           </CardLink>
           <CardLink href="/docs/government-jobs" title="Reading a job page">
             Every block on a job page, explained.

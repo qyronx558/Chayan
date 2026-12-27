@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 19, 2026">
+    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 28, 2026">
 
       <Clause title="Information We Collect">
         <p>
@@ -92,6 +92,19 @@ export default function PrivacyPage() {
           We use Google Analytics to understand how the site is used. On our own servers we keep only
           daily totals, such as how many times a page was viewed and which kind of site referred visitors.
           We do not store your IP address, browser details or a visitor identifier for this purpose.
+        </p>
+      </Clause>
+
+      <Clause title="Alerts on Your Device">
+        <p>
+          If you tap Follow and allow notifications, your browser gives us a technical address for this device. We store it with
+          the list of jobs and exams you follow, and which alerts were sent, only to send you those alerts. We do not store your
+          name, email or IP address with it, or link it to your account. Messages travel through your browser maker&apos;s
+          notification service (such as Google, Apple, Mozilla or Microsoft).
+        </p>
+        <p>
+          Choose &ldquo;Stop all alerts&rdquo; in <Link href="/following">Following</Link> to delete this data at once. It is also
+          deleted when your browser tells us the address no longer works, and each follow ends after 18 months.
         </p>
       </Clause>
 

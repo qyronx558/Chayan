@@ -28,6 +28,7 @@ import { DateList, DetailList, FactGrid, FeeList, JobStatusBadge } from "@/compo
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { CompanyLogo } from "@/components/private/CompanyLogo"
 import { JOB_PROSE, ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
+import { FollowButton } from "@/components/push/FollowButton"
 import { DetailSection, DetailSectionNav } from "@/components/shared/DetailSection"
 import { ImportantLinks } from "@/components/shared/ImportantLinks"
 import { RichTextView } from "@/components/shared/RichTextView"
@@ -220,7 +221,8 @@ export function JobDetailContent({
           {facts.length > 0 && <FactGrid facts={facts} className="mt-6 border-t border-[var(--cj-border)] pt-5" />}
 
           {/* Phones and tablets: on desktop these sit in the side rail. */}
-          <div className="mt-5 flex items-center gap-2 lg:hidden print:hidden">
+          <div className="mt-5 flex flex-wrap items-center gap-2 lg:hidden print:hidden">
+            <FollowButton kind="job" id={jobId} title={title} path={`/apply/${slug}`} />
             <ApplicationTracker jobId={jobId} variant="pill" />
             <BookmarkButton jobId={jobId} className={ROUND_ICON_BUTTON} />
           </div>

@@ -70,7 +70,7 @@ export default function Body() {
           regions={[
             { n: 1, label: "Title and status", detail: "Post name, department, status label and when it was updated." },
             { n: 2, label: "Quick summary", detail: "The two-minute version: vacancies, last date, fee, age, qualification." },
-            { n: 3, label: "Apply rail", detail: "Apply now, official site, bookmark, tracker and reminders. It stays in view as you scroll." },
+            { n: 3, label: "Apply rail", detail: "Apply now, official site, follow, tracker and bookmark. It stays in view as you scroll." },
             { n: 4, label: "Details", detail: "Important dates, eligibility, fee, salary, selection process and how to apply." },
             { n: 5, label: "Journey and checklist", detail: "Where the recruitment is now, and the documents you need." },
             { n: 6, label: "Discussion", detail: "Questions and answers from other aspirants." },
@@ -115,10 +115,10 @@ export default function Body() {
           only, so nobody else sees them.
         </p>
 
-        <DocSub>Follow and reminders</DocSub>
+        <DocSub>Follow</DocSub>
         <p>
-          The bell on the apply rail follows the job, so you get its admit card, exam and result updates even after the
-          application closes.
+          Tap Follow to get its admit card, answer key and result as a notification on this device, even after the application
+          closes. See <Link href="/docs/alerts-and-newsletter">Alerts</Link>.
         </p>
       </DocSection>
 

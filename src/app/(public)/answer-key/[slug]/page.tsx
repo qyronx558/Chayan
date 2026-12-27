@@ -108,7 +108,7 @@ export default async function AnswerKeyDetailPage({ params }: { params: Promise<
           downloadUrl={answerKey.pdfUrl}
           downloadLabel="Download Answer Key PDF"
           viewerHref={`/answer-key/${answerKey.slug}/view`}
-          followJob={answerKey.job ? { jobId: answerKey.job.id } : null}
+          followJob={answerKey.job && { id: answerKey.job.id, title: answerKey.job.title, slug: answerKey.job.slug }}
           publishedAt={answerKey.createdAt.toISOString()}
           officialLinks={answerKey.officialLinks}
           builtAt={new Date().getTime()}

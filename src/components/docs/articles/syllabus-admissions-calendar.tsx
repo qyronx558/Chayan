@@ -67,8 +67,8 @@ export default function Body() {
           <li>The schedule under the grid labels events <em>Today</em>, <em>Tomorrow</em> or <em>In X days</em>.</li>
           <li>The calendar address changes as you move and filter. Copy it to share the same view.</li>
           <li>
-            Want reminders instead of checking? Add jobs to your tracker and turn on deadline reminders in{" "}
-            <UiPath items={["Profile", "Notifications"]} />.
+            Want alerts instead of checking? Tap <strong>Follow</strong> on the job or exam page. See{" "}
+            <Link href="/docs/alerts-and-newsletter">Alerts</Link>.
           </li>
         </ul>
       </DocSection>
