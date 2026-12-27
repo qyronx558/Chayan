@@ -181,7 +181,7 @@ export function careTask({ limits = CARE_LIMITS, onlyLists = false }: { limits?:
       if (change) changes.push(change)
     }
     if (judged.length) await markJudged(judged)
-    console.log(`${changes.length} change(s) made. Undo all of them with: npm run newsroom:undo -- --run=${run.runId}`)
+    console.log(`${changes.length} change(s) made. Undo all of them with: npx tsx scripts/agents/undo.ts --live --run=${run.runId}`)
     return revalidationsFor(changes)
   }
 

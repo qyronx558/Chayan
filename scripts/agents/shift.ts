@@ -1,9 +1,9 @@
 /**
  * One shift of the newsroom, started by a scheduled task of the Claude app (docs/newsroom-schedule.md).
  *
- *   npm run newsroom -- --shift=main       everything, once a day
- *   npm run newsroom -- --shift=evening    central, state and private sources
- *   npm run newsroom -- --shift=quick      busy boards and expected results
+ *   npx tsx scripts/agents/shift.ts --live --shift=main       everything, once a day
+ *   npx tsx scripts/agents/shift.ts --live --shift=evening    central, state and private sources
+ *   npx tsx scripts/agents/shift.ts --live --shift=quick      busy boards and expected results
  *   add --dry-run to change nothing, --limit=20 to read at most 20 notices
  */
 import "../ingest/env" // must stay first

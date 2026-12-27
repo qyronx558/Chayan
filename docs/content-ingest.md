@@ -13,7 +13,7 @@
 
 **Schedule.** Scheduled tasks in the Claude app start `scripts/agents/shift.ts` on the PC in India; a cloud task, the chief, checks on them. Times, setup and the text of each task: [newsroom-schedule.md](newsroom-schedule.md). The GitHub workflow has no timer and is the backup.
 
-**Undo.** Every agent change keeps a full copy for 90 days. In the live folder: `npm run newsroom:undo` lists the last runs, `npm run newsroom:undo -- --run=<id>` brings one back. Or on GitHub: Actions → **agent-tools** → `list-runs`, then `undo-run`.
+**Undo.** Every agent change keeps a full copy for 90 days. In the live folder: `npm run newsroom:undo` lists the last runs, `npx tsx scripts/agents/undo.ts --live --run=<id>` brings one back. Or on GitHub: Actions → **agent-tools** → `list-runs`, then `undo-run`.
 
 **Daily clean-up** only lists what it would change until `AGENT_JANITOR=on` is set (in `.env.newsroom`; on GitHub, as a repository variable). When it wants to unpublish more than 20% of the posts it judged, or 100, it changes nothing.
 
