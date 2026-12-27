@@ -86,11 +86,17 @@ describe("consensus", () => {
 
 describe("matchJob", () => {
   const jobs = [
-    { id: "a", title: "BPSC Assistant Engineer Civil Recruitment 2026", advertisementNo: "32/2026" },
-    { id: "b", title: "BPSC Assistant Engineer Mechanical Recruitment 2026", advertisementNo: "33/2026" },
+    { id: "a", title: "BPSC Assistant Engineer Civil Recruitment 2026", advertisementNo: "32/2026", department: "Bihar Public Service Commission" },
+    { id: "b", title: "BPSC Assistant Engineer Mechanical Recruitment 2026", advertisementNo: "33/2026", department: "Bihar Public Service Commission" },
   ]
   it("matches by advertisement number first", () => {
-    expect(matchJob({ title: "Corrigendum", advertisementNo: "Advt. No. 33/2026" }, jobs)).toBe("b")
+    expect(matchJob({ title: "Corrigendum", advertisementNo: "Advt. No. 33/2026", department: "Bihar Public Service Commission" }, jobs)).toBe("b")
+  })
+  it("never matches another department's job that has the same number", () => {
+    const rssb = [{ id: "r", title: "RSSB Junior Engineer Recruitment 2026", advertisementNo: "10/2026", department: "Rajasthan Staff Selection Board" }]
+    const notice = { title: "APGCL Junior Manager (Instrumentation) Screening Test Candidate List 2026", advertisementNo: "10/2026", department: "Assam Public Service Commission" }
+    expect(matchJob(notice, rssb)).toBeNull()
+    expect(matchJob({ title: "Corrigendum", advertisementNo: "10/2026", department: null }, rssb)).toBeNull()
   })
   it("matches by title when only one job fits", () => {
     expect(matchJob({ title: "BPSC Assistant Engineer Civil Admit Card 2026", advertisementNo: null }, jobs)).toBe("a")

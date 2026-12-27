@@ -388,16 +388,17 @@ async function jobCandidates(department: string | null, advertisementNo: string 
   const sameNumber = advertisementNo ? [{ advertisementNo: { equals: advertisementNo, mode: "insensitive" as const } }] : []
   const anyOf = [...sameIssuer, ...sameNumber]
   if (!anyOf.length) return []
-  return prisma.job.findMany({
+  const jobs = await prisma.job.findMany({
     where: { moderation: "APPROVED", createdAt: { gte: new Date(Date.now() - CANDIDATE_DAYS * 86_400_000) }, OR: anyOf },
-    select: { id: true, title: true, advertisementNo: true },
+    select: { id: true, title: true, advertisementNo: true, department: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
     take: 300,
   })
+  return jobs.map((job) => ({ ...job, department: job.department.name }))
 }
 
 async function findJobFor({ title, department, advertisementNo }: IngestPost["extraction"]): Promise<string | null> {
-  return title ? matchJob({ title, advertisementNo }, await jobCandidates(department, advertisementNo)) : null
+  return title ? matchJob({ title, advertisementNo, department }, await jobCandidates(department, advertisementNo)) : null
 }
 
 type ChangeOutcome = Pick<ItemResult, "status" | "reason" | "entityId" | "moderation">
