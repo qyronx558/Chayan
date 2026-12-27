@@ -3,7 +3,8 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { SourceDef } from "@/lib/ingest/types"
-import { planShift } from "../../../scripts/agents/shift"
+import { followAlertsTask } from "../../../scripts/agents/follow-alerts"
+import { hasNewsForFollowers, planShift } from "../../../scripts/agents/shift"
 import { takeShiftLock } from "../../../scripts/agents/shift-lock"
 import { DatabaseWindow, runTasks, type ShiftTask } from "../../../scripts/agents/task"
 import { RunMemory, type RunSettings } from "../../../scripts/ingest/memory"
@@ -177,5 +178,20 @@ describe("shift plan", () => {
     const of = (level: SourceDef["level"], id: number) => ({ src: { level }, id })
     const order = takeTurns([of("DISTRICT", 1), of("DISTRICT", 2), of("CENTRAL", 3), of("STATE", 4), of("CENTRAL", 5)])
     expect(order.map(({ id }) => id)).toEqual([3, 4, 1, 5, 2])
+  })
+})
+
+describe("alerts for followers", () => {
+  it("run after the main and evening shift, and after a quick check only when it changed pages", () => {
+    expect(hasNewsForFollowers("main", [])).toBe(true)
+    expect(hasNewsForFollowers("evening", [])).toBe(true)
+    expect(hasNewsForFollowers("quick", [])).toBe(false)
+    expect(hasNewsForFollowers("quick", [{ kind: "result", slugs: ["ssc-cgl"] }])).toBe(true)
+  })
+
+  it("never open the database when the push keys are missing", async () => {
+    const database = new DatabaseWindow(async () => {})
+    await runTasks([followAlertsTask({ isDaily: true, send: null })], { log, isDryRun: false, database })
+    expect(database.openings).toBe(0)
   })
 })

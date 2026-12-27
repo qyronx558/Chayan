@@ -15,6 +15,7 @@ import { noticesTask, type NoticeOrder } from "../ingest/notices"
 import { mergeRevalidations, revalidateSite, type Revalidation } from "../ingest/site"
 import { directTransport } from "../ingest/transport"
 import { feedsTask } from "../private-feeds"
+import { followAlertsTask } from "./follow-alerts"
 import { careTask } from "./janitor"
 import { examDatesTask } from "./research-dates"
 import { scoutTask } from "./scout"
@@ -55,6 +56,11 @@ export function planShift(shift: ShiftName, notices: ShiftTask, today: Date): Sh
   ]
 }
 
+/** A quick check without news must not wake the database. */
+export function hasNewsForFollowers(shift: ShiftName, changes: Revalidation[]): boolean {
+  return shift !== "quick" || changes.length > 0
+}
+
 function requestedShift(): ShiftName {
   const name = process.argv.find((arg) => arg.startsWith("--shift="))?.split("=")[1]
   const shift = SHIFTS.find((known) => known === name)
@@ -86,6 +92,10 @@ async function runShift(shift: ShiftName): Promise<void> {
 
   const { changes, failures } = await runTasks(planShift(shift, notices, new Date()), { log, isDryRun, database })
   const missedRefreshes = isDryRun ? 0 : await refreshPages(changes, log)
+  if (hasNewsForFollowers(shift, changes)) {
+    const alerts = await runTasks([followAlertsTask({ isDaily: shift === "main" })], { log, isDryRun, database })
+    for (const [task, problem] of alerts.failures) failures.set(task, problem)
+  }
 
   const summary = {
     shift,

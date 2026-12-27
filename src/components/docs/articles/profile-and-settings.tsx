@@ -33,7 +33,7 @@ export default function Body() {
             ["Profile", "Name, phone, date of birth, qualification, preferred states and job interests"],
             ["Resume", "Upload or replace your resume for private job matches"],
             ["Security", "Password, two-step login, active sessions and recent sign-ins"],
-            ["Notifications", "Which alerts you get, and by email or SMS"],
+            ["Notifications", "What appears in the bell"],
             ["Settings", "Theme, text size, accessibility, time zone and site behaviour"],
             ["Data & Privacy", "Connected accounts, what we store, data download, account deletion"],
           ]}
@@ -41,13 +41,12 @@ export default function Body() {
       </DocSection>
 
       <DocSection id="details" title="Your details">
-        <p>These details decide which jobs we suggest and alert you about:</p>
+        <p>These details decide which jobs we suggest:</p>
         <ul>
           <li><strong>Date of birth</strong>: so we can show jobs within your age limit.</li>
           <li><strong>Qualification</strong>: your highest completed level.</li>
           <li><strong>Preferred states</strong>: where you want to work. Choose as many as you like.</li>
           <li><strong>Interested categories</strong>: for example banking, railway, defence, teaching.</li>
-          <li><strong>Phone</strong>: needed if you want SMS alerts.</li>
         </ul>
       </DocSection>
 
@@ -73,7 +72,7 @@ export default function Body() {
         <DocSub>Accessibility</DocSub>
         <p><strong>Reduce motion</strong> turns down animations. <strong>High contrast</strong> makes borders and text stronger.</p>
         <DocSub>Region and time</DocSub>
-        <p>Your time zone, used for deadline reminders. India (IST) is the default.</p>
+        <p>Your time zone. India (IST) is the default.</p>
         <DocSub>Navigation and behaviour</DocSub>
         <ul>
           <li><strong>Default start page</strong>: open the site straight to Jobs, Admit Cards, My Applications or another page.</li>

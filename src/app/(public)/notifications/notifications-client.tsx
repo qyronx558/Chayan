@@ -9,6 +9,7 @@ import { ListSearchBar } from "@/components/listing/ListFilters"
 import { ListMessage } from "@/components/listing/ListMessage"
 import { KindTile } from "@/components/updates/KindTile"
 import { notificationKind } from "@/components/updates/kinds"
+import { useMarkNoticesSeen } from "@/hooks/useUnseenNotices"
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll"
 import { InfiniteListFooter } from "@/components/ui/infinite-list-footer"
 import { SmartExternalLink } from "@/components/shared/SmartExternalLink"
@@ -47,6 +48,7 @@ type FilterType = "all" | "trending" | "category"
 
 export function NotificationsClient({ notifications: initialNotifications, categories }: NotificationsClientProps) {
  const dataVersion = useDataVersion()
+ useMarkNoticesSeen(initialNotifications[0]?.createdAt)
  const [notifications, setNotifications] = useState(initialNotifications)
  const [search, setSearch] = useState("")
  const [filter, setFilter] = useState<FilterType>("all")

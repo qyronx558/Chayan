@@ -29,7 +29,7 @@ import * as salary from "./articles/government-salary-explained"
 import * as fakeOffers from "./articles/spot-fake-job-offers"
 
 /** Date shown as "Last updated" on every guide. Change it when the docs are revised. */
-export const DOCS_UPDATED = "2026-12-18"
+export const DOCS_UPDATED = "2026-12-28"
 
 export const DOC_GROUPS: { id: DocGroupId; title: string; blurb: string }[] = [
   { id: "start", title: "Start here", blurb: "What ChayanJobs is, how it began, and your first ten minutes." },

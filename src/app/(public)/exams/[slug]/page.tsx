@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { BreadcrumbNav } from "@/components/layout/BreadcrumbNav"
 import { ExamStatus } from "@/components/exams/ExamStatus"
 import { PastDates } from "@/components/exams/PastDates"
+import { FollowButton } from "@/components/push/FollowButton"
 import { DetailSection } from "@/components/shared/DetailSection"
 import { ImportantLinks } from "@/components/shared/ImportantLinks"
 import { EXAM_GUIDANCE } from "@/lib/exams/guidance"
@@ -76,6 +77,7 @@ export default async function ExamEventPage({ params }: Props) {
             officialSite={event.officialSite}
             builtAt={new Date().getTime()}
           />
+          <FollowButton kind="exam" id={event.id} title={`${event.title} ${event.cycleYear}`} path={`/exams/${event.slug}`} className="mt-3 w-full sm:w-auto" />
           <p className="cj-small mt-4 text-muted-foreground">Facts last changed on {formatDate(event.factsChangedAt)}</p>
         </header>
 

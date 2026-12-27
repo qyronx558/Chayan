@@ -26,6 +26,10 @@ The PC must be on and awake with the Claude app open. A missed task runs once wh
    GEMINI_API_KEY=
    # Optional: new private jobs a day (100 when empty)
    FEEDS_DAILY_NEW_CAP=
+   # Alerts for followers (docs/push-alerts.md): the same three values as on Vercel
+   NEXT_PUBLIC_VAPID_PUBLIC_KEY=
+   VAPID_PRIVATE_KEY=
+   VAPID_SUBJECT=
    ```
 
    Git ignores this file. Ordinary commands never read it; only commands with `--live` do.

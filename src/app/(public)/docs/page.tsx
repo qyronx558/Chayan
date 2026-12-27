@@ -54,7 +54,7 @@ const paths = [
 const popular = [
   { slug: "account-and-sign-in", anchor: "forgot", label: "I forgot my password" },
   { slug: "security-and-privacy", anchor: "two-step", label: "Turn on two-step login" },
-  { slug: "alerts-and-newsletter", anchor: "alerts", label: "Choose which alerts I get" },
+  { slug: "alerts-and-newsletter", anchor: "alerts", label: "Get alerts for a job" },
   { slug: "application-tracker", anchor: "stages", label: "Track an application" },
   { slug: "results-admit-cards-answer-keys", anchor: "admit-cards", label: "Download an admit card" },
   { slug: "faq", anchor: "pages", label: "Official site is blank" },

@@ -5,14 +5,14 @@ import type { DocMeta } from "../types"
 export const meta: DocMeta = {
   slug: "application-tracker",
   title: "Application tracker and bookmarks",
-  description: "Keep every form you fill in one list, move it through each stage, and get reminded before anything is due.",
+  description: "Keep every form you fill in one list, and move it through each stage.",
   group: "apply",
   minutes: 5,
   toc: [
     { id: "difference", title: "Bookmark or track?" },
     { id: "stages", title: "Tracker stages" },
     { id: "how", title: "Tracking a job" },
-    { id: "reminders", title: "Reminders" },
+    { id: "alerts", title: "Alerts" },
     { id: "bookmarks", title: "My Bookmarks" },
   ],
 }
@@ -26,7 +26,6 @@ export default function Body() {
           rows={[
             ["Use it for", "Anything you want to read again", "A job or admission you are applying for"],
             ["Works with", "Jobs, private jobs, results, admit cards, syllabi", "Government jobs and admissions"],
-            ["Reminders", "No", "Yes: last date, admit card and result"],
             ["Find it in", <Link key="b" href="/bookmarks">My Bookmarks</Link>, <Link key="a" href="/applications">My Applications</Link>],
           ]}
         />
@@ -56,16 +55,10 @@ export default function Body() {
         </Steps>
       </DocSection>
 
-      <DocSection id="reminders" title="Reminders">
-        <p>For tracked jobs we remind you about:</p>
-        <ul>
-          <li>The application last date, <strong>3 days before</strong>.</li>
-          <li>The admit card release.</li>
-          <li>The result.</li>
-        </ul>
+      <DocSection id="alerts" title="Alerts">
         <p>
-          Choose how reminders reach you (email or SMS) in <UiPath items={["Profile", "Notifications"]} />. The time
-          zone for reminders is set in <UiPath items={["Profile", "Settings", "Region & time"]} />.
+          The tracker is your own list; it does not send messages. To hear about the last date, admit card and result, also tap{" "}
+          <strong>Follow</strong> on the job page. See <Link href="/docs/alerts-and-newsletter">Alerts</Link>.
         </p>
         <Callout tone="tip">Keep the stage up to date, so My Applications always shows what is really next for you.</Callout>
       </DocSection>

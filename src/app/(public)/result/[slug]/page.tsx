@@ -121,7 +121,7 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
           downloadLabel="Download Result PDF"
           viewerHref={`/result/${result.slug}/view`}
           bookmarkId={{ type: "result", id: result.id }}
-          followJob={result.job ? { jobId: result.job.id } : null}
+          followJob={result.job && { id: result.job.id, title: result.job.title, slug: result.job.slug }}
           primaryDate={result.resultDate ? result.resultDate.toISOString() : null}
           primaryDateLabel="Result declared"
           primaryDateMode="since"

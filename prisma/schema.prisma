@@ -524,6 +524,7 @@ model Job {
   jobView              JobView[]
   updates              JobUpdate[]
   followUps            FollowUpWatch[]
+  pushFollows          PushFollow[]
 
   @@index([title])
   @@index([status])
@@ -2351,6 +2352,7 @@ model ExamEvent {
   updatedAt         DateTime      @updatedAt
   exam              Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
   releases          ExamRelease[]
+  pushFollows       PushFollow[]
 
   @@unique([examId, kind])
   @@index([published])
@@ -2366,4 +2368,44 @@ model ExamRelease {
   event      ExamEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@unique([eventId, year])
+}
+
+/// A browser that allowed notifications. The endpoint is a secret address given by the browser maker;
+/// nothing here says who the visitor is.
+model PushDevice {
+  id         String         @id @default(cuid())
+  endpoint   String         @unique
+  p256dh     String
+  auth       String
+  createdAt  DateTime       @default(now())
+  follows    PushFollow[]
+  deliveries PushDelivery[]
+}
+
+/// What a device wants to hear about: one job or one exam page (enforced by a CHECK in the migration).
+model PushFollow {
+  id          String     @id @default(cuid())
+  deviceId    String
+  jobId       String?
+  examEventId String?
+  createdAt   DateTime   @default(now())
+  device      PushDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  job         Job?       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  examEvent   ExamEvent? @relation(fields: [examEventId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, jobId])
+  @@unique([deviceId, examEventId])
+  @@index([jobId])
+  @@index([examEventId])
+}
+
+/// Claimed before sending, so no device hears the same news twice.
+model PushDelivery {
+  deviceId String
+  eventKey String
+  sentAt   DateTime   @default(now())
+  device   PushDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@id([deviceId, eventKey])
+  @@index([sentAt])
 }

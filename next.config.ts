@@ -57,9 +57,12 @@ const nextConfig: NextConfig = {
         "/api/private-jobs/recommendations",
         "/api/cron/:path*",
         "/api/track/:path*",
+        "/api/push/:path*",
         "/api/mcp/:path*",
         "/connect/:path*",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "private, no-store" }] })),
+      // A changed service worker must reach phones at once.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       // Account screens: useful to the person signing in, useless as a search result.
       ...ACCOUNT_PAGES.map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
       // Google may read list data to render a page, but never lists the data itself in search.

@@ -6,7 +6,7 @@ import { logAndReturn } from "@/lib/log-fallback"
 /**
  * Deletes job postings that expired long ago. A posting is kept while anything
  * still depends on it: linked results / admit cards / answer keys / syllabus,
- * a user's application tracker, comments, coin or reward records, an active
+ * a user's application tracker, a follower waiting for its result, comments, coin or reward records, an active
  * featured slide, or (feed jobs) the source still listing it.
  */
 
@@ -113,11 +113,12 @@ function linkedFromFeatured(links: string[], prefix: string, slug: string): bool
 }
 
 async function protectedJobIds(ids: string[]): Promise<Set<string>> {
-  const [apps, threads] = await Promise.all([
+  const [apps, follows, threads] = await Promise.all([
     prisma.application.findMany({ where: { jobId: { in: ids } }, select: { jobId: true } }),
+    prisma.pushFollow.findMany({ where: { jobId: { in: ids } }, select: { jobId: true } }),
     prisma.discussionThread.findMany({ where: { postType: "JOB", postId: { in: ids }, commentCount: { gt: 0 } }, select: { postId: true } }),
   ])
-  return new Set([...apps.map((a) => a.jobId), ...threads.map((t) => t.postId)])
+  return new Set([...apps.map((a) => a.jobId), ...follows.map((f) => f.jobId as string), ...threads.map((t) => t.postId)])
 }
 
 async function protectedPrivateJobIds(ids: string[]): Promise<Set<string>> {

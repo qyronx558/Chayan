@@ -11,6 +11,7 @@ import { ApplyButton } from "@/components/jobs/ApplyButton"
 import { BeforeYouApply } from "@/components/jobs/BeforeYouApply"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
+import { FollowButton } from "@/components/push/FollowButton"
 import { ShareCard } from "@/components/shared/ShareCard"
 import { SmartExternalLink } from "@/components/shared/SmartExternalLink"
 
@@ -105,7 +106,8 @@ export function JobApplyRail(p: Props) {
         </div>
 
         {/* Phones and tablets have these at the top of the page. */}
-        <div className="flex items-center gap-2 max-lg:hidden">
+        <div className="flex flex-wrap items-center gap-2 max-lg:hidden">
+          <FollowButton kind="job" id={p.jobId} title={p.title} path={`/apply/${p.slug}`} className="w-full" />
           <ApplicationTracker jobId={p.jobId} variant="pill" className="flex-1" />
           <BookmarkButton jobId={p.jobId} className={ROUND_ICON_BUTTON} />
         </div>

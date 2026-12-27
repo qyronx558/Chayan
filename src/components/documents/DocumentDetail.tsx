@@ -21,7 +21,7 @@ import { SectionHeader } from "@/components/home/landing/shared"
 import { ApplicationTracker } from "@/components/jobs/ApplicationTracker"
 import type { JobFact } from "@/components/jobs/job-facts"
 import { FactGrid } from "@/components/jobs/job-ui"
-import { JobFollowBell } from "@/components/jobs/JobFollowBell"
+import { FollowButton } from "@/components/push/FollowButton"
 import { JobJourney } from "@/components/jobs/JobJourney"
 import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { JOB_PROSE, ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
@@ -67,7 +67,7 @@ interface DocumentDetailProps {
  bookmarkId?: { type: "result" | "admit-card"; id: string } | null
  bookmarkSyllabusId?: string | null
  application?: { type: "admission"; id: string } | null
- followJob?: { jobId: string } | null
+ followJob?: { id: string; title: string; slug: string } | null
  relatedTitle: string
  relatedItems: RelatedItem[]
  primaryDate?: string | null
@@ -186,7 +186,7 @@ export function DocumentDetail({
  const actions = (
   <>
    {application && <ApplicationTracker jobId={application.id} type="admission" variant="pill" />}
-   {followJob && <JobFollowBell jobId={followJob.jobId} />}
+   {followJob && <FollowButton kind="job" id={followJob.id} title={followJob.title} path={`/apply/${followJob.slug}`} />}
    {bookmarkSyllabusId && <BookmarkButton syllabusId={bookmarkSyllabusId} className={ROUND_ICON_BUTTON} />}
    {bookmarkId && (
     <BookmarkButton

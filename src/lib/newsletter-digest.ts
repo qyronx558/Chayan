@@ -28,37 +28,37 @@ async function getSince(): Promise<Date> {
 export async function buildDigestItems(since: Date): Promise<NewsletterDigestItem[]> {
   const [jobs, privateJobs, results, admitCards, answerKeys, admissions] = await Promise.all([
     prisma.job.findMany({
-      where: { createdAt: { gte: since }, status: "ACTIVE" },
+      where: { createdAt: { gte: since }, status: "ACTIVE", moderation: "APPROVED" },
       orderBy: { createdAt: "desc" },
       take: DIGEST_MAX_ITEMS,
       select: { title: true, slug: true, location: true, salary: true },
     }),
     prisma.privateJob.findMany({
-      where: { createdAt: { gte: since }, status: "ACTIVE" },
+      where: { createdAt: { gte: since }, status: "ACTIVE", moderation: "APPROVED" },
       orderBy: { createdAt: "desc" },
       take: DIGEST_MAX_ITEMS,
       select: { title: true, slug: true, location: true, salary: true },
     }),
     prisma.result.findMany({
-      where: { createdAt: { gte: since } },
+      where: { createdAt: { gte: since }, moderation: "APPROVED" },
       orderBy: { createdAt: "desc" },
       take: DIGEST_MAX_ITEMS,
       select: { title: true, slug: true },
     }),
     prisma.admitCard.findMany({
-      where: { createdAt: { gte: since } },
+      where: { createdAt: { gte: since }, moderation: "APPROVED" },
       orderBy: { createdAt: "desc" },
       take: DIGEST_MAX_ITEMS,
       select: { title: true, slug: true },
     }),
     prisma.answerKey.findMany({
-      where: { createdAt: { gte: since } },
+      where: { createdAt: { gte: since }, moderation: "APPROVED" },
       orderBy: { createdAt: "desc" },
       take: DIGEST_MAX_ITEMS,
       select: { title: true, slug: true },
     }),
     prisma.admission.findMany({
-      where: { createdAt: { gte: since } },
+      where: { createdAt: { gte: since }, moderation: "APPROVED" },
       orderBy: { createdAt: "desc" },
       take: DIGEST_MAX_ITEMS,
       select: { title: true, slug: true },

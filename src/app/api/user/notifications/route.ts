@@ -46,3 +46,26 @@ export async function GET(request: NextRequest) {
     return toErrorResponse(error, "Failed to fetch notifications")
   }
 }
+
+/** Marks everything as read. */
+export async function PUT(request: NextRequest) {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
+    }
+
+    const body = await request.json()
+    if (body?.read !== true) {
+      return NextResponse.json({ success: false, error: "Only mark-as-read is supported" }, { status: 400 })
+    }
+
+    await prisma.userNotification.updateMany({
+      where: { userId: session.user.id, read: false },
+      data: { read: true },
+    })
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    return toErrorResponse(error, "Failed to update notifications")
+  }
+}

@@ -112,7 +112,7 @@ export default async function AdmitCardDetailPage({ params }: { params: Promise<
           countdownDate={admitCard.examDate ? admitCard.examDate.toISOString() : null}
           countdownLabel="Exam Date"
           bookmarkId={{ type: "admit-card", id: admitCard.id }}
-          followJob={admitCard.job ? { jobId: admitCard.job.id } : null}
+          followJob={admitCard.job && { id: admitCard.job.id, title: admitCard.job.title, slug: admitCard.job.slug }}
           primaryDate={admitCard.examDate ? admitCard.examDate.toISOString() : null}
           primaryDateLabel="Exam date"
           primaryDateMode="countdown"

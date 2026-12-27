@@ -23,6 +23,7 @@
  * --scheduled (or INGEST_SCHEDULED=true): honour the admin pause / tier switches.
  */
 import "./env" // must stay first: loads .env before other modules read process.env
+import { followAlertsTask } from "../agents/follow-alerts"
 import { isStartedDirectly } from "../agents/standalone"
 import { DatabaseWindow, runTasks } from "../agents/task"
 import { engineName } from "./engine"
@@ -130,6 +131,10 @@ async function main() {
   const database = transport?.mode === "direct" ? new DatabaseWindow() : new DatabaseWindow(async () => {})
   const { changes, failures } = await runTasks([noticesTask(order, { transport, database, log })], { log, isDryRun: order.isDryRun, database })
   await revalidateSite(changes, log)
+  if (transport?.mode === "direct" && changes.length) {
+    const alerts = await runTasks([followAlertsTask({ isDaily: false })], { log, isDryRun: order.isDryRun, database })
+    for (const [task, problem] of alerts.failures) failures.set(task, problem)
+  }
   log(`Database: ${database.openings} opening(s), ${database.seconds} s`)
   if (failures.size) process.exitCode = 1
 }

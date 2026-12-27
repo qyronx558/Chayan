@@ -15,6 +15,8 @@ import { getAppEnv, type AppEnv } from "@/lib/app-env"
 export const FEATURES = {
   // Example entry - keep as a template, remove when you add the first real flag.
   exampleFeature: ["local", "dev"],
+  // Follow button and /following. Add "production" after the phone test in docs/push-alerts.md.
+  pushAlerts: ["local", "dev"],
 } as const satisfies Record<string, readonly AppEnv[]>
 
 export type FeatureName = keyof typeof FEATURES
