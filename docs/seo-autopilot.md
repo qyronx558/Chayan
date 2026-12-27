@@ -17,7 +17,7 @@ TRIAGE (SQL, no AI) → QUEUE → DRAFT (Gemini) → CHECKS (rules + AI reviewer
 3. **Autopilot → Controls.** Set the monthly budget and limits, then switch the autopilot **On** in Mission Control. It starts **off**, and every agent starts in **Propose** mode (or Off).
 4. Optional: `INGEST_GITHUB_TOKEN` (already used by the feeds panel) enables **Run now → Full run in background**, which uses GitHub shards.
 
-The scheduled run is the **"SEO autopilot" step in `private-job-feeds.yml`**. It runs after the SEO scan, in the same Neon wake window, so it adds no wake-up of its own. Setting the repo variable `SEO_SCHEDULE=off` skips it, along with the scan. The kill switch in the panel makes every run exit straight away.
+The scheduled run is the **"SEO autopilot" task of the newsroom main shift** (`scripts/agents/seo-steps.ts`). It runs after the SEO scan, in the same Neon wake window, so it adds no wake-up of its own. The kill switch in the panel makes every run exit straight away.
 
 ## Agents
 

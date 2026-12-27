@@ -1,7 +1,7 @@
 import { buildLlmsTxt } from "@/lib/seo/llms"
 
 /** Longer llms.txt with more pages and each page's TL;DR (Admin → SEO overrides). */
-export const revalidate = 21600
+export const revalidate = 86400
 
 export async function GET() {
   return new Response(await buildLlmsTxt(true), {

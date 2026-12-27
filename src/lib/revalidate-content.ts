@@ -77,3 +77,22 @@ export async function revalidateJobsByIds(ids: string[]) {
     revalidateLocationPages(stateSlug, districtSlug || null)
   }
 }
+
+/** Refreshes the pages of these posts, and the category, place and company pages that list them. */
+export async function revalidateSlugs(kind: ContentKind, slugs: string[]): Promise<void> {
+  const scopes = await scopesBySlug(kind, slugs)
+  for (const slug of slugs) revalidatePublicContent(kind, slug, scopes.get(slug))
+}
+
+async function scopesBySlug(kind: ContentKind, slugs: string[]): Promise<Map<string, RevalidateScope>> {
+  const where = { slug: { in: slugs } }
+  if (kind === "job") {
+    const jobs = await prisma.job.findMany({ where, select: JOB_SCOPE_SELECT })
+    return new Map(jobs.map((job) => [job.slug, { categorySlugs: [job.category?.slug], stateSlug: job.state?.slug, districtSlug: job.district?.slug }]))
+  }
+  if (kind === "private-job") {
+    const jobs = await prisma.privateJob.findMany({ where, select: { slug: true, company: { select: { slug: true } } } })
+    return new Map(jobs.map((job) => [job.slug, { companySlug: job.company?.slug }]))
+  }
+  return new Map()
+}

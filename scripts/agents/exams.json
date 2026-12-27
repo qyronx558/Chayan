@@ -1,0 +1,529 @@
+[
+ {
+  "exam": "CBSE 10th",
+  "category": "Education",
+  "officialSite": "https://www.cbse.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "cbse-10th-result",
+    "title": "CBSE 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "CBSE 12th",
+  "category": "Education",
+  "officialSite": "https://www.cbse.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "cbse-12th-result",
+    "title": "CBSE 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Bihar Board 10th",
+  "category": "Education",
+  "officialSite": "https://biharboardonline.bihar.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "bihar-board-10th-result",
+    "title": "Bihar Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Bihar Board 12th",
+  "category": "Education",
+  "officialSite": "https://biharboardonline.bihar.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "bihar-board-12th-result",
+    "title": "Bihar Board 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "UP Board 10th",
+  "category": "Education",
+  "officialSite": "https://upmsp.edu.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "up-board-10th-result",
+    "title": "UP Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "UP Board 12th",
+  "category": "Education",
+  "officialSite": "https://upmsp.edu.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "up-board-12th-result",
+    "title": "UP Board 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "MP Board 10th",
+  "category": "Education",
+  "officialSite": "https://mpbse.nic.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "mp-board-10th-result",
+    "title": "MP Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "MP Board 12th",
+  "category": "Education",
+  "officialSite": "https://mpbse.nic.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "mp-board-12th-result",
+    "title": "MP Board 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Rajasthan Board 10th",
+  "category": "Education",
+  "officialSite": "https://rajeduboard.rajasthan.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "rajasthan-board-10th-result",
+    "title": "Rajasthan Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Rajasthan Board 12th",
+  "category": "Education",
+  "officialSite": "https://rajeduboard.rajasthan.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "rajasthan-board-12th-result",
+    "title": "Rajasthan Board 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Jharkhand Board JAC 10th",
+  "category": "Education",
+  "officialSite": "https://jac.jharkhand.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "jharkhand-board-10th-result",
+    "title": "Jharkhand Board JAC 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Jharkhand Board JAC 12th",
+  "category": "Education",
+  "officialSite": "https://jac.jharkhand.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "jharkhand-board-12th-result",
+    "title": "Jharkhand Board JAC 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Chhattisgarh Board CGBSE 10th",
+  "category": "Education",
+  "officialSite": "https://cgbse.nic.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "chhattisgarh-board-10th-result",
+    "title": "Chhattisgarh Board CGBSE 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Chhattisgarh Board CGBSE 12th",
+  "category": "Education",
+  "officialSite": "https://cgbse.nic.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "chhattisgarh-board-12th-result",
+    "title": "Chhattisgarh Board CGBSE 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Punjab Board PSEB 10th",
+  "category": "Education",
+  "officialSite": "https://www.pseb.ac.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "punjab-board-10th-result",
+    "title": "Punjab Board PSEB 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Punjab Board PSEB 12th",
+  "category": "Education",
+  "officialSite": "https://www.pseb.ac.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "punjab-board-12th-result",
+    "title": "Punjab Board PSEB 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Haryana Board HBSE 10th",
+  "category": "Education",
+  "officialSite": "https://bseh.org.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "haryana-board-10th-result",
+    "title": "Haryana Board HBSE 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Haryana Board HBSE 12th",
+  "category": "Education",
+  "officialSite": "https://bseh.org.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "haryana-board-12th-result",
+    "title": "Haryana Board HBSE 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Himachal Board HPBOSE 10th",
+  "category": "Education",
+  "officialSite": "https://hpbose.org/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "himachal-board-10th-result",
+    "title": "Himachal Board HPBOSE 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Himachal Board HPBOSE 12th",
+  "category": "Education",
+  "officialSite": "https://hpbose.org/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "himachal-board-12th-result",
+    "title": "Himachal Board HPBOSE 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Uttarakhand Board UBSE 10th",
+  "category": "Education",
+  "officialSite": "https://ubse.uk.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "uttarakhand-board-10th-result",
+    "title": "Uttarakhand Board UBSE 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Uttarakhand Board UBSE 12th",
+  "category": "Education",
+  "officialSite": "https://ubse.uk.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "uttarakhand-board-12th-result",
+    "title": "Uttarakhand Board UBSE 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Gujarat Board GSEB 10th",
+  "category": "Education",
+  "officialSite": "https://www.gseb.org/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "gujarat-board-10th-result",
+    "title": "Gujarat Board GSEB 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Gujarat Board GSEB 12th",
+  "category": "Education",
+  "officialSite": "https://www.gseb.org/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "gujarat-board-12th-result",
+    "title": "Gujarat Board GSEB 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Maharashtra Board 10th",
+  "category": "Education",
+  "officialSite": "https://www.mahahsscboard.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "maharashtra-board-10th-result",
+    "title": "Maharashtra Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Maharashtra Board 12th",
+  "category": "Education",
+  "officialSite": "https://www.mahahsscboard.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "maharashtra-board-12th-result",
+    "title": "Maharashtra Board 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Karnataka Board KSEAB 10th",
+  "category": "Education",
+  "officialSite": "https://kseab.karnataka.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "karnataka-board-10th-result",
+    "title": "Karnataka Board KSEAB 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Karnataka Board KSEAB 12th",
+  "category": "Education",
+  "officialSite": "https://kseab.karnataka.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "karnataka-board-12th-result",
+    "title": "Karnataka Board KSEAB 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Tamil Nadu Board 10th",
+  "category": "Education",
+  "officialSite": "https://dge.tn.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "tamil-nadu-board-10th-result",
+    "title": "Tamil Nadu Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "Tamil Nadu Board 12th",
+  "category": "Education",
+  "officialSite": "https://dge.tn.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "tamil-nadu-board-12th-result",
+    "title": "Tamil Nadu Board 12th result"
+   }
+  ]
+ },
+ {
+  "exam": "Telangana Board 10th",
+  "category": "Education",
+  "officialSite": "https://bse.telangana.gov.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "telangana-board-10th-result",
+    "title": "Telangana Board 10th result"
+   }
+  ]
+ },
+ {
+  "exam": "JEE Main session 1",
+  "category": "Education",
+  "officialSite": "https://jeemain.nta.nic.in/",
+  "events": [
+   {
+    "kind": "ADMIT_CARD",
+    "slug": "jee-main-session-1-admit-card",
+    "title": "JEE Main session 1 admit card"
+   },
+   {
+    "kind": "RESULT",
+    "slug": "jee-main-session-1-result",
+    "title": "JEE Main session 1 result"
+   }
+  ]
+ },
+ {
+  "exam": "JEE Main session 2",
+  "category": "Education",
+  "officialSite": "https://jeemain.nta.nic.in/",
+  "events": [
+   {
+    "kind": "ADMIT_CARD",
+    "slug": "jee-main-session-2-admit-card",
+    "title": "JEE Main session 2 admit card"
+   },
+   {
+    "kind": "RESULT",
+    "slug": "jee-main-session-2-result",
+    "title": "JEE Main session 2 result"
+   }
+  ]
+ },
+ {
+  "exam": "NEET UG",
+  "category": "Education",
+  "officialSite": "https://neet.nta.nic.in/",
+  "events": [
+   {
+    "kind": "EXAM",
+    "slug": "neet-ug-exam-date",
+    "title": "NEET UG exam"
+   },
+   {
+    "kind": "ADMIT_CARD",
+    "slug": "neet-ug-admit-card",
+    "title": "NEET UG admit card"
+   },
+   {
+    "kind": "RESULT",
+    "slug": "neet-ug-result",
+    "title": "NEET UG result"
+   }
+  ]
+ },
+ {
+  "exam": "CUET UG",
+  "category": "Education",
+  "officialSite": "https://cuet.nta.nic.in/",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "cuet-ug-result",
+    "title": "CUET UG result"
+   }
+  ]
+ },
+ {
+  "exam": "UPSC Civil Services prelims",
+  "category": "Central Govt",
+  "officialSite": "https://upsc.gov.in/",
+  "events": [
+   {
+    "kind": "NOTIFICATION",
+    "slug": "upsc-civil-services-notification",
+    "title": "UPSC Civil Services notification"
+   },
+   {
+    "kind": "EXAM",
+    "slug": "upsc-civil-services-prelims-exam-date",
+    "title": "UPSC Civil Services prelims exam"
+   },
+   {
+    "kind": "RESULT",
+    "slug": "upsc-civil-services-prelims-result",
+    "title": "UPSC Civil Services prelims result"
+   }
+  ]
+ },
+ {
+  "exam": "SSC CGL",
+  "category": "Central Govt",
+  "officialSite": "https://ssc.gov.in/",
+  "events": [
+   {
+    "kind": "NOTIFICATION",
+    "slug": "ssc-cgl-notification",
+    "title": "SSC CGL notification"
+   }
+  ]
+ },
+ {
+  "exam": "SSC CHSL",
+  "category": "Central Govt",
+  "officialSite": "https://ssc.gov.in/",
+  "events": [
+   {
+    "kind": "NOTIFICATION",
+    "slug": "ssc-chsl-notification",
+    "title": "SSC CHSL notification"
+   }
+  ]
+ },
+ {
+  "exam": "IBPS PO prelims",
+  "category": "Banking",
+  "officialSite": "https://www.ibps.in/",
+  "events": [
+   {
+    "kind": "NOTIFICATION",
+    "slug": "ibps-po-notification",
+    "title": "IBPS PO notification"
+   },
+   {
+    "kind": "RESULT",
+    "slug": "ibps-po-prelims-result",
+    "title": "IBPS PO prelims result"
+   }
+  ]
+ },
+ {
+  "exam": "IBPS Clerk prelims",
+  "category": "Banking",
+  "officialSite": "https://www.ibps.in/",
+  "events": [
+   {
+    "kind": "NOTIFICATION",
+    "slug": "ibps-clerk-notification",
+    "title": "IBPS Clerk notification"
+   }
+  ]
+ },
+ {
+  "exam": "SBI PO prelims",
+  "category": "Banking",
+  "officialSite": "https://sbi.co.in/web/careers",
+  "events": [
+   {
+    "kind": "RESULT",
+    "slug": "sbi-po-prelims-result",
+    "title": "SBI PO prelims result"
+   }
+  ]
+ }
+]

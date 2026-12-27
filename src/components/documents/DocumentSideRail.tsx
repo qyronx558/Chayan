@@ -1,9 +1,10 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Flag, ShieldCheck } from "lucide-react"
+import { ArrowUpRight, Flag, ShieldCheck } from "lucide-react"
 import { cn, formatDate } from "@/lib/utils"
 import type { DocState } from "@/lib/doc-state"
+import type { DocumentAction } from "@/lib/links/document-action"
 import { AdSlot } from "@/components/ads/AdSlot"
 import { DocumentFileButton } from "@/components/documents/DocumentFileButton"
 import { ShareCard } from "@/components/shared/ShareCard"
@@ -11,10 +12,9 @@ import { ShareCard } from "@/components/shared/ShareCard"
 interface Props {
   title: string
   department: string
-  downloadUrl?: string | null
-  downloadLabel: string
-  /** Fullscreen viewer route. When set, the primary button opens it. */
-  viewerHref?: string | null
+  primary: DocumentAction | null
+  /** Other things a candidate can do on the official site, such as raising an objection. */
+  extraActions: { url: string; label: string }[]
   publishedAt?: string | null
   state: DocState
   /** Kind-specific buttons: tracker, follow, bookmark. */
@@ -45,15 +45,21 @@ export function DocumentSideRail(p: Props) {
           )}
         </div>
 
-        {p.downloadUrl ? (
-          <DocumentFileButton downloadUrl={p.downloadUrl} viewerHref={p.viewerHref} className="w-full">
-            {p.downloadLabel}
+        {p.primary ? (
+          <DocumentFileButton downloadUrl={p.primary.url} viewerHref={p.primary.viewerHref} className="w-full">
+            {p.primary.label}
           </DocumentFileButton>
         ) : (
           <p className="rounded-[14px] bg-[var(--cj-surface-2)] px-4 py-3 text-sm text-muted-foreground">
             {state.tone === "ok" ? "No PDF is attached yet." : state.pill === "Closed" ? "No file is attached." : "The file is not released yet."}
           </p>
         )}
+
+        {p.extraActions.map((action) => (
+          <a key={action.url} href={action.url} target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-outline w-full">
+            {action.label} <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
+        ))}
 
         {/* Phones and tablets have these at the top of the page. */}
         {p.actions && <div className="flex flex-wrap items-center gap-2 empty:hidden max-lg:hidden">{p.actions}</div>}

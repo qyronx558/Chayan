@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export const revalidate = 21600
+export const revalidate = 604800
 
 export function generateStaticParams(): Record<string, string>[] {
   return []

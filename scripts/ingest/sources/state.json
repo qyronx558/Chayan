@@ -8,7 +8,7 @@
     "url": "https://bpsc.bihar.gov.in/",
     "include": "[.]pdf",
     "department": "Bihar Public Service Commission",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "jpsc",
@@ -30,7 +30,7 @@
     "url": "https://uppsc.up.nic.in/",
     "include": "Open_PDF",
     "department": "Uttar Pradesh Public Service Commission",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "apsc",
@@ -52,7 +52,7 @@
     "url": "https://rpsc.rajasthan.gov.in/",
     "include": "[.]pdf",
     "department": "Rajasthan Public Service Commission",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "hpsc",
@@ -77,7 +77,7 @@
     "allowHosts": [
       "hryssc.com"
     ],
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "tnpsc",
@@ -124,7 +124,7 @@
     "url": "https://csbc.bihar.gov.in/",
     "include": "[.]pdf",
     "department": "Central Selection Board of Constable, Bihar",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "cgpsc",
@@ -205,7 +205,7 @@
     "url": "https://rssb.rajasthan.gov.in/",
     "include": "[.]pdf",
     "department": "Rajasthan Staff Selection Board",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "tnusrb",
@@ -238,7 +238,7 @@
     "url": "https://uppbpb.gov.in/",
     "include": "[.]pdf",
     "department": "UP Police Recruitment and Promotion Board",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "uksssc",
@@ -296,7 +296,7 @@
     "url": "https://jkssb.nic.in/",
     "include": "[.]pdf",
     "department": "J&K Services Selection Board",
-    "schedule": "frequent"
+    "schedule": "busy"
   },
   {
     "id": "slprb-assam",

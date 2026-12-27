@@ -17,7 +17,7 @@ import { NoAds } from "@/components/ads/NoAds"
 import { excerpt, isThinDocument, stripTemplateText } from "@/lib/content/document-text"
 import "@/app/landing.css"
 
-export const revalidate = 86400
+export const revalidate = 2592000
 
 const getResult = cache((slug: string) => prisma.result.findUnique({ where: { slug }, include: { department: true, category: true, job: true } }))
 
@@ -126,6 +126,8 @@ export default async function ResultDetailPage({ params }: { params: Promise<{ s
           primaryDateLabel="Result declared"
           primaryDateMode="since"
           publishedAt={result.createdAt.toISOString()}
+          officialLinks={result.officialLinks}
+          builtAt={new Date().getTime()}
           relatedTitle="Related Results"
           relatedItems={relatedResults.map((rr) => ({
             href: `/result/${rr.slug}`,

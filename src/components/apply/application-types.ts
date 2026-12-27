@@ -47,6 +47,8 @@ export interface ApplicationShellProps {
  backLabel: string
  /** Rows shown in the job-info drawer. */
  infoRows: ApplicationInfoRow[]
+ /** Go to the official site when its form cannot be filled in inside ChayanJobs. */
+ leaveWhenBlocked?: boolean
 }
 
 export interface ApplyAnalyticsPayload {

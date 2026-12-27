@@ -3,6 +3,7 @@ import { cacheControl } from "@/lib/cache"
 import { prisma } from "@/lib/prisma"
 import { parseFlexibleDate, monthRange, toMonthKey, humanizeKey } from "@/lib/dates"
 import { toErrorResponse } from "@/lib/errors"
+import { examCalendarEvents } from "@/lib/exams/calendar"
 
 
 
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
 
     // Public calendar: only approved content, matching every other public list —
     // pending/rejected items have no public detail page and would 404.
-    const [jobs, admitCards, results, admissions] = await Promise.all([
+    const [jobs, admitCards, results, admissions, examEvents] = await Promise.all([
       prisma.job.findMany({
         where: { status: "ACTIVE", lastDate: inMonth, moderation: "APPROVED" },
         select: { id: true, title: true, slug: true, lastDate: true, importantDates: true, department: { select: { name: true } } },
@@ -66,7 +67,9 @@ export async function GET(request: NextRequest) {
         select: { id: true, title: true, slug: true, startDate: true, lastDate: true, department: { select: { name: true } } },
         take: 400,
       }),
+      examCalendarEvents(start, end),
     ])
+    events.push(...examEvents)
 
     for (const job of jobs) {
       if (job.lastDate) {

@@ -4,15 +4,17 @@ name: private-job-feeds
 # against the database, so the heavy fetch / parse / upsert work never runs on
 # Vercel. One POST to /api/cron/revalidate refreshes the affected pages after.
 #
-# Secrets (Production environment): DATABASE_URL, APP_URL, CRON_SECRET, GEMINI_API_KEY (optional).
+# Secrets: DATABASE_URL (Automation environment, no reviewer); APP_URL, CRON_SECRET, GEMINI_API_KEY (repository).
+# Repository variable FEEDS_DAILY_NEW_CAP: most new private jobs per day (default 100).
 #
 # It also retries contact notifications that failed at submit time (the job that
 # used to be the 15-minute contact-delivery cron): a psql check against the
 # database first, and the site is only called when a ticket is actually waiting.
 
+# No timer: the scheduled sync is part of the newsroom shifts on the PC in India (docs/newsroom-schedule.md).
+# Start this one by hand, or from Admin → Job feeds, when that PC is off.
+
 on:
-  schedule:
-    - cron: "20 */6 * * *"
   workflow_dispatch:
     inputs:
       manual:
@@ -33,10 +35,9 @@ permissions:
 
 jobs:
   sync:
-    # Forks' scheduled copies of this workflow never run.
     if: github.repository == 'qyronx558/Chayan'
     runs-on: ubuntu-latest
-    environment: Production
+    environment: Automation
     timeout-minutes: 20
     steps:
       - name: Look for pending contact notifications
@@ -119,12 +120,13 @@ jobs:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FEEDS_DAILY_NEW_CAP: ${{ vars.FEEDS_DAILY_NEW_CAP || '100' }}
           BOT_CONTACT: ${{ vars.BOT_CONTACT }}
           FEEDS_MANUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.manual == true }}
           FEEDS_ALL_SOURCES: ${{ github.event_name == 'workflow_dispatch' && inputs.all_sources == true }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "::error::DATABASE_URL is not set for the Production environment."
+            echo "::error::DATABASE_URL is not set for the Automation environment."
             exit 1
           fi
           npm run feeds

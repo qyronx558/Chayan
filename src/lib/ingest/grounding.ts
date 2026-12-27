@@ -1,6 +1,8 @@
 import type { LlmExtraction } from "./schema"
 import type { ListingLink } from "./types"
+import { isHomePage } from "@/lib/links/official-links"
 import { normalizeUrl } from "./normalize"
+import { withoutNumericDates } from "./printed-facts"
 
 /**
  * Accuracy guard: every value the LLM returns must be traceable to the
@@ -55,6 +57,25 @@ function tokenCoverage(source: string, evidence: string): number {
   return toks.filter((t) => set.has(t)).length / toks.length
 }
 
+const bareUrl = (url: string) => url.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "")
+
+/** Exact addresses only: a different page of a printed website does not count. */
+export function linkEvidence(sourceText: string, links: ListingLink[]): (url: string) => boolean {
+  const known = new Set(links.map((link) => normalizeUrl(link.url)).filter((url): url is string => url !== null).map(bareUrl))
+  const text = sourceText.toLowerCase()
+  const texts = [text, text.replace(/\s*\n\s*/g, "")]
+  const isPrinted = (address: string) => {
+    const wholeAddress = new RegExp(`(?<![\\w.-])(?:www\\.)?${address.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/?(?![\\w/?&=%#-]|\\.\\w)`)
+    return texts.some((candidate) => wholeAddress.test(candidate))
+  }
+  return (url) => {
+    const normalized = normalizeUrl(url)
+    if (!normalized) return false
+    if (known.has(bareUrl(normalized)) || isPrinted(bareUrl(url))) return true
+    return isHomePage(url) && texts[0].includes(new URL(normalized).hostname.replace(/^www\./, ""))
+  }
+}
+
 export interface GroundingResult {
   extraction: LlmExtraction
   dropped: string[]
@@ -79,6 +100,9 @@ export function groundExtraction(ex: LlmExtraction, sourceText: string, links: L
   const src = normForMatch(sourceText)
   if (!src) return { extraction: out, dropped, verifiedRatio: 0 }
 
+  // "11" inside 10/11/2026 does not prove 11 vacancies.
+  const srcWithoutDates = normForMatch(withoutNumericDates(sourceText))
+
   let checked = 0
   let verified = 0
   const drop = (field: string) => {
@@ -91,7 +115,7 @@ export function groundExtraction(ex: LlmExtraction, sourceText: string, links: L
     checked++
     const n = out.totalVacancies
     const variants = [String(n), n.toLocaleString("en-IN"), n.toLocaleString("en-US")].map(normForMatch)
-    if (variants.some((v) => containsPhrase(src, v))) verified++
+    if (variants.some((v) => containsPhrase(srcWithoutDates, v))) verified++
     else drop("totalVacancies")
   }
 
@@ -124,21 +148,21 @@ export function groundExtraction(ex: LlmExtraction, sourceText: string, links: L
   }
 
   // Links: only URLs that literally appear on the page or in the notice survive.
-  const known = new Set(links.map((l) => normalizeUrl(l.url)).filter(Boolean) as string[])
+  const isEvidenced = linkEvidence(sourceText, links)
   for (const f of ["applyLink", "officialWebsite"] as const) {
     const v = out[f]
     if (!v) continue
     checked++
-    const n = normalizeUrl(v)
-    const host = (() => {
-      try {
-        return new URL(v).hostname.replace(/^www\./, "")
-      } catch {
-        return ""
-      }
-    })()
-    if ((n && known.has(n)) || (host && src.includes(normForMatch(host)))) verified++
+    if (isEvidenced(v)) verified++
     else drop(f)
+  }
+  out.officialLinks = out.officialLinks.filter((link) => isEvidenced(link.url))
+  if (out.applicationEmail && !sourceText.toLowerCase().replace(/\s/g, "").includes(out.applicationEmail.toLowerCase())) drop("applicationEmail")
+
+  const isPrintedNumber = (count: number) => [String(count), count.toLocaleString("en-IN")].some((variant) => containsPhrase(srcWithoutDates, normForMatch(variant)))
+  if (!out.vacancies.every((row) => isPrintedNumber(row.count) && tokenCoverage(src, normForMatch(row.post)) >= 0.8)) {
+    dropped.push("vacancies")
+    out.vacancies = []
   }
 
   // importantDates rows: keep only rows whose date is printed in the notice.

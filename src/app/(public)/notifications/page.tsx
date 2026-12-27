@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Notifications | ChayanJobs", description: "Latest government job notifications and trending updates." },
 }
 
-export const revalidate = 21600
+export const revalidate = 86400
 
 export default async function NotificationsPage() {
   const [notifications, categories] = await Promise.all([

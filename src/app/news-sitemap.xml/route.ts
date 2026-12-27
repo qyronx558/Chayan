@@ -5,7 +5,7 @@ import { noindexPaths } from "@/lib/seo/public"
  * Google News sitemap: pages published in the last 48 hours (the window Google News reads).
  * https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap
  */
-export const revalidate = 1800
+export const revalidate = 21600
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
 
@@ -54,5 +54,5 @@ ${items
   )
   .join("\n")}
 </urlset>`
-  return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } })
+  return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=21600" } })
 }

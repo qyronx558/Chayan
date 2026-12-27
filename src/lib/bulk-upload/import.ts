@@ -6,6 +6,8 @@
  * records are never modified.
  */
 import { prisma } from "@/lib/prisma"
+import { parseVacancyRows } from "@/lib/jobs/vacancies"
+import { parseOfficialLinks } from "@/lib/links/official-links"
 import { slugify } from "@/lib/utils"
 import { findDistrictIdByName, validateJobLocation } from "@/lib/locations-server"
 import {
@@ -120,6 +122,10 @@ function cellDates(v: unknown): Record<string, string> | null {
     if (label && value) out[label] = value.slice(0, 120)
   }
   return Object.keys(out).length ? out : null
+}
+
+function jsonList<Key extends string>(key: Key, rows: object[]): Partial<Record<Key, Prisma.InputJsonValue>> {
+  return rows.length ? ({ [key]: rows } as unknown as Record<Key, Prisma.InputJsonValue>) : {}
 }
 
 function jobStatus(v: unknown): "ACTIVE" | "EXPIRED" | "UPCOMING" {
@@ -434,6 +440,8 @@ async function createContentRow(
         officialNotification: cellStr(r.officialNotification) ?? null,
         officialWebsite: cellStr(r.officialWebsite) ?? null,
         applyLink: cellStr(r.applyLink) ?? null,
+        applyMode: cellStr(r.applyMode)?.toUpperCase() ?? null,
+        applicationEmail: cellStr(r.applicationEmail) ?? null,
         status: jobStatus(r.status),
         experience: cellStr(r.experience) ?? null,
         importantDates: cellDates(r.importantDates),
@@ -463,6 +471,10 @@ async function createContentRow(
           officialNotification: v.officialNotification,
           officialWebsite: v.officialWebsite,
           applyLink: v.applyLink,
+          applyMode: v.applyMode,
+          applicationEmail: v.applicationEmail,
+          ...jsonList("officialLinks", parseOfficialLinks(r.officialLinks)),
+          ...jsonList("vacancyDetails", parseVacancyRows(r.vacancyDetails)),
           status: v.status,
           experience: v.experience,
           ...(v.importantDates ? { importantDates: v.importantDates as Prisma.InputJsonValue } : {}),
@@ -495,6 +507,8 @@ async function createContentRow(
           pdfUrl: v.pdfUrl,
           resultDate: v.resultDate,
           status: v.status,
+          ...jsonList("officialLinks", parseOfficialLinks(r.officialLinks)),
+          ...(cellStr(r.jobId) ? { job: { connect: { id: cellStr(r.jobId) } } } : {}),
           ...review,
         },
       })
@@ -521,6 +535,8 @@ async function createContentRow(
           downloadUrl: v.downloadUrl,
           examDate: v.examDate,
           status: v.status,
+          ...jsonList("officialLinks", parseOfficialLinks(r.officialLinks)),
+          ...(cellStr(r.jobId) ? { job: { connect: { id: cellStr(r.jobId) } } } : {}),
           ...review,
         },
       })
@@ -551,6 +567,7 @@ async function createContentRow(
           lastDate: v.lastDate,
           pdfUrl: v.pdfUrl,
           status: v.status,
+          ...jsonList("officialLinks", parseOfficialLinks(r.officialLinks)),
           ...review,
         },
       })
@@ -577,6 +594,8 @@ async function createContentRow(
           subjects: v.subjects,
           pdfUrl: v.pdfUrl,
           status: v.status,
+          ...jsonList("officialLinks", parseOfficialLinks(r.officialLinks)),
+          ...(cellStr(r.jobId) ? { job: { connect: { id: cellStr(r.jobId) } } } : {}),
           ...review,
         },
       })
@@ -601,6 +620,8 @@ async function createContentRow(
           description: v.description,
           pdfUrl: v.pdfUrl,
           status: v.status,
+          ...jsonList("officialLinks", parseOfficialLinks(r.officialLinks)),
+          ...(cellStr(r.jobId) ? { job: { connect: { id: cellStr(r.jobId) } } } : {}),
           ...review,
         },
       })

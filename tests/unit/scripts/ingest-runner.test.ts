@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it, vi } from "vitest"
-import { inShard, loadSources, parseArgs, resolveApiBase, robotsNote, selectSources } from "../../../scripts/ingest/run"
+import { robotsNote } from "../../../scripts/ingest/notices"
+import { parseArgs, resolveApiBase } from "../../../scripts/ingest/run"
+import { inShard, loadSources, selectSources } from "../../../scripts/ingest/sources"
 import { fallbackAgentFor, parseRobots } from "../../../scripts/ingest/http"
 import { isReadableText } from "../../../scripts/ingest/documents"
 import { hostCandidates, pageNamesState } from "../../../scripts/ingest/discover-districts"
@@ -12,7 +14,7 @@ describe("CLI args", () => {
     expect(parseArgs(["--tier=district", "--shard=2/4", "--dry-run", "--limit=5"])).toMatchObject({
       tier: "district",
       shard: { k: 2, n: 4 },
-      dryRun: true,
+      isDryRun: true,
       limit: 5,
     })
     expect(parseArgs(["--source=nic:bihar/patna"]).source).toBe("nic:bihar/patna")

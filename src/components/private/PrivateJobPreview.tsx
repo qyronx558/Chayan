@@ -8,6 +8,7 @@ import { BookmarkButton } from "@/components/layout/BookmarkButton"
 import { CardShareButton } from "@/components/ui/card-actions"
 import { PrivateTracker } from "@/components/private/PrivateTracker"
 import { CompanyLogo } from "@/components/private/CompanyLogo"
+import { PrivateApplyLink } from "@/components/private/PrivateApplyLink"
 import { AppliedBadge } from "@/components/private/AppliedBadge"
 import { TrustPanel } from "@/components/private/trust"
 import { RichTextView } from "@/components/shared/RichTextView"
@@ -68,9 +69,7 @@ export function PrivateJobPreview({ job, nowMs }: { job: ListJob; nowMs: number 
           {deadline.state === "closed" ? (
             <span className="cj-btn bg-[var(--cj-surface-2)] text-muted-foreground">Applications closed</span>
           ) : job.applicationUrl ? (
-            <Link href={`${href}/apply`} className="cj-btn cj-btn-primary">
-              Apply now <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+            <PrivateApplyLink slug={job.slug} applicationUrl={job.applicationUrl} />
           ) : job.applicationEmail ? (
             <a href={`mailto:${job.applicationEmail}`} className="cj-btn cj-btn-primary">
               <Mail className="h-4 w-4" aria-hidden /> Apply by email

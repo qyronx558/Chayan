@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, Flag, Mail } from "lucide-react"
+import { CheckCircle2, Flag, Mail } from "lucide-react"
 import { cn, formatCompact, formatDate } from "@/lib/utils"
 import type { Deadline } from "@/lib/job-insights"
 import { AdSlot } from "@/components/ads/AdSlot"
@@ -12,6 +12,7 @@ import { appliedOn } from "@/components/private/AppliedBadge"
 import { EmployerMonitorButton } from "@/components/private/EmployerMonitorButton"
 import { ROUND_ICON_BUTTON } from "@/components/private/job-list-utils"
 import type { PrivateJobDetailData } from "@/components/private/PrivateJobDetailContent"
+import { PrivateApplyLink } from "@/components/private/PrivateApplyLink"
 import { PrivateTracker } from "@/components/private/PrivateTracker"
 import { TrustPanel } from "@/components/private/trust"
 import { ShareRow } from "@/components/shared/ShareRow"
@@ -52,9 +53,7 @@ export function PrivateApplyRail({ job, trustScore, deadline, postedLabel, onApp
         {!closed && (job.applicationUrl || job.applicationEmail) ? (
           <div className="space-y-2">
             {job.applicationUrl && (
-              <Link href={`/private-jobs/${job.slug}/apply`} target="_blank" rel="noopener noreferrer" onClick={() => onApplyClick("APPLY")} className="cj-btn cj-btn-primary w-full">
-                Apply now <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
+              <PrivateApplyLink slug={job.slug} applicationUrl={job.applicationUrl} onOpen={() => onApplyClick("APPLY")} className="w-full" />
             )}
             {job.applicationEmail && (
               <a href={`mailto:${job.applicationEmail}`} onClick={() => onApplyClick("EMAIL")} className={cn("cj-btn w-full", job.applicationUrl ? "cj-btn-outline" : "cj-btn-primary")}>

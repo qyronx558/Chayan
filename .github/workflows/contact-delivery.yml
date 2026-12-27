@@ -2,16 +2,15 @@ name: contact-delivery
 
 # Manual retry of contact notifications that failed at submit time.
 #
-# The scheduled retry runs inside private-job-feeds.yml (every 3 hours), which
-# runs anyway: a separate 15-minute cron cost a full billed runner minute per
-# run. Use "Run workflow" here for an immediate retry.
+# The scheduled retry is part of the newsroom shifts (docs/newsroom-schedule.md).
+# Use "Run workflow" here for an immediate retry.
 #
 # The site is only woken up when a ticket is actually waiting: the check runs
 # here, straight against the database with psql (preinstalled on the runner,
 # no npm install). A wake-up every 15 minutes kept a Vercel function instance
 # alive around the clock even though there is almost never anything to send.
 #
-# Needs: Production environment secret DATABASE_URL (same one content-ingest
+# Needs: Automation environment secret DATABASE_URL (same one content-ingest
 # uses), plus APP_URL and CRON_SECRET. Without DATABASE_URL, or if the query
 # fails, it falls back to calling the site every time (the old behaviour).
 
@@ -24,7 +23,7 @@ permissions:
 jobs:
   retry:
     runs-on: ubuntu-latest
-    environment: Production
+    environment: Automation
     timeout-minutes: 3
     steps:
       - name: Look for pending contact notifications

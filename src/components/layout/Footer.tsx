@@ -41,6 +41,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
    { label: "Syllabus", href: "/syllabus" },
    { label: "Admissions", href: "/admissions" },
    { label: "Exam calendar", href: "/exam-calendar" },
+   { label: "Exam dates", href: "/exams" },
   ],
  },
  {

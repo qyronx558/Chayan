@@ -26,6 +26,7 @@ export default async function sitemap() {
 
   let companies: { slug: string }[] = []
   let archives: string[] = []
+  let examEvents: { slug: string; factsChangedAt: Date }[] = []
 
   try {
     const data = await Promise.all([
@@ -51,6 +52,7 @@ export default async function sitemap() {
       }),
       prisma.company.findMany({ where: { privateJob: { some: INDEXABLE_PRIVATE_JOB_WHERE } }, select: { slug: true } }),
       archivePaths(),
+      prisma.examEvent.findMany({ where: { published: true }, select: { slug: true, factsChangedAt: true } }),
     ])
     jobs = data[0]
     results = data[1]
@@ -63,6 +65,7 @@ export default async function sitemap() {
     states = data[8]
     companies = data[9]
     archives = data[10]
+    examEvents = data[11]
   } catch {
     // Database unavailable during build, return static pages only
   }
@@ -175,6 +178,11 @@ export default async function sitemap() {
   const companyPages = companies.map(({ slug }) => ({ url: `${baseUrl}/companies/${slug}`, changeFrequency: "daily" as const, priority: 0.5 }))
   const archivePages = archives.map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "daily" as const, priority: 0.4 }))
 
+  const examPages = [
+    ...(examEvents.length ? [{ url: `${baseUrl}/exams`, changeFrequency: "daily" as const, priority: 0.8 }] : []),
+    ...examEvents.map(({ slug, factsChangedAt }) => ({ url: `${baseUrl}/exams/${slug}`, lastModified: factsChangedAt, changeFrequency: "weekly" as const, priority: 0.8 })),
+  ]
+
   // Pages a super admin marked noindex (Admin → SEO) stay out of the sitemap.
   const hidden = await noindexPaths()
   for (const { source } of MOVED_PAGES) hidden.add(source)
@@ -193,5 +201,6 @@ export default async function sitemap() {
     ...categoryPages,
     ...companyPages,
     ...archivePages,
+    ...examPages,
   ].filter(visible)
 }

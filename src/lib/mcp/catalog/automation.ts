@@ -78,7 +78,7 @@ const botChanges: Operation[] = [
   defineOperation({
     name: "content_bot.run",
     kind: "write",
-    description: "Start the content bot now, for one tier or one source. dryRun=true saves nothing.",
+    description: "Start the content bot now on GitHub, for one tier or one source. frequent = central and state boards; expire = close jobs whose last date has passed. dryRun=true saves nothing.",
     input: runRequestSchema,
     output: CHANGE_RESULT,
     run: (body) => callRoute(botRun.POST, { method: "POST", body }),

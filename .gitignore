@@ -70,7 +70,8 @@ lighthouse-perf.json
 .env*
 
 # local-only design skill
-.claude/
+.claude/*
+!.claude/agents/
 skills-lock.json
 session-ses_*.md
 
@@ -87,3 +88,6 @@ ingest-dry-run.json
 
 # job-board discovery progress (scripts/discover-job-boards.ts)
 /.cache
+
+# what the ingest runner remembers between runs
+/.ingest-memory/

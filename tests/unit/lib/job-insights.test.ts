@@ -145,7 +145,14 @@ describe("getDeadline", () => {
     expect(getDeadline(null, null, "ACTIVE", NOW)).toMatchObject({ state: "none", label: "Applications open" })
     expect(getDeadline(iso(-1), iso(20), "ACTIVE", NOW)).toMatchObject({ state: "open", daysLeft: 20, label: "20 days left" })
     expect(getDeadline(null, iso(3), "ACTIVE", NOW)).toMatchObject({ state: "urgent", daysLeft: 3 })
-    expect(getDeadline(null, iso(0.5), "ACTIVE", NOW).label).toBe("Closes today")
+  })
+
+  it("stays open for the whole last day in India", () => {
+    const lastDate = "2026-06-15T00:00:00.000Z"
+    const at = (time: string) => getDeadline(null, lastDate, "ACTIVE", Date.parse(time))
+    expect(at("2026-06-14T10:00:00+05:30").label).toBe("Closes tomorrow")
+    expect(at("2026-06-15T23:59:00+05:30").label).toBe("Closes today")
+    expect(at("2026-06-16T00:00:00+05:30").state).toBe("closed")
   })
 })
 
@@ -155,6 +162,22 @@ describe("buildDateRows", () => {
     expect(rows.map((r) => r.label)).toEqual(["Applications open", "Last date to apply", "Exam Date", "Result"])
     expect(rows[1].key).toBe(true)
     expect(rows[3]).toMatchObject({ value: "To be notified", ms: null })
+  })
+
+  it("reads printed dates day first", () => {
+    const rows = buildDateRows({ "Exam date": "05/11/2026", "Fee date": "5.10.26", "Result date": "०७/१२/२०२६" }, null, null)
+    expect(rows.map((r) => [r.label, r.ms && new Date(r.ms).toISOString().slice(0, 10)])).toEqual([
+      ["Fee date", "2026-10-05"],
+      ["Exam date", "2026-11-05"],
+      ["Result date", "2026-12-07"],
+    ])
+    expect(rows[1].value).toBe("05 Nov 2026")
+  })
+
+  it("keeps the printed text when it says more than a date", () => {
+    const [time, range] = buildDateRows({ "Last date": "05/11/2026 (11:59 PM)", Exam: "10/12/2026 to 12/12/2026" }, null, null)
+    expect(time).toMatchObject({ value: "05/11/2026 (11:59 PM)", ms: Date.parse("2026-11-05") })
+    expect(range.value).toBe("10/12/2026 to 12/12/2026")
   })
 
   it("does not duplicate start/last when already listed", () => {

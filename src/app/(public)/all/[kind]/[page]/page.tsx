@@ -7,7 +7,7 @@ import { cleanTitle } from "@/lib/card-helpers"
 import { archivePath, isListingKind, LISTINGS, loadArchivePage } from "@/lib/listing/archive"
 import type { ListingKind } from "@/lib/listing/initial"
 
-export const revalidate = 21600
+export const revalidate = 86400
 
 export function generateStaticParams(): { kind: string; page: string }[] {
   return []

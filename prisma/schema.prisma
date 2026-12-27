@@ -491,6 +491,13 @@ model Job {
   officialNotification String?
   officialWebsite      String?
   applyLink            String?
+  /// How candidates apply. Null = not known (posts made before this field existed).
+  applyMode            ApplyMode?
+  applicationEmail     String?
+  /// [{ role, label, url }]: every official link of the notice, see src/lib/links/official-links.ts.
+  officialLinks        Json?
+  /// [{ post, category, count }] as printed in the notice.
+  vacancyDetails       Json?
   status               JobStatus        @default(ACTIVE)
   experience           String?
   /// Short original overview (written in our own words, never copied from the source).
@@ -515,6 +522,8 @@ model Job {
   syllabus             Syllabus[]
   bookmark             Bookmark[]
   jobView              JobView[]
+  updates              JobUpdate[]
+  followUps            FollowUpWatch[]
 
   @@index([title])
   @@index([status])
@@ -769,27 +778,28 @@ model ContentRetentionSettings {
 }
 
 model Result {
-  id           String           @id @default(cuid())
-  title        String
-  slug         String           @unique
-  description  String?
-  departmentId String
-  categoryId   String
-  jobId        String?
-  pdfUrl       String?
-  resultDate   DateTime?
-  status       String?
-  createdAt    DateTime         @default(now())
-  createdById  String?
-  moderation   ModerationStatus @default(APPROVED)
-  reviewedById String?
-  reviewedAt   DateTime?
-  reviewNote   String?
-  department   Department       @relation(fields: [departmentId], references: [id])
-  category     Category         @relation(fields: [categoryId], references: [id])
-  job          Job?             @relation(fields: [jobId], references: [id])
-  createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  bookmark     Bookmark[]
+  id            String           @id @default(cuid())
+  title         String
+  slug          String           @unique
+  description   String?
+  departmentId  String
+  categoryId    String
+  jobId         String?
+  pdfUrl        String?
+  officialLinks Json?
+  resultDate    DateTime?
+  status        String?
+  createdAt     DateTime         @default(now())
+  createdById   String?
+  moderation    ModerationStatus @default(APPROVED)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?
+  department    Department       @relation(fields: [departmentId], references: [id])
+  category      Category         @relation(fields: [categoryId], references: [id])
+  job           Job?             @relation(fields: [jobId], references: [id])
+  createdBy     User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  bookmark      Bookmark[]
 
   @@index([title])
   @@index([departmentId])
@@ -802,27 +812,28 @@ model Result {
 }
 
 model AdmitCard {
-  id           String           @id @default(cuid())
-  title        String
-  slug         String           @unique
-  description  String?
-  departmentId String
-  categoryId   String
-  jobId        String?
-  examDate     DateTime?
-  downloadUrl  String?
-  status       String?
-  createdAt    DateTime         @default(now())
-  createdById  String?
-  moderation   ModerationStatus @default(APPROVED)
-  reviewedById String?
-  reviewedAt   DateTime?
-  reviewNote   String?
-  department   Department       @relation(fields: [departmentId], references: [id])
-  category     Category         @relation(fields: [categoryId], references: [id])
-  job          Job?             @relation(fields: [jobId], references: [id])
-  createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  bookmark     Bookmark[]
+  id            String           @id @default(cuid())
+  title         String
+  slug          String           @unique
+  description   String?
+  departmentId  String
+  categoryId    String
+  jobId         String?
+  examDate      DateTime?
+  downloadUrl   String?
+  officialLinks Json?
+  status        String?
+  createdAt     DateTime         @default(now())
+  createdById   String?
+  moderation    ModerationStatus @default(APPROVED)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?
+  department    Department       @relation(fields: [departmentId], references: [id])
+  category      Category         @relation(fields: [categoryId], references: [id])
+  job           Job?             @relation(fields: [jobId], references: [id])
+  createdBy     User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  bookmark      Bookmark[]
 
   @@index([title])
   @@index([departmentId])
@@ -835,25 +846,26 @@ model AdmitCard {
 }
 
 model AnswerKey {
-  id           String           @id @default(cuid())
-  title        String
-  slug         String           @unique
-  description  String?
-  departmentId String
-  categoryId   String
-  jobId        String?
-  pdfUrl       String?
-  status       String?
-  createdAt    DateTime         @default(now())
-  createdById  String?
-  moderation   ModerationStatus @default(APPROVED)
-  reviewedById String?
-  reviewedAt   DateTime?
-  reviewNote   String?
-  department   Department       @relation(fields: [departmentId], references: [id])
-  category     Category         @relation(fields: [categoryId], references: [id])
-  job          Job?             @relation(fields: [jobId], references: [id])
-  createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  id            String           @id @default(cuid())
+  title         String
+  slug          String           @unique
+  description   String?
+  departmentId  String
+  categoryId    String
+  jobId         String?
+  pdfUrl        String?
+  officialLinks Json?
+  status        String?
+  createdAt     DateTime         @default(now())
+  createdById   String?
+  moderation    ModerationStatus @default(APPROVED)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?
+  department    Department       @relation(fields: [departmentId], references: [id])
+  category      Category         @relation(fields: [categoryId], references: [id])
+  job           Job?             @relation(fields: [jobId], references: [id])
+  createdBy     User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([title])
   @@index([departmentId])
@@ -875,6 +887,7 @@ model Admission {
   lastDate       DateTime?
   applicationFee String?
   pdfUrl         String?
+  officialLinks  Json?
   status         String?
   createdAt      DateTime         @default(now())
   createdById    String?
@@ -897,27 +910,28 @@ model Admission {
 }
 
 model Syllabus {
-  id           String           @id @default(cuid())
-  title        String
-  slug         String           @unique
-  description  String?
-  departmentId String
-  categoryId   String
-  jobId        String?
-  pdfUrl       String?
-  subjects     String?
-  status       String?
-  createdAt    DateTime         @default(now())
-  createdById  String?
-  moderation   ModerationStatus @default(APPROVED)
-  reviewedById String?
-  reviewedAt   DateTime?
-  reviewNote   String?
-  department   Department       @relation(fields: [departmentId], references: [id])
-  category     Category         @relation(fields: [categoryId], references: [id])
-  job          Job?             @relation(fields: [jobId], references: [id])
-  createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  bookmark     Bookmark[]
+  id            String           @id @default(cuid())
+  title         String
+  slug          String           @unique
+  description   String?
+  departmentId  String
+  categoryId    String
+  jobId         String?
+  pdfUrl        String?
+  officialLinks Json?
+  subjects      String?
+  status        String?
+  createdAt     DateTime         @default(now())
+  createdById   String?
+  moderation    ModerationStatus @default(APPROVED)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?
+  department    Department       @relation(fields: [departmentId], references: [id])
+  category      Category         @relation(fields: [categoryId], references: [id])
+  job           Job?             @relation(fields: [jobId], references: [id])
+  createdBy     User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  bookmark      Bookmark[]
 
   @@index([title])
   @@index([departmentId])
@@ -947,13 +961,14 @@ model Notification {
 }
 
 model Exam {
-  id          String   @id @default(cuid())
+  id          String      @id @default(cuid())
   name        String
-  slug        String   @unique
+  slug        String      @unique
   description String?
   categoryId  String
-  createdAt   DateTime @default(now())
-  category    Category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime    @default(now())
+  category    Category    @relation(fields: [categoryId], references: [id])
+  events      ExamEvent[]
 
   @@index([name])
   @@index([categoryId])
@@ -2223,4 +2238,132 @@ model ContentRevision {
 
   @@index([entityType, entityId, createdAt])
   @@index([proposalId])
+}
+
+enum ApplyMode {
+  ONLINE
+  OFFLINE
+  EMAIL
+  WALK_IN
+}
+
+enum AgentActionKind {
+  CREATE
+  UPDATE
+  UNPUBLISH
+  DELETE
+  RESTORE
+}
+
+/// Every change an agent made, with a full copy of the post before it. Kept 90 days, used by undo.
+model AgentAction {
+  id        String          @id @default(cuid())
+  runId     String
+  agent     String
+  kind      AgentActionKind
+  entity    String
+  entityId  String
+  slug      String?
+  reason    String
+  before    Json?
+  after     Json?
+  undoneAt  DateTime?
+  createdAt DateTime        @default(now())
+
+  @@index([runId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+/// Public change history of a job: date extensions, corrections, added links.
+model JobUpdate {
+  id        String   @id @default(cuid())
+  jobId     String
+  summary   String
+  sourceUrl String?
+  createdAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+}
+
+model SourceHealth {
+  sourceId      String    @id
+  lastCheckedAt DateTime
+  lastOkAt      DateTime?
+  lastNoticeAt  DateTime?
+  /// Checks in a row that failed.
+  failures      Int       @default(0)
+  lastError     String?
+
+  @@index([failures])
+}
+
+enum FollowUpStage {
+  APPLY_LINK
+  ADMIT_CARD
+  ANSWER_KEY
+  RESULT
+}
+
+/// Next step expected for a published job; its board is checked first while the watch is due.
+model FollowUpWatch {
+  id        String        @id @default(cuid())
+  jobId     String
+  sourceId  String
+  stage     FollowUpStage
+  dueFrom   DateTime
+  dueUntil  DateTime
+  doneAt    DateTime?
+  createdAt DateTime      @default(now())
+  job       Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, stage])
+  @@index([doneAt, dueFrom, dueUntil])
+}
+
+enum ExamEventKind {
+  NOTIFICATION
+  ADMIT_CARD
+  EXAM
+  ANSWER_KEY
+  RESULT
+}
+
+/// One permanent page per yearly exam event (/exams/<slug>). The estimate is calculated from `releases`.
+model ExamEvent {
+  id                String        @id @default(cuid())
+  examId            String
+  kind              ExamEventKind
+  slug              String        @unique
+  title             String
+  /// Year the current cycle belongs to.
+  cycleYear         Int
+  officialSite      String
+  /// Date the board itself announced for this cycle, and its notice.
+  officialDate      DateTime?
+  officialNoticeUrl String?
+  releasedAt        DateTime?
+  releaseUrl        String?
+  published         Boolean       @default(false)
+  factsChangedAt    DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  exam              Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  releases          ExamRelease[]
+
+  @@unique([examId, kind])
+  @@index([published])
+}
+
+/// A real past date with the pages that prove it.
+model ExamRelease {
+  id         String    @id @default(cuid())
+  eventId    String
+  year       Int
+  releasedOn DateTime  @db.Date
+  sources    Json
+  event      ExamEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, year])
 }

@@ -1,11 +1,12 @@
 import { NextRequest } from "next/server"
 import { z } from "zod"
 import { requireSecret, parseBody } from "@/lib/ingest/auth"
-import { CACHE_TAGS, noStoreResponse, revalidatePublicContent, revalidateTags, type ContentKind } from "@/lib/cache"
+import { CACHE_TAGS, noStoreResponse, revalidatePublicContent, revalidateTags } from "@/lib/cache"
+import { revalidateSlugs } from "@/lib/revalidate-content"
 
 export const dynamic = "force-dynamic"
 
-const KINDS = ["job", "private-job", "result", "admit-card", "admission", "answer-key", "syllabus", "blog", "featured"] as const
+const KINDS = ["job", "private-job", "result", "admit-card", "admission", "answer-key", "syllabus", "blog", "featured", "exam"] as const
 const TAGS = Object.values(CACHE_TAGS) as [string, ...string[]]
 
 const schema = z.object({
@@ -21,8 +22,8 @@ export async function POST(request: NextRequest) {
   if ("response" in parsed) return parsed.response
   const { kind, slugs, tags } = parsed.data
   if (kind) {
-    if (slugs?.length) for (const slug of slugs) revalidatePublicContent(kind as ContentKind, slug)
-    else revalidatePublicContent(kind as ContentKind)
+    if (slugs?.length) await revalidateSlugs(kind, slugs)
+    else revalidatePublicContent(kind)
   }
   if (tags?.length) revalidateTags(tags)
   return noStoreResponse({ success: true, kind: kind ?? null, slugs: slugs?.length ?? 0, tags: tags ?? [] })
