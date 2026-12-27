@@ -41,12 +41,12 @@ Rules that must stay true:
    - GitHub environment `Automation`, for the backup run
 3. Without the public key the button is hidden. Without all three nothing is sent.
 
-## Test on a phone, then launch
+## Test on a phone
 
 1. On the dev site, follow a test job with Android Chrome, and with an iPhone from the home screen. "Alerts are on" must appear.
 2. Publish a result linked to that job, then run `npx tsx scripts/agents/follow-alerts.ts` with the dev values of `DATABASE_URL` and the three keys.
 3. The notification must arrive and open the result page.
-4. Add `"production"` to `pushAlerts` in `src/lib/features.ts` and publish a release. Then run `npm run newsroom:update`.
+4. To hide the button on the live site, remove `"production"` from `pushAlerts` in `src/lib/features.ts` and publish a release.
 
 ## Load
 
