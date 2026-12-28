@@ -54,7 +54,7 @@ export function UpdateRow({
         <KindTile kind={DOC_KIND[kind]} date={date} />
         <div className={cn("min-w-0 flex-1", save && "pr-9")}>
           <h2 className="cj-h3 text-foreground">
-            <Link
+            <Link prefetch={false}
               href={href}
               className="line-clamp-2 outline-none after:absolute after:inset-0 after:rounded-[16px] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-[var(--color-focus)]"
             >

@@ -338,7 +338,7 @@ export function JobsClient({ preset }: { preset?: JobsPreset } = {}) {
             <p className="mt-1 max-w-2xl text-muted-foreground">{preset?.intro ?? "Central, state and district vacancies in one list."}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-            <Link href="/applications" className="cj-btn cj-btn-outline !px-4">
+            <Link prefetch={false} href="/applications" className="cj-btn cj-btn-outline !px-4">
               <ClipboardCheck className="h-4 w-4" aria-hidden />
               My applications
             </Link>
@@ -384,11 +384,11 @@ export function JobsClient({ preset }: { preset?: JobsPreset } = {}) {
           <nav aria-label="Jobs by state" className="cj-scroll -mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
             <span className="shrink-0 text-sm text-muted-foreground">Jobs by state</span>
             {POPULAR_STATES.map((s) => (
-              <Link key={s.slug} href={statePagePath(s.slug)} className="cj-chip shrink-0">
+              <Link prefetch={false} key={s.slug} href={statePagePath(s.slug)} className="cj-chip shrink-0">
                 {s.name}
               </Link>
             ))}
-            <Link href="/jobs/states" className="cj-link min-h-9 shrink-0 px-2">
+            <Link prefetch={false} href="/jobs/states" className="cj-link min-h-9 shrink-0 px-2">
               All states
             </Link>
           </nav>
@@ -431,7 +431,7 @@ export function JobsClient({ preset }: { preset?: JobsPreset } = {}) {
                 Clear filters
               </button>
             ) : preset ? (
-              <Link href="/jobs" className="cj-btn cj-btn-primary">
+              <Link prefetch={false} href="/jobs" className="cj-btn cj-btn-primary">
                 See all government jobs
               </Link>
             ) : null}

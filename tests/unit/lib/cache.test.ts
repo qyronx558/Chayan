@@ -67,7 +67,6 @@ describe("revalidatePublicContent", () => {
       "/private-jobs/dev/apply",
       "/companies/acme",
       ...SITEMAPS,
-      "/sitemaps/private-jobs/sitemap/0.xml",
     ])
     expect(tags()).toEqual(["private-filters"])
   })

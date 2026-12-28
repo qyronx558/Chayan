@@ -55,7 +55,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           {company.description && <p className="mt-3 max-w-2xl text-muted-foreground">{company.description}</p>}
           <div className="mt-3 flex gap-3">
             {company.website && <a href={company.website.startsWith("http") ? company.website : `https://${company.website}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-brick hover:underline"><ExternalLink className="h-3.5 w-3.5" /> Website</a>}
-            <Link href="/companies/claim" className="text-sm font-semibold text-muted-foreground hover:underline">Claim this profile</Link>
+            <Link prefetch={false} href="/companies/claim" className="text-sm font-semibold text-muted-foreground hover:underline">Claim this profile</Link>
           </div>
         </div>
         <Card className="w-48"><CardContent className="p-4 text-center">
@@ -69,7 +69,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {company.privateJob.map((j) => (
-            <Link key={j.id} href={`/private-jobs/${j.slug}`}>
+            <Link prefetch={false} key={j.id} href={`/private-jobs/${j.slug}`}>
               <Card className="h-full transition hover:">
                 <CardContent className="p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
@@ -89,7 +89,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </div>
       )}
       <RelatedContent kind="company" id={company.id} shownSlugs={company.privateJob.map((shown) => shown.slug)} />
-      <div className="mt-8 text-center"><Button variant="outline" asChild><Link href="/private-jobs">Browse all private jobs</Link></Button></div>
+      <div className="mt-8 text-center"><Button variant="outline" asChild><Link prefetch={false} href="/private-jobs">Browse all private jobs</Link></Button></div>
     </div>
   )
 }

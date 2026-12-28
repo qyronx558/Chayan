@@ -174,7 +174,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           <div className="cj-card min-w-0">
             <header id="blog-print-header" className="p-5 pb-0 sm:p-9 sm:pb-0">
               {post.category && (
-                <Link href={`/blog/topic/${post.category.slug}`} data-tint={post.category.color ?? undefined} className="cj-chip">
+                <Link prefetch={false} href={`/blog/topic/${post.category.slug}`} data-tint={post.category.color ?? undefined} className="cj-chip">
                   <span className="cj-dot" aria-hidden />
                   {post.category.name}
                 </Link>
@@ -229,7 +229,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               {tags.length > 0 && (
                 <div role="group" aria-label="Tags" className="mt-8 flex flex-wrap gap-2 print:hidden">
                   {tags.map((tag) => (
-                    <Link key={tag} href={`/blog/tag/${tag.toLowerCase().replace(/\s+/g, "-")}`} className="cj-chip">
+                    <Link prefetch={false} key={tag} href={`/blog/tag/${tag.toLowerCase().replace(/\s+/g, "-")}`} className="cj-chip">
                       {tag}
                     </Link>
                   ))}
@@ -263,7 +263,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         {(prevPost || nextPost) && (
           <nav className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-5 print:hidden" aria-label="More articles">
             {prevPost && (
-              <Link href={`/blog/${prevPost.slug}`} className="cj-card cj-card-link p-5">
+              <Link prefetch={false} href={`/blog/${prevPost.slug}`} className="cj-card cj-card-link p-5">
                 <span className="cj-small flex items-center gap-1 text-muted-foreground">
                   <ChevronLeft className="h-4 w-4" aria-hidden /> Previous
                 </span>
@@ -271,7 +271,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               </Link>
             )}
             {nextPost && (
-              <Link href={`/blog/${nextPost.slug}`} className="cj-card cj-card-link p-5 text-right sm:col-start-2">
+              <Link prefetch={false} href={`/blog/${nextPost.slug}`} className="cj-card cj-card-link p-5 text-right sm:col-start-2">
                 <span className="cj-small flex items-center justify-end gap-1 text-muted-foreground">
                   Next <ChevronRight className="h-4 w-4" aria-hidden />
                 </span>

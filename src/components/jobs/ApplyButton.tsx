@@ -20,7 +20,7 @@ export function ApplyButton({ action, slug, title, opensLabel, className }: Prop
   switch (action.kind) {
     case "online":
       return (
-        <Link href={`/apply/${slug}/start`} target="_blank" rel="noopener noreferrer" className={cn(PRIMARY, className)}>
+        <Link prefetch={false} href={`/apply/${slug}/start`} target="_blank" rel="noopener noreferrer" className={cn(PRIMARY, className)}>
           Apply now <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       )

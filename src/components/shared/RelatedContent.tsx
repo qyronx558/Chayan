@@ -17,7 +17,7 @@ export async function RelatedContent({ kind, id, shownSlugs = [] }: { kind: Sear
           const { icon: Icon, tint } = KIND_STYLE[hit.kind]
           return (
             <li key={`${hit.kind}:${hit.id}`} className="min-w-0">
-              <Link href={hit.href} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4">
+              <Link prefetch={false} href={hit.href} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4">
                 <span data-tint={tint} className="cj-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border" aria-hidden>
                   <Icon className="h-5 w-5" />
                 </span>

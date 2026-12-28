@@ -464,7 +464,7 @@ function ResultRow({ hit, tokens }: { hit: SearchHit; tokens: string[] }) {
         </div>
 
         <h2 className="mt-1 text-[1.0625rem] font-semibold leading-snug">
-          <Link href={hit.href} {...external} className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:underline focus-visible:after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-foreground focus-visible:after:ring-inset">
+          <Link prefetch={false} href={hit.href} {...external} className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:underline focus-visible:after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-foreground focus-visible:after:ring-inset">
             <Highlight text={hit.title} tokens={tokens} />
           </Link>
         </h2>
@@ -540,7 +540,7 @@ function BrowseSections() {
           const { icon: Icon, tint } = KIND[k]
           return (
             <li key={k}>
-              <Link href={SEARCH_KIND_META[k].listHref} className="cj-card cj-card-link flex items-center gap-3 p-3.5">
+              <Link prefetch={false} href={SEARCH_KIND_META[k].listHref} className="cj-card cj-card-link flex items-center gap-3 p-3.5">
                 <span data-tint={tint} className="cj-tint flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border" aria-hidden>
                   <Icon className="h-4 w-4" />
                 </span>

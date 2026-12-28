@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { setTimeout as pause } from "node:timers/promises"
 
 const DEFAULT_FILE = path.resolve(".ingest-memory/shift.lock")
 
@@ -30,4 +31,15 @@ export function takeShiftLock(file: string = DEFAULT_FILE): (() => void) | null 
     throw error
   }
   return () => rmSync(file, { force: true })
+}
+
+/** Asks for the lock again and again, and gives up with null once `maxWaitMs` has passed. */
+export async function waitForShiftLock(maxWaitMs: number, { file = DEFAULT_FILE, retryMs = 15_000 } = {}): Promise<(() => void) | null> {
+  const deadline = Date.now() + maxWaitMs
+  let giveBack = takeShiftLock(file)
+  while (!giveBack && Date.now() < deadline) {
+    await pause(retryMs)
+    giveBack = takeShiftLock(file)
+  }
+  return giveBack
 }

@@ -86,7 +86,7 @@ export default async function StateJobsPage({ params }: Props) {
               const n = districtJobs.get(d.id) ?? 0
               return (
                 <li key={d.id} className="min-w-0">
-                  <Link
+                  <Link prefetch={false}
                     href={districtPagePath(state.slug, d.slug)}
                     className="cj-card flex min-h-11 items-center justify-between gap-2 !rounded-[12px] px-3.5 py-2 text-sm !shadow-none transition-colors hover:border-foreground"
                   >

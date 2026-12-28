@@ -84,7 +84,7 @@ export function FeaturedSlideView({ item }: { item: FeaturedSlideItem }) {
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link
+          <Link prefetch={false}
             href={ctaHref}
             target={isCtaExternal ? "_blank" : undefined}
             rel={isCtaExternal ? "noopener noreferrer" : undefined}
@@ -92,7 +92,7 @@ export function FeaturedSlideView({ item }: { item: FeaturedSlideItem }) {
           >
             {item.ctaLabel}
           </Link>
-          <Link
+          <Link prefetch={false}
             href={href}
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}

@@ -45,7 +45,7 @@ function PanelHeader({ icon: Icon, title, href }: { icon: typeof Landmark; title
         </span>
         {title}
       </h3>
-      <Link href={href} className="cj-link group">
+      <Link prefetch={false} href={href} className="cj-link group">
         View all
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </Link>
@@ -69,7 +69,7 @@ function GovJobs() {
           <ul>
             {list.map((job) => (
               <li key={job.id}>
-                <Link href={`/apply/${job.slug}`} className="cj-row flex items-center gap-3 px-3 py-3">
+                <Link prefetch={false} href={`/apply/${job.slug}`} className="cj-row flex items-center gap-3 px-3 py-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-foreground">{cleanTitle(job.title)}</span>
                     <span className="cj-small mt-0.5 block truncate text-muted-foreground">
@@ -107,7 +107,7 @@ function PrivateFeed({ filter }: { filter: (typeof PRIVATE_FILTERS)[number] }) {
         const where = job.location || (job.remotePolicy === "REMOTE" ? "Remote" : null)
         return (
           <li key={job.id}>
-            <Link href={`/private-jobs/${job.slug}`} className="cj-row flex items-center gap-3 px-3 py-3">
+            <Link prefetch={false} href={`/private-jobs/${job.slug}`} className="cj-row flex items-center gap-3 px-3 py-3">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-foreground">{cleanTitle(job.title)}</span>
                 <span className="cj-small mt-0.5 flex min-w-0 items-center gap-1 text-muted-foreground">

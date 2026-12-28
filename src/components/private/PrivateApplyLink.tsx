@@ -20,7 +20,7 @@ export function PrivateApplyLink({ slug, applicationUrl, onOpen, className }: Pr
     )
   }
   return (
-    <Link href={`/private-jobs/${slug}/apply`} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn("cj-btn cj-btn-primary", className)}>
+    <Link prefetch={false} href={`/private-jobs/${slug}/apply`} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn("cj-btn cj-btn-primary", className)}>
       Apply now <ArrowRight className="h-4 w-4" aria-hidden />
     </Link>
   )

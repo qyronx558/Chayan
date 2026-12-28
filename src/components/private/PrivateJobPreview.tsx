@@ -53,7 +53,7 @@ export function PrivateJobPreview({ job, nowMs }: { job: ListJob; nowMs: number 
             <h2 className="text-xl font-bold leading-snug tracking-[-0.02em] text-foreground">{job.title}</h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
               {job.company.slug ? (
-                <Link href={`/companies/${job.company.slug}`} className="font-medium text-foreground hover:underline">
+                <Link prefetch={false} href={`/companies/${job.company.slug}`} className="font-medium text-foreground hover:underline">
                   {job.company.name}
                 </Link>
               ) : (
@@ -75,7 +75,7 @@ export function PrivateJobPreview({ job, nowMs }: { job: ListJob; nowMs: number 
               <Mail className="h-4 w-4" aria-hidden /> Apply by email
             </a>
           ) : null}
-          <Link href={href} className="cj-btn cj-btn-outline">
+          <Link prefetch={false} href={href} className="cj-btn cj-btn-outline">
             Full details
           </Link>
           <span className="ml-auto flex items-center gap-2">

@@ -207,16 +207,16 @@ export function JobQuickSummary(p: Props) {
    {/* helpful next steps - quiet text links, not loud buttons */}
    <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-rule bg-paper-2 px-5 py-3 text-[13px]">
     {ageText && (
-     <Link href="/tools/age-calculator" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-brick hover:underline">
+     <Link prefetch={false} href="/tools/age-calculator" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-brick hover:underline">
       Check my age <ArrowUpRight className="h-3.5 w-3.5" />
      </Link>
     )}
     {educationText && (
-     <Link href="/tools/eligibility-checker" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-brick hover:underline">
+     <Link prefetch={false} href="/tools/eligibility-checker" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-brick hover:underline">
       Am I eligible? <ArrowUpRight className="h-3.5 w-3.5" />
      </Link>
     )}
-    <Link href="/tools/salary-calculator" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-brick hover:underline">
+    <Link prefetch={false} href="/tools/salary-calculator" className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-brick hover:underline">
      Calculate in-hand salary <ArrowUpRight className="h-3.5 w-3.5" />
     </Link>
    </div>

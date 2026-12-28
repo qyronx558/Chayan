@@ -36,7 +36,7 @@ export async function RelatedJobs({ tags }: { tags: string[] }) {
       <ul className="grid gap-3 sm:gap-4 md:grid-cols-3">
         {jobs.map((j) => (
           <li key={j.id} className="min-w-0">
-            <Link href={`/apply/${j.slug}`} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4 sm:p-5">
+            <Link prefetch={false} href={`/apply/${j.slug}`} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4 sm:p-5">
               <CompanyLogo name={j.department?.name ?? "Government"} />
               <span className="min-w-0">
                 <span className="cj-h3 line-clamp-2 text-foreground">{cleanTitle(j.title)}</span>

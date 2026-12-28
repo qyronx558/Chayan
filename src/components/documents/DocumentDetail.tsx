@@ -219,7 +219,7 @@ export function DocumentDetail({
       <h1 className="cj-title mt-5 break-words text-foreground">{title}</h1>
 
       {linkRows.map((l) => (
-       <Link key={l.label} href={l.href} className="cj-link mt-3 min-h-9 max-w-full !font-medium text-muted-foreground hover:text-foreground">
+       <Link prefetch={false} key={l.label} href={l.href} className="cj-link mt-3 min-h-9 max-w-full !font-medium text-muted-foreground hover:text-foreground">
         <span className="truncate">
          {l.label}: <span className="text-foreground">{cleanTitle(l.value)}</span>
         </span>
@@ -312,7 +312,7 @@ export function DocumentDetail({
      <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
       {relatedItems.map((item) => (
        <li key={item.href} className="min-w-0">
-        <Link href={item.href} className="cj-card cj-card-link flex h-full items-start gap-4 p-4 sm:p-5">
+        <Link prefetch={false} href={item.href} className="cj-card cj-card-link flex h-full items-start gap-4 p-4 sm:p-5">
          <KindTile kind={DOC_KIND[kind]} className="!h-11 !w-11 [&_svg]:!h-5 [&_svg]:!w-5" />
          <span className="min-w-0">
           <span className="cj-h3 line-clamp-2 text-foreground">{cleanTitle(item.title)}</span>

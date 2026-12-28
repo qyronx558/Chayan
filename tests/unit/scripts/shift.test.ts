@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { SourceDef } from "@/lib/ingest/types"
 import { followAlertsTask } from "../../../scripts/agents/follow-alerts"
 import { hasNewsForFollowers, planShift } from "../../../scripts/agents/shift"
-import { takeShiftLock } from "../../../scripts/agents/shift-lock"
+import { takeShiftLock, waitForShiftLock } from "../../../scripts/agents/shift-lock"
 import { DatabaseWindow, runTasks, type ShiftTask } from "../../../scripts/agents/task"
 import { RunMemory, type RunSettings } from "../../../scripts/ingest/memory"
 import type { NoticeDesk } from "../../../scripts/ingest/newsroom"
@@ -163,6 +163,14 @@ describe("shift lock", () => {
     const sevenHoursAgo = new Date(Date.now() - 7 * 3_600_000)
     utimesSync(file, sevenHoursAgo, sevenHoursAgo)
     expect(takeShiftLock(file)).not.toBeNull()
+  })
+
+  it("lets a daily shift wait for its turn, but not for ever", async () => {
+    const file = path.join(folder, "shift.lock")
+    const giveBack = takeShiftLock(file)!
+    expect(await waitForShiftLock(0, { file })).toBeNull()
+    setTimeout(giveBack, 30)
+    expect(await waitForShiftLock(5_000, { file, retryMs: 5 })).not.toBeNull()
   })
 })
 

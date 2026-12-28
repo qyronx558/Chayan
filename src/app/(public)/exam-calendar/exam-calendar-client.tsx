@@ -419,7 +419,7 @@ function DayCell({ day, dayKey, events, loading, isToday, isSelected, onOpen }: 
      <ul className="mt-1.5 hidden min-w-0 space-y-1 sm:block">
       {events.slice(0, MAX_IN_CELL).map((e, i) => (
        <li key={i}>
-        <Link
+        <Link prefetch={false}
          href={e.href}
          data-tint={CALENDAR_KIND[e.type].tint}
          title={`${CALENDAR_TYPE_STYLES[e.type].label}: ${cleanTitle(e.title)}`}
@@ -459,7 +459,7 @@ function EventList({ events, className }: { events: CalendarEvent[]; className?:
     const { icon: Icon, tint } = CALENDAR_KIND[e.type]
     return (
      <li key={i}>
-      <Link href={e.href} className="cj-row flex min-h-12 items-center gap-3 px-2 py-2">
+      <Link prefetch={false} href={e.href} className="cj-row flex min-h-12 items-center gap-3 px-2 py-2">
        <span data-tint={tint} className="cj-tint flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border" aria-hidden>
         <Icon className="h-4 w-4" />
        </span>

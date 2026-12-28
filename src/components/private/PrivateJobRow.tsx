@@ -37,7 +37,7 @@ export function PrivateJobRow({
         <CompanyLogo name={job.company.name} logo={job.company.logo} />
         <div className="min-w-0 flex-1">
           <h2 className="cj-h3 pr-10 text-foreground">
-            <Link
+            <Link prefetch={false}
               href={`/private-jobs/${job.slug}`}
               aria-current={selected ? "true" : undefined}
               onClick={(e) => {

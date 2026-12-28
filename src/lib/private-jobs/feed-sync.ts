@@ -491,12 +491,14 @@ export async function syncFeed(
   for (const ids of chunks(plan.missingIds, 5000)) {
     await prisma.privateJob.updateMany({ where: { id: { in: ids } }, data: { feedMisses: { increment: 1 } } })
   }
+  let closedIds: string[] = []
   if (plan.missingIds.length) {
     const r = await prisma.privateJob.updateMany({
       where: { feedId: feed.id, status: "ACTIVE", feedMisses: { gte: FEED_MISSES_TO_CLOSE } },
       data: { status: "EXPIRED", closedAt: now },
     })
     stats.closed = r.count
+    if (r.count) closedIds = await closedAmong(plan.missingIds)
   }
 
   const status = plan.held ? "HELD" : "OK"
@@ -519,8 +521,18 @@ export async function syncFeed(
       // best-effort outside a request context
     }
   }
-  const changedIds = [...plan.updates.map((update) => update.id), ...plan.reopenIds, ...plan.missingIds]
+  const changedIds = [...plan.updates.map((update) => update.id), ...plan.reopenIds, ...closedIds]
   return { feedId: feed.id, status, message, stats, method, aiUsed, changedIds }
+}
+
+/** A job missing from its source only once keeps its page as it is; only closed ones need a refresh. */
+async function closedAmong(ids: string[]): Promise<string[]> {
+  const closed: string[] = []
+  for (const batch of chunks(ids, 5000)) {
+    const jobs = await prisma.privateJob.findMany({ where: { id: { in: batch }, status: "EXPIRED" }, select: { id: true } })
+    closed.push(...jobs.map((job) => job.id))
+  }
+  return closed
 }
 
 /**

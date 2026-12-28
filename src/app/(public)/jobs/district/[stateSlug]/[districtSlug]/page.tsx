@@ -84,7 +84,7 @@ export default async function DistrictJobsPage({ params }: Props) {
       </ListingPage>
 
       <div className="cj-container pb-16">
-        <Link href={statePagePath(state.slug)} className="cj-btn cj-btn-outline">
+        <Link prefetch={false} href={statePagePath(state.slug)} className="cj-btn cj-btn-outline">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           All districts in {state.name}
         </Link>

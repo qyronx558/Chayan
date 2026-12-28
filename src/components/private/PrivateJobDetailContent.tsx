@@ -268,7 +268,7 @@ export function PrivateJobDetailContent({ job, builtAt }: { job: PrivateJobDetai
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-x-1.5">
                 {company.slug ? (
-                  <Link href={`/companies/${company.slug}`} className="font-semibold text-foreground hover:underline">
+                  <Link prefetch={false} href={`/companies/${company.slug}`} className="font-semibold text-foreground hover:underline">
                     {company.name}
                   </Link>
                 ) : (
@@ -419,7 +419,7 @@ export function PrivateJobDetailContent({ job, builtAt }: { job: PrivateJobDetai
           )}
           <div className="mt-5 flex flex-wrap gap-2 print:hidden">
             {company.slug && (
-              <Link href={`/companies/${company.slug}`} className="cj-btn cj-btn-outline">
+              <Link prefetch={false} href={`/companies/${company.slug}`} className="cj-btn cj-btn-outline">
                 See all jobs <span className="sr-only">at {company.name}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>

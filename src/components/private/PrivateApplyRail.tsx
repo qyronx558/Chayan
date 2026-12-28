@@ -166,7 +166,7 @@ function AppliedNote({ privateJobId }: { privateJobId: string }) {
         <span className="font-semibold">You applied on {appliedOn(at)}</span>
         <span className="block text-muted-foreground">
           Saved in{" "}
-          <Link href="/private-applications" className="underline underline-offset-2">My applications</Link>.{" "}
+          <Link prefetch={false} href="/private-applications" className="underline underline-offset-2">My applications</Link>.{" "}
           <button type="button" className="underline underline-offset-2" onClick={() => unmarkApplied(privateJobId)}>
             Didn&apos;t apply?
           </button>

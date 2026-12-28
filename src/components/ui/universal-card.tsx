@@ -112,7 +112,7 @@ export function UniversalCard({
    )}
   >
    <div className={cn("flex flex-1 flex-col", variant === "compact" ? "px-0.5" : "px-0.5")}>
-    <Link href={ctaHref} aria-label={`${ctaText} - ${title}`} className="focus-visible:outline-none">
+    <Link prefetch={false} href={ctaHref} aria-label={`${ctaText} - ${title}`} className="focus-visible:outline-none">
      <h3
       className={cn(
        "line-clamp-2 break-words font-display font-bold leading-snug text-foreground transition-colors group-hover:text-brick",
@@ -167,7 +167,7 @@ export function UniversalCard({
    </div>
 
    <div className={cn("mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-rule pt-2.5")}>
-    <Link
+    <Link prefetch={false}
      href={ctaHref}
      aria-label={`${ctaText} - ${title}`}
      className="inline-flex shrink-0 items-center text-sm font-medium text-brick underline decoration-1 underline-offset-4 transition-colors hover:decoration-2 focus-visible:outline-none max-sm:min-h-10 max-sm:text-[15px] max-sm:font-semibold"

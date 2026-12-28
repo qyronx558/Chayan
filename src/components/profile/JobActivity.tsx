@@ -78,7 +78,7 @@ export function JobActivity({ side }: { side: JobSide }) {
       text={rows === null ? "Loading" : rows === "failed" ? undefined : total === 0 ? "Nothing tracked yet" : `${total} tracked`}
       action={
         total > 0 && (
-          <Link href={applications} className="cj-link min-h-11">
+          <Link prefetch={false} href={applications} className="cj-link min-h-11">
             See all
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
@@ -93,14 +93,14 @@ export function JobActivity({ side }: { side: JobSide }) {
       ) : rows === "failed" ? (
         <p className="text-muted-foreground">Could not load your applications. Please reload the page.</p>
       ) : total === 0 ? (
-        <Link href={jobs} className="cj-btn cj-btn-outline w-full sm:w-auto">
+        <Link prefetch={false} href={jobs} className="cj-btn cj-btn-outline w-full sm:w-auto">
           {browse}
         </Link>
       ) : (
         <ul className="-mx-3 -mb-2">
           {rows.slice(0, SHOWN).map((row) => (
             <li key={row.id}>
-              <Link href={row.href} className="cj-row flex items-center gap-3 px-3 py-2.5">
+              <Link prefetch={false} href={row.href} className="cj-row flex items-center gap-3 px-3 py-2.5">
                 {row.logo}
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-1 font-semibold text-foreground">{row.title}</span>

@@ -205,7 +205,7 @@ export function BlogClient() {
       <h1 className="cj-title text-foreground">Guides and tips</h1>
       <p className="mt-1 max-w-2xl text-muted-foreground">Help with exams, careers, skills and money.</p>
      </div>
-     <Link href="/rss/blog" className="cj-btn cj-btn-outline shrink-0 !px-4">
+     <Link prefetch={false} href="/rss/blog" className="cj-btn cj-btn-outline shrink-0 !px-4">
       <Rss className="h-4 w-4" aria-hidden />
       RSS
      </Link>
@@ -325,7 +325,7 @@ export function BlogClient() {
       <h2 className="cj-h3 text-foreground">Popular tags</h2>
       <div className="mt-3 flex flex-wrap gap-2">
        {tagCloud.map(([tag]) => (
-        <Link key={tag} href={`/blog/tag/${tag.toLowerCase().replace(/\s+/g, "-")}`} className="cj-chip">
+        <Link prefetch={false} key={tag} href={`/blog/tag/${tag.toLowerCase().replace(/\s+/g, "-")}`} className="cj-chip">
          {tag}
         </Link>
        ))}
@@ -344,7 +344,7 @@ function MostRead({ posts }: { posts: BlogPost[] }) {
    <ol>
     {filterValidItems(posts).slice(0, 5).map((p, i) => (
      <li key={p.id}>
-      <Link href={`/blog/${p.slug}`} className="cj-row flex items-start gap-3 px-3 py-2.5">
+      <Link prefetch={false} href={`/blog/${p.slug}`} className="cj-row flex items-start gap-3 px-3 py-2.5">
        <span className="w-4 shrink-0 font-semibold tabular-nums text-muted-foreground" aria-hidden>
         {i + 1}
        </span>

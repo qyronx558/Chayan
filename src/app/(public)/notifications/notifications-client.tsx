@@ -220,7 +220,7 @@ function NotificationRow({ notification: n }: { notification: Notification }) {
     <div className="flex items-start justify-between gap-3">
      <h2 className="cj-h3 min-w-0 break-words text-foreground">
       {n.href ? (
-       <Link href={n.href} className="outline-none after:absolute after:inset-0 focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--color-focus)]">
+       <Link prefetch={false} href={n.href} className="outline-none after:absolute after:inset-0 focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--color-focus)]">
         {title}
        </Link>
       ) : (

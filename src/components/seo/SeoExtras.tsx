@@ -29,7 +29,7 @@ function SeoRelated({ links }: { links: { path: string; title: string }[] }) {
       <ul className="grid gap-2 sm:grid-cols-2">
         {links.map((l) => (
           <li key={l.path}>
-            <Link href={l.path} className="block rounded-lg border border-border px-3 py-2 text-sm leading-snug text-foreground transition-colors hover:border-foreground/40 hover:bg-muted/40">
+            <Link prefetch={false} href={l.path} className="block rounded-lg border border-border px-3 py-2 text-sm leading-snug text-foreground transition-colors hover:border-foreground/40 hover:bg-muted/40">
               {l.title}
             </Link>
           </li>

@@ -30,7 +30,7 @@ export default async function ExamsPage() {
         <ul className="mt-6 space-y-3">
           {events.map((event) => (
             <li key={event.slug}>
-              <Link href={`/exams/${event.slug}`} className="cj-card cj-card-link flex items-center gap-4 p-4 sm:p-5">
+              <Link prefetch={false} href={`/exams/${event.slug}`} className="cj-card cj-card-link flex items-center gap-4 p-4 sm:p-5">
                 <span className="min-w-0 flex-1">
                   <span className="cj-h3 block break-words text-foreground">{event.title} {event.cycleYear}</span>
                   <span className="mt-1 block text-sm text-muted-foreground">{stageHeadline(examStage(event, now), event.kind)}</span>
