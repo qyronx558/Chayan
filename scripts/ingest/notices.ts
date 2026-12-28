@@ -414,7 +414,7 @@ async function savePosts(outbox: Outbox, transport: IngestTransport, memory: Run
     }
     outbox.removePosts(batch.map((post) => post.sourceUrl))
   }
-  if (published.length) log(`  published ${published.length} post(s) - undo with: npm run newsroom:undo -- --run=${runId}`)
+  if (published.length) log(`  published ${published.length} post(s) - undo with: npx tsx scripts/agents/undo.ts --live --run=${runId}`)
   return { published, counts }
 }
 
