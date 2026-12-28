@@ -5,20 +5,11 @@ import { featuredItemSchema } from "@/lib/validations"
 import { isSuperAdmin } from "@/lib/roles"
 import { publicApiResponse, revalidatePublicContent } from "@/lib/cache"
 import { toErrorResponse } from "@/lib/errors"
+import { findLiveFeaturedItems } from "@/lib/featured-home"
 
 export async function GET() {
   try {
-    const now = new Date()
-    const items = await prisma.featuredItem.findMany({
-      where: {
-        AND: [
-          { isActive: true },
-          { OR: [{ startDate: null }, { startDate: { lte: now } }] },
-          { OR: [{ endDate: null }, { endDate: { gte: now } }] },
-        ],
-      },
-      orderBy: [{ isPinned: "desc" }, { sortOrder: "asc" }],
-    })
+    const items = await findLiveFeaturedItems(new Date())
     return publicApiResponse({ success: true, data: items }, "gov")
   } catch (error) {
     return toErrorResponse(error, "Failed to fetch featured items")
