@@ -54,9 +54,10 @@ Public pages are rebuilt when their content changes, not on a short timer. Each 
 
 | Pages | Timer |
 |---|---|
-| Job, private job, result, admit card, answer key, admission, syllabus and exam pages | 30 days |
+| Private job pages | not stored: rendered on request, CDN copy for 1 hour (ISR writes for 60,000+ pages cost more than rendering) |
+| Job, result, admit card, answer key, admission, syllabus and exam pages | 30 days |
 | Category, state, district and company pages | 7 days |
-| Home, lists, RSS, sitemaps | 1 day (news sitemap 6 h) |
+| Home, lists, RSS, sitemaps | 1 day (news sitemap 6 h); private-job sitemaps change only on this timer |
 
 Countdowns ("Closes tomorrow") are worked out in the browser (`src/hooks/useNow.ts`). Checked on a production build with a local database: 90 repeat visits to six pages made 0 queries. Any new write path **must** revalidate the slugs it changed, or visitors see the old page for weeks.
 

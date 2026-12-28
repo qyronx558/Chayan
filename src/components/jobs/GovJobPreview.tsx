@@ -54,11 +54,11 @@ export function GovJobPreview({ job, nowMs }: { job: GovListJob; nowMs: number }
           {deadline.state === "closed" ? (
             <span className="cj-btn bg-[var(--cj-surface-2)] text-muted-foreground">Applications closed</span>
           ) : job.applyLink || job.officialWebsite ? (
-            <Link href={`${href}/start`} target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-primary">
+            <Link prefetch={false} href={`${href}/start`} target="_blank" rel="noopener noreferrer" className="cj-btn cj-btn-primary">
               Apply now <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           ) : null}
-          <Link href={href} className="cj-btn cj-btn-outline">
+          <Link prefetch={false} href={href} className="cj-btn cj-btn-outline">
             Full details
           </Link>
           <span className="ml-auto flex items-center gap-2">

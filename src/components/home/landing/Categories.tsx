@@ -32,7 +32,7 @@ export function Categories() {
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {CATEGORIES.map(({ title, copy, href, icon: Icon }, i) => (
             <li key={href}>
-              <Link href={href} data-tour={i === 0 ? "quicklink-jobs" : undefined} className="cj-card cj-card-link flex h-full items-center gap-3 p-4 sm:gap-4 sm:p-5">
+              <Link prefetch={false} href={href} data-tour={i === 0 ? "quicklink-jobs" : undefined} className="cj-card cj-card-link flex h-full items-center gap-3 p-4 sm:gap-4 sm:p-5">
                 <span className="cj-tile h-11 w-11">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>

@@ -116,10 +116,10 @@ function SavedItems() {
     return (
       <ListMessage icon={Bookmark} title="Nothing saved yet" text="Press Save on any job, result or admit card to keep it here.">
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href={JOB_SIDES.government.jobs} className="cj-btn cj-btn-outline">
+          <Link prefetch={false} href={JOB_SIDES.government.jobs} className="cj-btn cj-btn-outline">
             Government jobs
           </Link>
-          <Link href={JOB_SIDES.private.jobs} className="cj-btn cj-btn-outline">
+          <Link prefetch={false} href={JOB_SIDES.private.jobs} className="cj-btn cj-btn-outline">
             Private jobs
           </Link>
         </div>
@@ -163,7 +163,7 @@ function SavedItems() {
       <ul className="space-y-3">
         {shown.map((item) => (
           <li key={item.id} className="cj-card flex items-start gap-2 p-4 sm:p-5">
-            <Link href={item.href} className="group flex min-w-0 flex-1 items-start gap-4">
+            <Link prefetch={false} href={item.href} className="group flex min-w-0 flex-1 items-start gap-4">
               <KindTile kind={KINDS[item.kind].style} date={item.date} />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-semibold text-foreground group-hover:underline">{item.title}</span>

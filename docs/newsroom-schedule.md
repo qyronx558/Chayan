@@ -9,7 +9,7 @@ Claude's scheduler runs the newsroom. Three tasks run on the PC in India, becaus
 | Newsroom: quick check | PC | 09:30, 13:30, 15:30, 17:30, 21:30 | busy boards, and boards where a result, admit card or Apply link is due |
 | Newsroom: chief | Cloud | 14:00 daily | checks the shifts, fixes problems, starts the GitHub backup when the PC was off, reports |
 
-The PC must be on and awake with the Claude app open. A missed task runs once when the PC is back.
+The PC must be on and awake with the Claude app open. A missed task runs once when the PC is back. When several start together, the main and evening shifts wait up to an hour for their turn; a quick check is skipped.
 
 ## Set up the PC (once)
 

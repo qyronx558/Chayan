@@ -94,7 +94,7 @@ export default async function SitemapPage() {
                 </span>
                 <div className="min-w-0">
                   <h2 id={`floor-h-${f.id}`} className="font-display text-[1.3rem] font-black leading-tight">
-                    <Link href={f.href} className="text-foreground underline-offset-4 hover:text-[var(--color-brick)] hover:underline">{f.name}</Link>
+                    <Link prefetch={false} href={f.href} className="text-foreground underline-offset-4 hover:text-[var(--color-brick)] hover:underline">{f.name}</Link>
                   </h2>
                   <p className={cn(handFont.className, "text-[1rem] leading-tight text-muted-foreground")}>{f.note}</p>
                 </div>
@@ -103,7 +103,7 @@ export default async function SitemapPage() {
                 <ul className="space-y-1.5">
                   {f.rooms.map((r) => (
                     <li key={r.href + r.label}>
-                      <Link href={r.href} className="group flex items-baseline gap-2 text-[14px] font-medium text-foreground hover:text-[var(--color-brick)]">
+                      <Link prefetch={false} href={r.href} className="group flex items-baseline gap-2 text-[14px] font-medium text-foreground hover:text-[var(--color-brick)]">
                         <span className="text-[var(--color-brick)]" aria-hidden>›</span>
                         <span>{r.label}</span>
                       </Link>
@@ -116,7 +116,7 @@ export default async function SitemapPage() {
                     <ul className="mt-2 space-y-1">
                       {f.recent.map((r) => (
                         <li key={r.href}>
-                          <Link href={r.href} className="block truncate text-[13px] text-muted-foreground hover:text-[var(--color-brick)]" title={r.label}>
+                          <Link prefetch={false} href={r.href} className="block truncate text-[13px] text-muted-foreground hover:text-[var(--color-brick)]" title={r.label}>
                             {r.label}
                           </Link>
                         </li>

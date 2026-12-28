@@ -20,7 +20,7 @@ import { careTask } from "./janitor"
 import { examDatesTask } from "./research-dates"
 import { scoutTask } from "./scout"
 import { seoTasks } from "./seo-steps"
-import { takeShiftLock } from "./shift-lock"
+import { waitForShiftLock } from "./shift-lock"
 import { isStartedDirectly, numberOption } from "./standalone"
 import { DatabaseWindow, runTasks, type ShiftTask } from "./task"
 
@@ -36,6 +36,8 @@ const NOTICE_PLANS: Record<ShiftName, NoticePlan> = {
   quick: { tier: "due", limit: 15, timeBudgetMs: 20 * MINUTE, canWait: true },
 }
 const EXAMS_PER_DAY = 7
+/** When the PC was off, missed shifts start together. The daily ones wait their turn; the next quick check comes soon anyway. */
+const LOCK_WAITS: Record<ShiftName, number> = { main: 60 * MINUTE, evening: 60 * MINUTE, quick: 0 }
 /** Neon goes to sleep this long after its last query. */
 const NEON_SLEEP_DELAY_S = 300
 const PENDING_REFRESH_FILE = path.resolve(".ingest-memory/refresh.json")
@@ -114,7 +116,7 @@ async function runShift(shift: ShiftName): Promise<void> {
 async function main(): Promise<void> {
   const shift = requestedShift()
   process.env.INGEST_ENGINE ||= "claude"
-  const giveBackLock = takeShiftLock()
+  const giveBackLock = await waitForShiftLock(LOCK_WAITS[shift])
   if (!giveBackLock) {
     console.log("Another shift is still running - this one is skipped.")
     return

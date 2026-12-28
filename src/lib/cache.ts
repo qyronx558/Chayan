@@ -70,9 +70,11 @@ const LIST_ROUTES: Record<ContentKind, string[]> = {
   exam: ["/exams"],
 }
 
-/** Search engines read these to find new pages, so they change together with the content. */
+/**
+ * Search engines read these to find new pages, so they change together with the content.
+ * The private-job sitemaps are left to their daily timer: each rewrite stores about 9 MB.
+ */
 const SITEMAPS = ["/sitemap.xml", "/news-sitemap.xml"]
-const PRIVATE_JOB_SITEMAP = "/sitemaps/private-jobs/sitemap/0.xml"
 
 export const DETAIL_ROUTE: Partial<Record<ContentKind, string>> = {
   job: "/apply",
@@ -142,7 +144,6 @@ export function revalidatePublicContent(kind: ContentKind, slug?: string | null,
   if (scope.stateSlug && scope.districtSlug) paths.add(`/jobs/district/${scope.stateSlug}/${scope.districtSlug}`)
   if (scope.companySlug) paths.add(`/companies/${scope.companySlug}`)
   if (kind !== "featured") for (const sitemap of SITEMAPS) paths.add(sitemap)
-  if (kind === "private-job") paths.add(PRIVATE_JOB_SITEMAP)
   for (const path of paths) safeRevalidatePath(path)
   if (kind === "job") safeRevalidateTag(CACHE_TAGS.govCounts)
   if (kind === "private-job") safeRevalidateTag(CACHE_TAGS.privateFilters)

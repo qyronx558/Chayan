@@ -88,7 +88,7 @@ function UpdateList({ tab }: { tab: Tab }) {
     <ul>
       {list.map((item) => (
         <li key={item.id}>
-          <Link href={item.href} className="cj-row flex items-center gap-3 px-3 py-3">
+          <Link prefetch={false} href={item.href} className="cj-row flex items-center gap-3 px-3 py-3">
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-foreground">{cleanTitle(item.title)}</span>
               <span className="cj-small mt-0.5 block truncate text-muted-foreground">
@@ -121,7 +121,7 @@ function UpcomingDates() {
     <div className="cj-card flex min-w-0 flex-col" data-tour="deadlines-teaser">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--cj-border)] px-5 py-4">
         <h3 className="cj-h3 text-foreground">Upcoming dates</h3>
-        <Link href="/exam-calendar" className="cj-link group">
+        <Link prefetch={false} href="/exam-calendar" className="cj-link group">
           Calendar
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
@@ -137,7 +137,7 @@ function UpcomingDates() {
               const d = new Date(e.date)
               return (
                 <li key={`${e.href}-${i}`}>
-                  <Link href={e.href} className="cj-row flex items-center gap-3 px-3 py-2.5">
+                  <Link prefetch={false} href={e.href} className="cj-row flex items-center gap-3 px-3 py-2.5">
                     <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[12px] border border-[var(--cj-border)] bg-[var(--cj-surface-2)] leading-none">
                       <span className="text-[0.6875rem] font-medium text-muted-foreground">{formatDate(d, "MMM")}</span>
                       <span className="mt-0.5 text-base font-bold tabular-nums text-foreground">{formatDate(d, "d")}</span>
@@ -182,7 +182,7 @@ export function Updates() {
                   </button>
                 ))}
               </div>
-              <Link href={tab.href} className="cj-link group">
+              <Link prefetch={false} href={tab.href} className="cj-link group">
                 View all
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>

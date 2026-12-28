@@ -4,9 +4,7 @@
   "framework": "nextjs",
   "outputDirectory": ".next",
   "git": {
-    "deploymentEnabled": {
-      "main": false
-    }
+    "deploymentEnabled": false
   },
   "functions": {
     "src/app/api/proxy/route.ts": {

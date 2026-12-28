@@ -37,7 +37,7 @@ export function BlogCard({ post, variant = "card" }: { post: BlogCardPost; varia
 
   if (variant === "row") {
     return (
-      <Link href={`/blog/${post.slug}`} className="cj-card cj-card-link flex gap-4 overflow-hidden p-4 sm:gap-5">
+      <Link prefetch={false} href={`/blog/${post.slug}`} className="cj-card cj-card-link flex gap-4 overflow-hidden p-4 sm:gap-5">
         <Cover post={post} sizes="180px" className="h-20 w-24 shrink-0 rounded-[12px] sm:h-28 sm:w-44" />
         <span className="flex min-w-0 flex-1 flex-col">
           {post.category && <span className="cj-small text-muted-foreground">{post.category.name}</span>}
@@ -51,7 +51,7 @@ export function BlogCard({ post, variant = "card" }: { post: BlogCardPost; varia
 
   const lead = variant === "lead"
   return (
-    <Link href={`/blog/${post.slug}`} className="cj-card cj-card-link flex h-full flex-col overflow-hidden">
+    <Link prefetch={false} href={`/blog/${post.slug}`} className="cj-card cj-card-link flex h-full flex-col overflow-hidden">
       <Cover
         post={post}
         priority={lead}

@@ -206,7 +206,7 @@ export default async function ApplyJobPage({ params }: { params: Promise<{ slug:
           <ul className="grid gap-3 sm:grid-cols-2">
             {relatedJobs.map((rj) => (
               <li key={rj.id} className="min-w-0">
-                <Link href={`/apply/${rj.slug}`} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4">
+                <Link prefetch={false} href={`/apply/${rj.slug}`} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4">
                   <CompanyLogo name={rj.department.name} />
                   <span className="min-w-0 flex-1">
                     <span className="cj-h3 line-clamp-2 text-foreground">{cleanTitle(rj.title)}</span>

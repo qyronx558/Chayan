@@ -47,7 +47,7 @@ export function HomePrivateJobRow({ job }: { job: HomePrivateJob }) {
 
   /* Written the way a classified ad reads: one flowing sentence. */
   return (
-    <Link
+    <Link prefetch={false}
       href={`/private-jobs/${job.slug}`}
       className="group block border-b border-dotted border-[var(--hs-border-strong)] py-3 text-[14px] leading-snug last:border-0"
     >

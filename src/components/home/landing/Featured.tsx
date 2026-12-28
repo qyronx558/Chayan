@@ -29,7 +29,7 @@ export function Featured() {
             const external = href.startsWith("http")
             return (
               <li key={item.id}>
-                <Link
+                <Link prefetch={false}
                   href={href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}

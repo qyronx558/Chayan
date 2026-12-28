@@ -11,6 +11,8 @@ import { INDEXABLE_PRIVATE_JOB_WHERE } from "@/lib/private-jobs/indexing"
 
 const ENDPOINT = "https://api.indexnow.org/indexnow"
 const MAX_URLS = 10_000
+/** Feeds add thousands of private jobs a day, and every announced page brings bots. The sitemap lists the rest. */
+const MAX_PRIVATE_JOBS = 200
 
 export function siteBase(): string {
   return (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, "")
@@ -47,7 +49,7 @@ export async function changedPathsSince(since: Date, limit = 5000): Promise<stri
   const pick = <T extends { slug: string }>(type: SeoEntityType, rows: T[]) => rows.map((r) => seoPath(type, r.slug))
   const [jobs, priv, results, admits, keys, admissions, syllabi, blogs] = await Promise.all([
     prisma.job.findMany({ where: { moderation: "APPROVED", updatedAt: gt }, select: { slug: true }, take: limit }),
-    prisma.privateJob.findMany({ where: { ...INDEXABLE_PRIVATE_JOB_WHERE, OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),
+    prisma.privateJob.findMany({ where: { ...INDEXABLE_PRIVATE_JOB_WHERE, OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, orderBy: { createdAt: "desc" }, take: MAX_PRIVATE_JOBS }),
     prisma.result.findMany({ where: { moderation: "APPROVED", OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),
     prisma.admitCard.findMany({ where: { moderation: "APPROVED", OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),
     prisma.answerKey.findMany({ where: { moderation: "APPROVED", OR: [{ createdAt: gt }, { reviewedAt: gt }] }, select: { slug: true }, take: limit }),

@@ -72,7 +72,7 @@ export function UpdateListing({ kind, title, intro, noun, helper, search, contro
           <nav aria-label="Exam updates" className="cj-scroll -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <div className="cj-tabs">
               {LISTS.map((l) => (
-                <Link key={l.kind} href={l.href} ref={l.kind === kind ? showActiveTab : undefined} aria-current={l.kind === kind ? "page" : undefined} className="cj-tab">
+                <Link prefetch={false} key={l.kind} href={l.href} ref={l.kind === kind ? showActiveTab : undefined} aria-current={l.kind === kind ? "page" : undefined} className="cj-tab">
                   {l.label}
                 </Link>
               ))}

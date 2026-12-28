@@ -42,7 +42,7 @@ export function SideTabs({ current }: { current: JobSide }) {
   return (
     <nav aria-label="Kind of job" className="cj-tabs mt-4">
       {(Object.keys(JOB_SIDES) as JobSide[]).map((side) => (
-        <Link key={side} href={JOB_SIDES[side].applications} aria-current={side === current ? "page" : undefined} data-active={side === current} className="cj-tab">
+        <Link prefetch={false} key={side} href={JOB_SIDES[side].applications} aria-current={side === current ? "page" : undefined} data-active={side === current} className="cj-tab">
           <span data-tint={JOB_SIDES[side].tint} className="cj-dot" aria-hidden />
           {JOB_SIDES[side].label}
         </Link>
@@ -71,7 +71,7 @@ export function ApplicationBoard<T extends { status: S }, S extends string>({ si
   if (items.length === 0) {
     return (
       <ListMessage icon={JOB_SIDES[side].icon} title="Nothing tracked yet" text={emptyText}>
-        <Link href={JOB_SIDES[side].jobs} className="cj-btn cj-btn-primary">
+        <Link prefetch={false} href={JOB_SIDES[side].jobs} className="cj-btn cj-btn-primary">
           {JOB_SIDES[side].browse}
         </Link>
       </ListMessage>
@@ -123,7 +123,7 @@ export function ApplicationBoard<T extends { status: S }, S extends string>({ si
           const row = toRow(item)
           return (
             <li key={row.id} className="cj-card flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5">
-              <Link href={row.href} className="group flex min-w-0 flex-1 basis-64 items-start gap-4">
+              <Link prefetch={false} href={row.href} className="group flex min-w-0 flex-1 basis-64 items-start gap-4">
                 {row.tile}
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 font-semibold text-foreground group-hover:underline">{row.title}</span>

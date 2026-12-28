@@ -30,7 +30,7 @@ export async function ListingPage({ kind, heading, intro, filters = {}, children
       {initial !== null && initial.total > 0 && (
         <div className="cj-home cj-soft text-foreground">
           <div className="cj-container pb-10">
-            <Link href={archivePath(kind, 1)} className="cj-link inline-flex min-h-11 items-center">
+            <Link prefetch={false} href={archivePath(kind, 1)} className="cj-link inline-flex min-h-11 items-center">
               Browse all {LISTINGS[kind].label.toLowerCase()} page by page
             </Link>
           </div>
@@ -63,7 +63,7 @@ function StaticList({ kind, heading, intro, initial }: Pick<ListingPageProps, "k
         <ul className="grid gap-3 md:grid-cols-2">
           {posts.map((post) => (
             <li key={post.id} className="min-w-0">
-              <Link href={`${LISTINGS[kind].detailPrefix}/${post.slug}`} className="cj-card cj-card-link block h-full p-4 sm:p-5">
+              <Link prefetch={false} href={`${LISTINGS[kind].detailPrefix}/${post.slug}`} className="cj-card cj-card-link block h-full p-4 sm:p-5">
                 <span className="cj-h3 line-clamp-2 text-foreground">{cleanTitle(post.title)}</span>
                 <span className="mt-0.5 block truncate text-sm text-muted-foreground">
                   {[post.department?.name ?? post.company?.name, post.lastDate && `Last date ${formatDate(post.lastDate)}`].filter(Boolean).join(" · ")}

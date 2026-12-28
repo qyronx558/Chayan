@@ -31,7 +31,7 @@ export function JobJourney({ stages }: { stages: JourneyStage[] }) {
         return (
           <li key={s.key} className="min-w-0">
             {released && !s.current ? (
-              <Link href={s.href!} title={s.title ?? undefined} className={cn(CELL, "border-[var(--cj-border-strong)] transition-colors hover:border-foreground")}>
+              <Link prefetch={false} href={s.href!} title={s.title ?? undefined} className={cn(CELL, "border-[var(--cj-border-strong)] transition-colors hover:border-foreground")}>
                 {body}
               </Link>
             ) : (

@@ -4,6 +4,9 @@ import { MOVED_PAGES } from "./src/lib/moved-pages";
 
 const ACCOUNT_PAGES = ["/login", "/register", "/forgot-password", "/reset-password", "/private-applications", "/employer", "/connect/:path*"]
 
+/** Private job pages are not stored (ISR writes are billed). The CDN keeps a copy for an hour, so an edit shows within two. */
+const PRIVATE_JOB_CDN_CACHE = "public, s-maxage=3600, stale-while-revalidate=3600"
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   output: process.env.DOCKER === "true" ? "standalone" : undefined,
@@ -61,6 +64,10 @@ const nextConfig: NextConfig = {
         "/api/mcp/:path*",
         "/connect/:path*",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "private, no-store" }] })),
+      {
+        source: "/private-jobs/:slug((?!remote$|freshers$|walkins$|refer$)[^/]+)",
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: PRIVATE_JOB_CDN_CACHE }],
+      },
       // A changed service worker must reach phones at once.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       // Account screens: useful to the person signing in, useless as a search result.

@@ -54,21 +54,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }, "PRIVATE_JOB", job.id)
 }
 
-export const revalidate = 2592000
-
-export async function generateStaticParams() {
-  try {
-    const rows = await prisma.privateJob.findMany({
-      where: { status: "ACTIVE", moderation: "APPROVED" },
-      orderBy: { views: "desc" },
-      take: 100,
-      select: { slug: true },
-    })
-    return rows.map((r) => ({ slug: r.slug }))
-  } catch {
-    return []
-  }
-}
+// Tens of thousands of pages that are mostly opened once, by a crawler. Storing each one (ISR) costs
+// far more than rendering it, so they live only in the CDN cache: see PRIVATE_JOB_CDN_CACHE in next.config.ts.
+// This route group has no loading.tsx on purpose: a loading screen is sent with status 200 before the job is
+// looked up, so missing jobs could no longer answer 404 and renamed ones could not redirect.
+export const dynamic = "force-dynamic"
 
 export default async function PrivateJobPage({ params }: Props) {
   const { slug } = await params

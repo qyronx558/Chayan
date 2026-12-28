@@ -16,7 +16,7 @@ export function HelpfulPages({ kind }: { kind: SearchKind }) {
           const { icon: Icon, tint } = KIND_STYLE[page.kind]
           return (
             <li key={page.url} className="min-w-0">
-              <Link href={page.url} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4">
+              <Link prefetch={false} href={page.url} className="cj-card cj-card-link flex h-full items-start gap-3.5 p-4">
                 <span data-tint={tint} className="cj-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border" aria-hidden>
                   <Icon className="h-5 w-5" />
                 </span>

@@ -67,7 +67,7 @@ export default async function StatesIndexPage() {
             <h1 className="cj-title">Government jobs by state</h1>
             <p className="mt-1 max-w-2xl text-muted-foreground">Choose your state or union territory to see the jobs you can apply for.</p>
           </div>
-          <Link href="/jobs?level=central" className="cj-btn cj-btn-outline self-start lg:self-auto">
+          <Link prefetch={false} href="/jobs?level=central" className="cj-btn cj-btn-outline self-start lg:self-auto">
             Central jobs, open to all
             <span className="cj-badge">{counts.central.toLocaleString("en-IN")}</span>
           </Link>
@@ -87,7 +87,7 @@ export default async function StatesIndexPage() {
                     const jobs = counts.byState.get(s.id) ?? 0
                     return (
                       <li key={s.id} className="min-w-0">
-                        <Link href={statePagePath(s.slug)} className="cj-card cj-card-link flex h-full items-center gap-3 p-4">
+                        <Link prefetch={false} href={statePagePath(s.slug)} className="cj-card cj-card-link flex h-full items-center gap-3 p-4">
                           <span className="min-w-0 flex-1">
                             <span className="cj-h3 block text-foreground">{s.name}</span>
                             <span className="cj-small block text-muted-foreground">

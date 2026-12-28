@@ -133,7 +133,7 @@ export function JobRecommendations() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: i * 0.05 }}
      >
-      <Link href={`/private-jobs/${job.slug}`}>
+      <Link prefetch={false} href={`/private-jobs/${job.slug}`}>
        <Card className="group h-full cursor-pointer border-rule">
         <CardContent className="p-5">
          <div className="mb-3 flex items-start justify-between">
@@ -179,7 +179,7 @@ export function JobRecommendations() {
      </summary>
      <div className="mt-4 grid gap-4 md:grid-cols-2">
       {recs.otherJobs.slice(0, 4).map((job) => (
-       <Link key={job.id} href={`/private-jobs/${job.slug}`}>
+       <Link prefetch={false} key={job.id} href={`/private-jobs/${job.slug}`}>
         <Card className="group h-full cursor-pointer border-rule">
          <CardContent className="p-4">
           <div className="flex items-start justify-between">
