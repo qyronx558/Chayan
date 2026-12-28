@@ -14,17 +14,17 @@ function featuredHref(item: FeaturedSlideItem) {
 
 const toItem = (raw: Record<string, unknown>) => raw as unknown as FeaturedSlideItem
 
-/** Up to four items the editors pinned. Hidden when nothing is pinned. */
+/** The editors' picks, then major open jobs. Hidden when there is nothing to show. */
 export function Featured() {
-  const items = useFeed("/api/featured", toItem)
+  const items = useFeed("/api/featured/home", toItem)
   if (!items || items.length === 0) return null
 
   return (
     <section className="cj-section pt-0 sm:pt-0">
       <div className="cj-container">
-        <SectionHeader title="Featured" subtitle="Important notifications picked by our editors." />
+        <SectionHeader title="Featured" subtitle="Important notifications and major openings you can apply to now." />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.slice(0, 4).map((item) => {
+          {items.map((item) => {
             const href = featuredHref(item)
             const external = href.startsWith("http")
             return (
