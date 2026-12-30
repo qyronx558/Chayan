@@ -4,27 +4,10 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession } from "next-auth/react"
-import {
- ChevronDown,
- Briefcase,
- Building2,
- BookOpen,
- GraduationCap,
- Bell,
- Newspaper,
- CalendarDays,
- Wrench,
- LifeBuoy,
- Landmark,
- MapPin,
- ClipboardCheck,
- ImageIcon,
- IndianRupee,
- ArrowUpRight,
-} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { AccountMenu } from "./AccountMenu"
-import { TOUR_MENU_EVENT } from "@/components/onboarding/tour-events"
+import { MegaMenu, MegaMenuGroup } from "./MegaMenu"
+import { NAV_MENUS } from "./nav-menus"
 import { ThemeToggle } from "./ThemeToggle"
 import { MobileNav } from "./MobileNav"
 import { SearchDialog, useSearchDialog } from "@/components/layout/SearchDialog"
@@ -49,119 +32,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
  )
 }
 
-interface MenuItem {
- href: string
- icon: React.ElementType
- label: string
- description: string
- newTab?: boolean
- /** Lets the product tour point at this item. */
- tour?: string
-}
-
-/* Opens on hover for mouse users and on click or Enter for everyone else.
- * Escape and focus leaving the menu close it. */
-function NavDropdown({ label, isActive, items }: { label: string; isActive: boolean; items: MenuItem[] }) {
- const [open, setOpen] = React.useState(false)
- const id = React.useId()
-
- // The product tour opens a menu to point at something inside it.
- React.useEffect(() => {
-  const onTour = (e: Event) => setOpen((e as CustomEvent<string | null>).detail === label)
-  window.addEventListener(TOUR_MENU_EVENT, onTour)
-  return () => window.removeEventListener(TOUR_MENU_EVENT, onTour)
- }, [label])
-
- return (
-  <div
-   className="relative"
-   onMouseEnter={() => setOpen(true)}
-   onMouseLeave={() => setOpen(false)}
-   onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-   onBlur={(e) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false)
-   }}
-  >
-   <button
-    type="button"
-    aria-expanded={open}
-    aria-controls={id}
-    onClick={() => setOpen((o) => !o)}
-    className={cn(
-     "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-medium transition-colors",
-     isActive || open ? "bg-paper-2 text-foreground" : "text-muted-foreground hover:bg-paper-2 hover:text-foreground"
-    )}
-   >
-    {label}
-    <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-180")} aria-hidden />
-   </button>
-   {open && (
-    <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
-     <ul
-      id={id}
-      onClick={() => setOpen(false)}
-      className="w-80 rounded-[16px] border border-rule/70 bg-background p-2 shadow-[0_1px_2px_rgb(30_25_20/.06),0_20px_40px_-16px_rgb(30_25_20/.28)] animate-in fade-in slide-in-from-top-1 duration-150 dark:shadow-[0_20px_40px_-16px_rgb(0_0_0/.7)]"
-     >
-      {items.map((item) => (
-       <li key={item.href}>
-        <DropdownItem {...item} />
-       </li>
-      ))}
-     </ul>
-    </div>
-   )}
-  </div>
- )
-}
-
-function DropdownItem({ href, icon: Icon, label, description, newTab, tour }: MenuItem) {
- return (
-  <Link
-   href={href}
-   data-tour={tour}
-   {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-   className="flex items-start gap-3 rounded-[12px] p-2.5 transition-colors hover:bg-paper-2"
-  >
-   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-rule/60 bg-paper-2 text-foreground">
-    <Icon className="h-4 w-4" aria-hidden />
-   </span>
-   <span className="min-w-0">
-    <span className="flex items-center gap-1 text-[0.875rem] font-semibold text-foreground">
-     {label}
-     {newTab && <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-label="opens in a new tab" />}
-    </span>
-    <span className="block text-[0.8125rem] leading-snug text-muted-foreground">{description}</span>
-   </span>
-  </Link>
- )
-}
-
-const JOB_ITEMS: MenuItem[] = [
- { href: "/jobs", icon: Landmark, label: "Government jobs", description: "Central and state vacancies", tour: "gov-jobs" },
- { href: "/private-jobs", icon: Building2, label: "Private jobs", description: "Verified companies hiring now", tour: "private-jobs" },
- { href: "/jobs/states", icon: MapPin, label: "Jobs by state", description: "Openings near you" },
- { href: "/employer", icon: Briefcase, label: "For employers", description: "Post a job for free", newTab: true },
-]
-
-const TOOL_ITEMS: MenuItem[] = [
- { href: "/tools/eligibility-checker", icon: ClipboardCheck, label: "Eligibility checker", description: "Jobs you can apply for" },
- { href: "/tools/age-calculator", icon: CalendarDays, label: "Age calculator", description: "Age on the cut-off date" },
- { href: "/tools/photo-resizer", icon: ImageIcon, label: "Photo resizer", description: "Photo and signature for forms" },
- { href: "/tools/salary-calculator", icon: IndianRupee, label: "Salary explorer", description: "In-hand pay by pay level" },
- { href: "/tools", icon: Wrench, label: "All free tools", description: "Everything in one place" },
-]
-
-const MORE_ITEMS: MenuItem[] = [
- { href: "/syllabus", icon: BookOpen, label: "Syllabus", description: "Exam pattern and topics" },
- { href: "/admissions", icon: GraduationCap, label: "Admissions", description: "College and course forms" },
- { href: "/exam-calendar", icon: CalendarDays, label: "Exam calendar", description: "Every important date", tour: "calendar" },
- { href: "/notifications", icon: Bell, label: "Notifications", description: "Latest official notices" },
- { href: "/blog", icon: Newspaper, label: "Guides", description: "Tips for forms and exams" },
- { href: "/docs", icon: LifeBuoy, label: "Help centre", description: "Answers to common questions" },
-]
-
 export function Header() {
- const pathname = usePathname()
  const { data: session } = useSession()
  const { open: searchOpen, setOpen: setSearchOpen } = useSearchDialog()
  const [scrolled, setScrolled] = React.useState(false)
@@ -171,10 +42,6 @@ export function Header() {
   window.addEventListener("scroll", handleScroll, { passive: true })
   return () => window.removeEventListener("scroll", handleScroll)
  }, [])
-
- const jobsActive = pathname.startsWith("/jobs") || pathname.startsWith("/private-jobs")
- const toolsActive = pathname.startsWith("/tools")
- const moreActive = pathname.startsWith("/syllabus") || pathname.startsWith("/admissions") || pathname.startsWith("/notifications") || pathname.startsWith("/blog") || pathname.startsWith("/exam-calendar") || pathname.startsWith("/careers") || pathname.startsWith("/docs")
 
  return (
   <>
@@ -194,14 +61,16 @@ export function Header() {
       </div>
 
       <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex" aria-label="Main">
-       <NavDropdown label="Jobs" isActive={jobsActive} items={JOB_ITEMS} />
+       <MegaMenuGroup>
+       <MegaMenu menu={NAV_MENUS.jobs} />
        <span data-tour="updates" className="contents">
         <NavLink href="/results">Results</NavLink>
         <NavLink href="/admit-cards">Admit cards</NavLink>
         <NavLink href="/answer-keys">Answer keys</NavLink>
        </span>
-       <NavDropdown label="Tools" isActive={toolsActive} items={TOOL_ITEMS} />
-       <NavDropdown label="More" isActive={moreActive} items={MORE_ITEMS} />
+       <MegaMenu menu={NAV_MENUS.tools} />
+       <MegaMenu menu={NAV_MENUS.more} />
+       </MegaMenuGroup>
       </nav>
 
       <div className="flex shrink-0 items-center gap-1">

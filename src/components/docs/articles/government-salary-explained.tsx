@@ -65,7 +65,7 @@ export default function Body() {
 
       <DocSection id="deductions" title="Deductions">
         <ul>
-          <li><strong>Pension contribution:</strong> employees who joined after 1 January 2004 are under the National Pension System, where 10% of basic pay plus DA is deducted and the government adds its own share. From April 2025 central employees can also choose the Unified Pension Scheme, which has its own contribution rules.</li>
+          <li><strong>Pension contribution:</strong> employees who joined after 1 January 2004 are under the National Pension System, where 10% of basic pay plus DA is deducted and the government adds its own share. From April 2025 central employees can also choose the Unified Pension Scheme, which also takes 10% from the employee but pays a pension under different rules.</li>
           <li><strong>Group insurance:</strong> a small fixed amount under the Central Government Employees Group Insurance Scheme.</li>
           <li><strong>Income tax:</strong> deducted at source if your yearly taxable income crosses the limit for your chosen tax regime.</li>
           <li><strong>Professional tax:</strong> a small monthly amount in states that levy it.</li>

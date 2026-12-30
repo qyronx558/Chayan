@@ -1,22 +1,24 @@
-import type { Metadata } from "next";
-import { ToolShell } from "@/components/tools/ToolShell";
-import PhotoResizerClient from "@/components/tools/PhotoResizerClient";
+import type { Metadata } from "next"
+import PhotoResizerClient from "@/components/tools/PhotoResizerClient"
+import { ToolShell, type ToolFaq } from "@/components/tools/ToolShell"
 
 export const metadata: Metadata = {
-  title: "Photo & Signature Resizer for SSC IBPS Railway - 20KB JPG + Compressor",
-  description: "Resize photo to 20-50KB SSC spec, signature to 10-20KB, compress any image, save as PDF. 100% in-browser - files never upload.",
-  keywords: ["ssc photo resizer 20kb", "signature resizer 10kb", "ibps photo size", "image compressor online", "photo to pdf"],
+  title: "Photo and Signature Resizer for IBPS, SSC and UPSC Forms",
+  description: "Crop and resize a photo, signature, thumb impression or declaration to the exact pixels and KB for IBPS, SSC and UPSC forms. Works in your browser, nothing is uploaded.",
   alternates: { canonical: "/tools/photo-resizer" },
-};
+}
+
+const FAQ: ToolFaq[] = [
+  { q: "Is my photo uploaded?", a: "No. Your browser does all the work on your own device. The photo is never sent to ChayanJobs or anyone else." },
+  { q: "Why is there no SSC photo size?", a: "SSC takes your photo live in its form for CGL and CHSL, so there is no photo file to upload. You still upload a signature of 10 to 20 KB." },
+  { q: "The form says my file is too small. What now?", a: "Many forms have a minimum size as well as a maximum. Choose the exam, or type both limits, and the file will land between them. The picture itself does not change." },
+  { q: "What does “Clean the paper” do?", a: "It turns grey or shadowed paper white and makes the ink darker. It does not change the shape of your signature. Turn it off if thin strokes disappear." },
+]
 
 export default function Page() {
   return (
-    <ToolShell toolKey="photo" badge="Private • Stays on your phone" title="Photo Resizer" subtitle="Make photo and signature ready for forms in one click." faq={[
-      { q: "What size does SSC need?", a: "Photo 20–50 KB JPG (approx 600×750px), signature 10–20 KB (600×200px), white background. IBPS similar; UPSC allows up to 300 KB." },
-      { q: "Are my photos uploaded anywhere?", a: "No. All resizing happens in your browser via canvas. Nothing is sent to our servers." },
-      { q: "How do I make a PDF?", a: "After resizing, click 'Save as PDF' - use your browser's Print → Save as PDF option." },
-    ]}>
+    <ToolShell slug="photo-resizer" title="Photo and signature resizer" subtitle="Get the exact size and KB your form asks for, without uploading your photo anywhere." disclaimer="Exams change their sizes. Compare with the instructions in your form before you upload, and use only a recent, true photo of yourself." faq={FAQ}>
       <PhotoResizerClient />
     </ToolShell>
-  );
+  )
 }

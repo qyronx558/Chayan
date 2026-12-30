@@ -1,149 +1,221 @@
-"use client";
-import { useMemo, useState } from "react";
-import { PAY_MATRIX_7, calcSalary, inr } from "@/lib/tools/pay-matrix";
-import { StatusPill } from "@/components/tools/ToolShell";
-import { cn } from "@/lib/utils";
-import { handFont, typeFont } from "@/components/home/fonts";
-import { Sheet, chip, fieldBox, fieldLabel, tile } from "@/components/tools/tool-kit";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+"use client"
 
-const CITY_LABEL: Record<"X" | "Y" | "Z", { title: string; sub: string }> = {
- X: { title: "Big city", sub: "e.g. Delhi • More rent" },
- Y: { title: "Medium city", sub: "e.g. Lucknow • Mid rent" },
- Z: { title: "Small town", sub: "Others • Less rent" },
-};
+import { useState } from "react"
+import { CheckRow, Disclosure, Field, SelectInput, Slider, ToolColumns } from "@/components/tools/fields"
+import { SourceNote } from "@/components/tools/verdict"
+import { useToday } from "@/hooks/useToday"
+import { calculatePay, cityClassOf, formatRupees, payLevel, payStep, whatIfBasic, type PayInput, type PayResult } from "@/lib/tools/pay"
+import { DA_RATE, DELHI_RATE_CITIES, HRA_RULES, LEVEL_POSTS, PAY_LEVELS, PAY_SOURCES, PENSION_PERCENT, X_CITIES, Y_CITIES, Y_RATE_BY_ORDER } from "@/lib/tools/pay-rules"
+
+const OTHER_PLACE = ""
+const MONTHS = 12
+/** The factor the 7th Pay Commission used, shown only as a starting point. */
+const LAST_FACTOR = 2.57
+
+const START: PayInput = { level: "6", step: 1, city: "Delhi", hasDisability: false, hasGovernmentHouse: false, usesOfficeTransport: false, hasHealthScheme: true }
+
+const LARGE_CITIES = [...X_CITIES, ...DELHI_RATE_CITIES].sort()
+const MEDIUM_CITIES = [...Y_CITIES.filter((city) => !DELHI_RATE_CITIES.includes(city)), ...Y_RATE_BY_ORDER].sort()
+
+const cityOptions = (cities: string[]) =>
+  cities.map((city) => (
+    <option key={city} value={city}>
+      {city}
+    </option>
+  ))
+
+function PayInputs({ input, change }: { input: PayInput; change: (patch: Partial<PayInput>) => void }) {
+  const { steps } = payLevel(input.level)
+  return (
+    <>
+      <Field label="Pay level" hint={LEVEL_POSTS[input.level] ? `For example: ${LEVEL_POSTS[input.level]}` : "The notice prints the level of each post."}>
+        {(props) => (
+          <SelectInput {...props} value={input.level} onChange={(event) => change({ level: event.target.value, step: 1 })}>
+            {PAY_LEVELS.map(({ level, entry }) => (
+              <option key={level} value={level}>
+                Level {level}, starts at {formatRupees(entry)}
+              </option>
+            ))}
+          </SelectInput>
+        )}
+      </Field>
+      <Field label="Basic pay" hint="New staff start at step 1. Each step is about one year.">
+        {(props) => (
+          <SelectInput {...props} value={input.step} onChange={(event) => change({ step: Number(event.target.value) })}>
+            {Array.from({ length: steps }, (_, index) => index + 1).map((step) => (
+              <option key={step} value={step}>
+                Step {step}: {formatRupees(payStep(input.level, step))}
+              </option>
+            ))}
+          </SelectInput>
+        )}
+      </Field>
+      <Field label="City of posting">
+        {(props) => (
+          <SelectInput {...props} value={input.city} onChange={(event) => change({ city: event.target.value })}>
+            <option value={OTHER_PLACE}>Any other place</option>
+            <optgroup label="Largest cities">{cityOptions(LARGE_CITIES)}</optgroup>
+            <optgroup label="Medium cities">{cityOptions(MEDIUM_CITIES)}</optgroup>
+          </SelectInput>
+        )}
+      </Field>
+      <div>
+        <CheckRow label="I get a government house" checked={input.hasGovernmentHouse} onChange={(hasGovernmentHouse) => change({ hasGovernmentHouse })} />
+        <CheckRow label="I use office transport" checked={input.usesOfficeTransport} onChange={(usesOfficeTransport) => change({ usesOfficeTransport })} />
+        <CheckRow label="CGHS medical cover" hint="Only in cities where CGHS runs" checked={input.hasHealthScheme} onChange={(hasHealthScheme) => change({ hasHealthScheme })} />
+        <CheckRow label="Double transport allowance" hint="For staff with certain disabilities" checked={input.hasDisability} onChange={(hasDisability) => change({ hasDisability })} />
+      </div>
+    </>
+  )
+}
+
+interface MoneyRow {
+  label: string
+  amount: number
+  /** Chart colour, when the row is also a part of the bar. */
+  colour?: string
+}
+
+function MoneyTable({ caption, rows, total }: { caption: string; rows: MoneyRow[]; total: MoneyRow }) {
+  return (
+    <table className="w-full text-[0.9375rem]">
+      <caption className="pb-2 text-left text-base font-bold text-foreground">{caption}</caption>
+      <tbody className="divide-y">
+        {rows.map(({ label, amount, colour }) => (
+          <tr key={label}>
+            <th scope="row" className="py-3 pr-4 text-left font-normal text-muted-foreground">
+              {colour && <span className="mr-2.5 inline-block h-2.5 w-2.5 rounded-[3px]" style={{ background: colour }} aria-hidden />}
+              {label}
+            </th>
+            <td className="py-3 text-right font-medium tabular-nums text-foreground">{formatRupees(amount)}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr className="border-t-2">
+          <th scope="row" className="pt-3 pr-4 text-left font-bold text-foreground">
+            {total.label}
+          </th>
+          <td className="pt-3 text-right font-bold tabular-nums text-foreground">{formatRupees(total.amount)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  )
+}
+
+/** What the gross pay is made of. The table under it is its legend and holds every value. */
+function PayBar({ rows, gross }: { rows: MoneyRow[]; gross: number }) {
+  return (
+    <div className="flex h-5 gap-0.5" aria-hidden>
+      {rows.filter((row) => row.amount > 0).map(({ label, amount, colour }) => (
+        <span key={label} title={`${label}: ${formatRupees(amount)}, ${Math.round((amount / gross) * 100)}% of gross pay`} className="min-w-1 first:rounded-l-[4px] last:rounded-r-[4px] hover:opacity-80" style={{ flexGrow: amount, flexBasis: 0, background: colour }} />
+      ))}
+    </div>
+  )
+}
+
+function Breakdown({ pay, city }: { pay: PayResult; city: string }) {
+  const paid: MoneyRow[] = [
+    { label: "Basic pay", amount: pay.basic, colour: "var(--data-1)" },
+    { label: `Dearness allowance (${DA_RATE.percent}%)`, amount: pay.da, colour: "var(--data-2)" },
+    { label: `House rent allowance${pay.hra ? ` (${HRA_RULES[cityClassOf(city)].percent}%)` : ""}`, amount: pay.hra, colour: "var(--data-3)" },
+    { label: "Transport allowance with DA", amount: pay.transport, colour: "var(--data-4)" },
+  ]
+  const cuts: MoneyRow[] = [
+    { label: `Pension, NPS or UPS (${PENSION_PERCENT}%)`, amount: pay.pension },
+    { label: "Income tax, monthly share", amount: pay.tax },
+    { label: "CGHS", amount: pay.health },
+    { label: "Group insurance (CGEGIS)", amount: pay.insurance },
+  ]
+  return (
+    <div className="grid items-start gap-5 md:grid-cols-2">
+      <div className="cj-card space-y-5 p-5 sm:p-6">
+        <PayBar rows={paid} gross={pay.gross} />
+        <MoneyTable caption="What you are paid" rows={paid} total={{ label: "Gross pay", amount: pay.gross }} />
+      </div>
+      <div className="cj-card p-5 sm:p-6">
+        <MoneyTable caption="What is cut" rows={cuts} total={{ label: "Total cut", amount: pay.deductions }} />
+      </div>
+    </div>
+  )
+}
+
+function PayHeadline({ pay }: { pay: PayResult }) {
+  const facts = [
+    { label: "Before cuts", amount: pay.gross },
+    { label: "Cut each month", amount: pay.deductions },
+    { label: "In hand a year", amount: pay.inHand * MONTHS },
+  ]
+  return (
+    <div className="tool-solid p-6 sm:p-7">
+      <div role="status">
+        <p className="font-medium">Estimated in-hand pay each month</p>
+        <p className="mt-1 text-5xl font-bold leading-tight tracking-tight tabular-nums sm:text-6xl">{formatRupees(pay.inHand)}</p>
+      </div>
+      <dl className="mt-5 grid gap-2 border-t border-white/30 pt-4 sm:grid-cols-3 sm:gap-6">
+        {facts.map(({ label, amount }) => (
+          <div key={label} className="flex items-baseline justify-between gap-3 sm:block">
+            <dt className="text-sm font-medium">{label}</dt>
+            <dd className="text-lg font-bold tabular-nums">{formatRupees(amount)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+function NextCommission({ basic, today }: { basic: number; today: string }) {
+  const [factor, setFactor] = useState(LAST_FACTOR)
+  return (
+    <Disclosure title="What if the 8th Pay Commission changes the basic pay?" className="cj-card px-5 py-2.5">
+      <div className="max-w-xl space-y-4 pb-2">
+        <p className="leading-relaxed text-muted-foreground">
+          This is not a forecast. The commission has not reported and no factor is approved. Move the slider to see what any factor would do to your basic pay. The last commission used {LAST_FACTOR}.
+        </p>
+        <Slider label="Factor" valueText={factor.toFixed(2)} min={1.5} max={4} step={0.01} value={factor} onChange={(event) => setFactor(Number(event.target.value))} />
+        <p className="text-foreground">
+          Basic pay of {formatRupees(basic)} × {factor.toFixed(2)} = <strong className="tabular-nums">{formatRupees(whatIfBasic(basic, factor))}</strong>
+        </p>
+        <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">DA is normally merged into the new basic pay and starts again from zero, so the real rise is much smaller than the factor suggests.</p>
+        <SourceNote source={PAY_SOURCES.eighthCommission} today={today} />
+      </div>
+    </Disclosure>
+  )
+}
+
+function Sources({ today }: { today: string }) {
+  const sources = Object.values(PAY_SOURCES).filter((source) => source !== PAY_SOURCES.eighthCommission)
+  return (
+    <Disclosure title="Where these rates come from" className="cj-card px-5 py-2.5">
+      <ul className="space-y-2 pb-2">
+        {sources.map((source) => (
+          <li key={source.label}>
+            <SourceNote source={source} today={today} />
+          </li>
+        ))}
+      </ul>
+    </Disclosure>
+  )
+}
 
 export default function SalaryCalculatorClient() {
- const [level, setLevel] = useState(6);
- const [city, setCity] = useState<"X" | "Y" | "Z">("Y");
- const [daPct, setDaPct] = useState(58);
- const [fitment, setFitment] = useState(1.92);
- const [mode, setMode] = useState<"7th" | "8th">("7th");
+  const today = useToday()
+  const [input, setInput] = useState(START)
+  const pay = calculatePay(input)
 
- const base = PAY_MATRIX_7.find((p) => p.level === level)!;
- const basic = mode === "7th" ? base.basic7 : Math.round(base.basic7 * fitment / 100) * 100;
- const s = useMemo(() => calcSalary({ basic, daPct: mode === "7th" ? daPct : 0, cityClass: city }), [basic, daPct, city, mode]);
-
- const rows: [string, number][] = [
-  ["Basic", s.basic],
-  ["Living cost", s.da],
-  ["House rent", s.hra],
-  ["Travel", s.ta],
-  ["Total salary", s.gross],
-  ["Retirement cut", -s.nps],
-  ["Medical + insurance", -(s.cghs + s.cgegis)],
-  ["Tax (approx)", -s.incomeTaxMonthly],
- ];
-
- // display only: the same rows, laid out the way a pay slip prints them
- // a cut that comes to zero arrives as -0: still a deduction, shown as "− ₹0"
- const isCut = (v: number) => v < 0 || Object.is(v, -0);
- const earnings = rows.filter(([k, v]) => !isCut(v) && k !== "Total salary");
- const deductions = rows.filter(([, v]) => isCut(v));
- const gross = rows.find(([k]) => k === "Total salary");
-
- return (
-  <div className="grid items-start gap-6 lg:grid-cols-5">
-   <Sheet label="FORM · YOUR PAY" className="lg:col-span-2">
-    <div className="space-y-5 p-5">
-     <div className="flex gap-2" role="group" aria-label="Pay commission">
-      {(["7th", "8th"] as const).map((m) => (
-       <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={chip(mode === m)}>{m === "7th" ? "Current" : "8th Pay idea"}</button>
-      ))}
-     </div>
-     <div>
-      <Label className={fieldLabel}>Pay level</Label>
-      <select value={level} onChange={(e) => setLevel(+e.target.value)} className="mt-1.5 h-12 w-full rounded-[10px] border-[1.5px] border-[var(--hs-border-strong)] bg-[var(--hs-surface)] px-3 text-base text-foreground focus:border-foreground/60 focus:outline-none focus:ring-4 focus:ring-[color-mix(in_oklch,var(--color-brick)_14%,transparent)]">
-       {PAY_MATRIX_7.map((p) => (
-        <option key={p.level} value={p.level}>Level {p.level} - {inr(p.basic7)}</option>
-       ))}
-      </select>
-      <p className={cn(handFont.className, "mt-1.5 text-[1.02rem] text-muted-foreground")}>Most CGL, SI posts are Level 6–7.</p>
-     </div>
-     <div><Label className={fieldLabel}>City</Label>
-      <div className="mt-2 grid grid-cols-3 gap-2">
-       {(["X", "Y", "Z"] as const).map((c) => (
-        <button key={c} onClick={() => setCity(c)} aria-pressed={city === c} className={cn(tile(city === c), "min-h-[72px] p-2.5")}>
-         <span className={cn(typeFont.className, "absolute right-2 top-1.5 text-[10px] font-bold opacity-50")}>{c}</span>
-         <p className="text-[14.5px] font-bold text-foreground">{CITY_LABEL[c].title}</p>
-         <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">{CITY_LABEL[c].sub}</p>
-        </button>
-       ))}
-      </div></div>
-     {mode === "7th" ? (
-      <div><Label className={fieldLabel}>DA %</Label><Input type="number" value={daPct} onChange={(e) => setDaPct(+e.target.value)} className={fieldBox} /></div>
-     ) : (
-      <div><Label className={fieldLabel}>Expected hike: {fitment.toFixed(2)}x</Label>
-       <input type="range" min={1.5} max={2.5} step={0.01} value={fitment} onChange={(e) => setFitment(+e.target.value)} className="mt-3 w-full accent-[var(--color-brick)]" />
-       <p className={cn(handFont.className, "mt-1 text-[1.02rem] text-[var(--color-brick)]")}>Estimate only - not official yet.</p></div>
-     )}
-    </div>
-   </Sheet>
-
-   <div className="space-y-5 lg:col-span-3">
-    {/* ── the pay slip ── */}
-    <div className="relative">
-     <div className="rounded-t-[4px] px-6 pb-8 pt-5 text-[oklch(27%_0.03_60)] sm:px-8" style={{ background: "oklch(98% 0.008 90)", boxShadow: "0 1px 2px rgb(60 40 10 / .1), 0 22px 34px -24px rgb(60 40 10 / .6)" }}>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-double border-[oklch(27%_0.03_60/0.4)] pb-3">
-       <div>
-        <p className={cn(typeFont.className, "text-[12px] font-bold tracking-[0.3em]")}>PAY SLIP</p>
-        <p className={cn(typeFont.className, "mt-0.5 text-[11px] opacity-70")}>LEVEL {level} · {CITY_LABEL[city].title.toUpperCase()} · {mode === "7th" ? "7TH CPC" : `8TH CPC × ${fitment.toFixed(2)}`}</p>
-       </div>
-       <StatusPill tone={mode === "7th" ? "ok" : "warn"}>{mode === "7th" ? "Actual" : "Estimate"}</StatusPill>
+  return (
+    <ToolColumns inputsLabel="Your post" inputs={<PayInputs input={input} change={(patch) => setInput((current) => ({ ...current, ...patch }))} />}>
+      <div className="space-y-5">
+        <PayHeadline pay={pay} />
+        <Breakdown pay={pay} city={input.city} />
+        <p className="px-1 text-sm leading-relaxed text-muted-foreground">
+          Not counted: bonus, children&apos;s education allowance, risk, uniform, night duty and hard-area allowances, loans, and your own savings. Tax is for 2026-27 under the new regime, on salary alone. State governments, banks and public companies have their own pay rules.
+        </p>
+        <div className="space-y-3">
+          <NextCommission basic={pay.basic} today={today} />
+          <Sources today={today} />
+        </div>
       </div>
-
-      <div className="grid gap-x-8 sm:grid-cols-2">
-       <div>
-        <p className={cn(typeFont.className, "mt-4 text-[10.5px] font-bold tracking-[0.2em] opacity-60")}>EARNINGS</p>
-        <table className="mt-1 w-full text-[14.5px]">
-         <tbody>
-          {earnings.map(([k, v]) => (
-           <tr key={k} className="border-b border-dotted border-[oklch(27%_0.03_60/0.25)]">
-            <td className="py-2">{k}</td>
-            <td className={cn(typeFont.className, "py-2 text-right font-bold tabular-nums")}>{inr(v)}</td>
-           </tr>
-          ))}
-          {gross ? (
-           <tr>
-            <td className="pt-2.5 font-semibold">{gross[0]}</td>
-            <td className={cn(typeFont.className, "pt-2.5 text-right font-bold tabular-nums")}>{inr(gross[1])}</td>
-           </tr>
-          ) : null}
-         </tbody>
-        </table>
-       </div>
-       <div>
-        <p className={cn(typeFont.className, "mt-4 text-[10.5px] font-bold tracking-[0.2em] opacity-60")}>DEDUCTIONS</p>
-        <table className="mt-1 w-full text-[14.5px]">
-         <tbody>
-          {deductions.map(([k, v]) => (
-           <tr key={k} className="border-b border-dotted border-[oklch(27%_0.03_60/0.25)]">
-            <td className="py-2">{k}</td>
-            <td className={cn(typeFont.className, "py-2 text-right font-bold tabular-nums text-[oklch(48%_0.17_28)]")}>− {inr(-v)}</td>
-           </tr>
-          ))}
-         </tbody>
-        </table>
-       </div>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-3 rounded-[4px] border-2 border-[oklch(27%_0.03_60)] px-4 py-3">
-       <div>
-        <p className={cn(typeFont.className, "text-[10.5px] font-bold tracking-[0.25em]")}>NET PAY · TAKE-HOME PER MONTH</p>
-        <p className="mt-1 font-display text-[2.2rem] font-black leading-none tabular-nums sm:text-[2.6rem]">{inr(s.net)}<span className="text-base font-medium opacity-60">/mo</span></p>
-       </div>
-       <p className={cn(handFont.className, "text-[1.1rem]")}>Yearly take-home about {inr(s.net * 12)}</p>
-      </div>
-     </div>
-     {/* torn bottom edge */}
-     <div className="h-3" style={{ background: "linear-gradient(-45deg, transparent 6px, oklch(98% 0.008 90) 0) 0 0 / 12px 12px repeat-x, linear-gradient(45deg, transparent 6px, oklch(98% 0.008 90) 0) 0 0 / 12px 12px repeat-x" }} aria-hidden />
-    </div>
-    <details className="rounded-[4px] border border-dashed border-[var(--hs-border-strong)] bg-[var(--hs-surface)] px-4 py-3 text-[13.5px] leading-relaxed text-muted-foreground">
-     <summary className={cn(handFont.className, "cursor-pointer text-[1.1rem] text-foreground")}>What is cut from salary?</summary>
-     <p className="mt-2">Retirement, medical and tax are already cut above. Overtime and special allowances are extra.</p>
-    </details>
-   </div>
-  </div>
- );
+    </ToolColumns>
+  )
 }

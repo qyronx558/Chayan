@@ -67,7 +67,7 @@ export default function Body() {
             ["Syllabus", "Topic-wise syllabus with a checklist you can tick", <Link key="s" href="/syllabus">/syllabus</Link>],
             ["Admissions", "University and course admission notices", <Link key="ad" href="/admissions">/admissions</Link>],
             ["Exam calendar", "Every last date, exam date, admit card and result on a monthly calendar", <Link key="c" href="/exam-calendar">/exam-calendar</Link>],
-            ["Free tools", "Age calculator, salary explorer, photo resizer, eligibility checker", <Link key="t" href="/tools">/tools</Link>],
+            ["Free tools", "Age calculator, salary explorer, photo resizer, PDF maker, eligibility checker", <Link key="t" href="/tools">/tools</Link>],
             ["Blog", "Preparation guides and explainers", <Link key="b" href="/blog">/blog</Link>],
           ]}
         />

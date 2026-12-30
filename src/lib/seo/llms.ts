@@ -21,7 +21,7 @@ const SECTIONS: [string, string, string][] = [
   ["Admissions", "/admissions", "University and course admissions"],
   ["Syllabus", "/syllabus", "Exam syllabus and patterns"],
   ["Exam calendar", "/exam-calendar", "Upcoming exam dates"],
-  ["Tools", "/tools", "Age calculator, salary calculator, photo resizer, eligibility checker"],
+  ["Tools", "/tools", "Eligibility checker for open jobs, age calculator, photo and signature resizer, PDF maker for forms, typing test, exam marks calculator with negative marking, percentage and CGPA calculator, salary explorer, and an awareness page on dowry law and help"],
   ["Editorial policy", "/editorial-policy", "How content is sourced and verified"],
 ]
 

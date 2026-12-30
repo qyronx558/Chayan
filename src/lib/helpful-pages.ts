@@ -6,9 +6,9 @@ export const HELPFUL_URLS: Partial<Record<SearchKind, string[]>> = {
   job: ["/docs/how-to-read-a-recruitment-notification", "/docs/documents-for-government-job-applications", "/tools/age-calculator", "/tools/photo-resizer"],
   result: ["/docs/after-the-exam-answer-key-cut-off-merit-list", "/docs/documents-for-government-job-applications"],
   admit_card: ["/docs/exam-day-checklist", "/docs/spot-fake-government-job-offers"],
-  answer_key: ["/docs/after-the-exam-answer-key-cut-off-merit-list", "/docs/age-relaxation-and-reservation"],
+  answer_key: ["/tools/marks-calculator", "/docs/after-the-exam-answer-key-cut-off-merit-list", "/docs/age-relaxation-and-reservation"],
   syllabus: ["/docs/how-to-read-a-recruitment-notification", "/tools/eligibility-checker"],
-  admission: ["/docs/documents-for-government-job-applications", "/tools/photo-resizer"],
+  admission: ["/docs/documents-for-government-job-applications", "/tools/photo-resizer", "/tools/document-kit"],
   private_job: ["/docs/private-jobs"],
 }
 

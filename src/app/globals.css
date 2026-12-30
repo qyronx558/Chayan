@@ -1445,3 +1445,31 @@ body:has(#admin-main) {
   --text-2xl: 1.625rem; /* 26px */
   --text-3xl: 2rem; /* 32px */
 }
+
+/* One colour per kind of page, chosen with `data-tint`. Used by the header menu, cards and tools. */
+[data-tint] { --tint: var(--color-ink); }
+[data-tint="red"] { --tint: oklch(56% 0.19 27); }
+[data-tint="blue"] { --tint: oklch(56% 0.14 255); }
+[data-tint="green"] { --tint: oklch(56% 0.12 155); }
+[data-tint="violet"] { --tint: oklch(56% 0.14 300); }
+[data-tint="amber"] { --tint: oklch(66% 0.14 70); }
+[data-tint="teal"] { --tint: oklch(56% 0.1 200); }
+[data-tint="rose"] { --tint: oklch(58% 0.16 5); }
+[data-tint="indigo"] { --tint: oklch(52% 0.16 277); }
+[data-tint="olive"] { --tint: oklch(56% 0.11 118); }
+
+/* Wide header menu: columns that all hold the same number of links. */
+.nav-panel {
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: 18px;
+  background: var(--color-paper);
+  box-shadow: 0 1px 2px rgb(30 25 20 / 0.06), 0 24px 48px -18px rgb(30 25 20 / 0.32);
+}
+.nav-link { border-radius: 12px; transition: background-color 0.15s ease; }
+.nav-link:hover, .nav-link[aria-current="page"] { background: color-mix(in oklch, var(--tint, var(--color-ink)) 10%, var(--color-paper)); }
+.nav-icon {
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--tint, var(--color-ink)) 14%, var(--color-paper));
+  color: color-mix(in oklch, var(--tint, var(--color-ink)) 60%, var(--color-ink));
+}
