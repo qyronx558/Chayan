@@ -96,8 +96,9 @@ export default function Body() {
           ]}
         />
         <p>
-          “Upper limit 27” normally means you must not have turned 28 on the cut-off date. Notifications often state the
-          exact range of birth dates allowed, which removes any doubt: use those dates when they are given.
+          “18 to 27 years” normally means you must not have turned 27 by the cut-off date. The SSC CGL 2026 notice, for
+          example, allows birth dates from 2 August 1999 to 1 August 2008 for an age counted on 1 August 2026. Use the
+          birth dates in the notification when they are given: a few departments word the limit differently.
         </p>
       </DocSection>
 

@@ -10,7 +10,8 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ACCOUNT_DIALOG } from "@/components/account/ui"
 import { ConfirmDialog } from "@/components/account/ConfirmDialog"
-import { openPhoto, PhotoEditor, type OpenPhoto } from "@/components/profile/PhotoEditor"
+import { PhotoEditor } from "@/components/profile/PhotoEditor"
+import { openPhoto, type OpenPhoto } from "@/lib/open-photo"
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 /** Only the small crop is uploaded, so large phone photos are welcome. */

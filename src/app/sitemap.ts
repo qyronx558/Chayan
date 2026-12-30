@@ -5,6 +5,7 @@ import { archivePaths } from "@/lib/listing/archive"
 import { MOVED_PAGES } from "@/lib/moved-pages"
 import { INDEXABLE_PRIVATE_JOB_WHERE } from "@/lib/private-jobs/indexing"
 import { noindexPaths } from "@/lib/seo/public"
+import { ALL_TOOL_PAGES } from "@/lib/tools/catalog"
 
 export const revalidate = 86400
 
@@ -73,10 +74,7 @@ export default async function sitemap() {
   const staticPages = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: "hourly" as const, priority: 1 },
     { url: `${baseUrl}/tools`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 },
-    { url: `${baseUrl}/tools/age-calculator`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 },
-    { url: `${baseUrl}/tools/salary-calculator`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 },
-    { url: `${baseUrl}/tools/photo-resizer`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 },
-    { url: `${baseUrl}/tools/eligibility-checker`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 },
+    ...ALL_TOOL_PAGES.map(({ slug }) => ({ url: `${baseUrl}/tools/${slug}`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 })),
     { url: `${baseUrl}/jobs`, lastModified: new Date(), changeFrequency: "hourly" as const, priority: 0.9 },
     { url: `${baseUrl}/jobs/states`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
     // Private-job detail pages are in the sharded /sitemaps/private-jobs/sitemap/<id>.xml files.

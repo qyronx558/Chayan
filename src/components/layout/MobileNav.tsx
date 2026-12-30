@@ -20,10 +20,13 @@ import {
  ArrowUpRight,
  Menu,
  Wrench,
+ Scale,
  LifeBuoy,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet"
+import { TOOL_ICONS, TOOL_TINTS } from "@/components/tools/tool-icons"
+import { DOWRY_PAGE, TOOL_PAGES } from "@/lib/tools/catalog"
 import { cn } from "@/lib/utils"
 import { isAdmin } from "@/lib/roles"
 import { ThemeToggle } from "./ThemeToggle"
@@ -48,7 +51,6 @@ const SECTIONS: { title: string; links: { title: string; href: string; icon: Rea
    { title: "Syllabus", href: "/syllabus", icon: BookOpen },
    { title: "Admissions", href: "/admissions", icon: GraduationCap },
    { title: "Exam calendar", href: "/exam-calendar", icon: CalendarDays },
-   { title: "Free tools", href: "/tools", icon: Wrench },
    { title: "Notifications", href: "/notifications", icon: Bell },
    { title: "Guides", href: "/blog", icon: Newspaper },
    { title: "Help centre", href: "/docs", icon: LifeBuoy },
@@ -145,6 +147,37 @@ export function MobileNav() {
          </ul>
         </div>
        ))}
+       <SectionTitle>Free tools</SectionTitle>
+       <ul className="grid grid-cols-2 gap-2 px-1">
+        {TOOL_PAGES.map(({ slug, name }) => {
+         const Icon = TOOL_ICONS[slug]
+         const href = `/tools/${slug}`
+         return (
+          <li key={slug} data-tint={TOOL_TINTS[slug]}>
+           <SheetClose asChild>
+            <Link href={href} aria-current={isActive(href) ? "page" : undefined} className="nav-link flex min-h-12 items-center gap-2 border border-rule/60 px-2 text-[0.875rem] font-medium text-foreground">
+             <span className="nav-icon flex h-8 w-8 shrink-0 items-center justify-center">
+              <Icon className="h-4 w-4" aria-hidden />
+             </span>
+             {name}
+            </Link>
+           </SheetClose>
+          </li>
+         )
+        })}
+       </ul>
+       <SheetClose asChild>
+        <Link href="/tools" className={cn(ROW, "mt-1 text-foreground hover:bg-paper-2")}>
+         <Wrench className="h-4 w-4 text-muted-foreground" aria-hidden />
+         All free tools
+        </Link>
+       </SheetClose>
+       <SheetClose asChild>
+        <Link href={`/tools/${DOWRY_PAGE.slug}`} className={cn(ROW, "text-foreground hover:bg-paper-2")}>
+         <Scale className="h-4 w-4 text-muted-foreground" aria-hidden />
+         Dowry calculator
+        </Link>
+       </SheetClose>
       </nav>
      </div>
 

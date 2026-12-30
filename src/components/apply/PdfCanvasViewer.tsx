@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Minus, Plus } from "lucide-react"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
+import { loadPdfjs } from "@/lib/pdfjs"
 
 interface PdfCanvasViewerProps {
  /** Same-origin PDF address (/api/doc?url=...). */
@@ -39,11 +40,7 @@ export function PdfCanvasViewer({ src, title, onLoad, onError }: PdfCanvasViewer
   let task: { promise: Promise<PDFDocumentProxy>; destroy: () => Promise<void> } | null = null
   void (async () => {
    try {
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs")
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-     "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
-     import.meta.url
-    ).toString()
+    const pdfjs = await loadPdfjs()
     if (cancelled) return
     // /api/doc is one pass-through stream (no byte ranges).
     task = pdfjs.getDocument({ url: src, disableRange: true })

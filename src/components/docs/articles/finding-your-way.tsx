@@ -40,7 +40,7 @@ export default function Body() {
           rows={[
             ["Jobs", "Gov Jobs, Private Jobs, and For Employers"],
             ["Results / Admit Cards / Answer Keys", "Direct links to each listing"],
-            ["Tools", "All free tools, Age Calculator, Salary Explorer, Photo Resizer, Eligibility Checker"],
+            ["Tools", "All free tools, Age Calculator, Salary Explorer, Photo Resizer, PDF Maker, Eligibility Checker"],
             ["More", "Syllabus, Admissions, Exam Calendar, Blog, Notifications, Careers, Help Centre"],
           ]}
         />

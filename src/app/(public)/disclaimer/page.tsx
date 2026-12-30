@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function DisclaimerPage() {
   return (
-    <LegalPaper kind="disclaimer" title="Disclaimer">
+    <LegalPaper kind="disclaimer" title="Disclaimer" updated="Last updated: December 30, 2026">
 
       <Clause title="No Government Affiliation">
         <p>
@@ -35,6 +35,18 @@ export default function DisclaimerPage() {
           Users are strongly advised to verify all details - including eligibility criteria, application
           fees, exam patterns, and important dates - on the official website of the concerned department
           or recruiting body before applying for any position.
+        </p>
+      </Clause>
+
+      <Clause title="Tools and Calculators">
+        <p>
+          Our free tools give guidance from the official notices and orders named beside each result, as read on the date shown.
+          They do not decide your eligibility, your pay or whether a form accepts your file. Rules can change, and a notice can
+          set different limits for a post or a group. The official notice and the recruiting body always decide.
+        </p>
+        <p>
+          Salary figures are estimates, not financial or tax advice. Check every photo and document you make with our tools
+          before you submit it.
         </p>
       </Clause>
 

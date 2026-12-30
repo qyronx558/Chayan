@@ -4,38 +4,11 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { FlipHorizontal2, RotateCcw, RotateCw, Undo2 } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ACCOUNT_DIALOG, Spinner } from "@/components/account/ui"
-import { changeEdit, drawPhoto, INITIAL_EDIT, MAX_TILT, MAX_ZOOM, moveEdit, type PhotoEdit, type PhotoSize } from "@/lib/photo-crop"
-
-export interface OpenPhoto extends PhotoSize {
-  /** Differs for every opened file, so the editor starts fresh on each one. */
-  id: string
-  source: HTMLCanvasElement
-}
+import { changeEdit, drawPhoto, INITIAL_EDIT, MAX_TILT, MAX_ZOOM, moveEdit, type PhotoEdit } from "@/lib/photo-crop"
+import type { OpenPhoto } from "@/lib/open-photo"
 
 const PREVIEW_PIXELS = 576
 const SAVED_PIXELS = 512
-/** Phone photos are huge; this is plenty for a 512 px crop at full zoom. */
-const WORKING_PIXELS = 2048
-
-/** Reads an image file into a canvas the editor can draw from. Throws when it is not a readable image. */
-export async function openPhoto(file: Blob): Promise<OpenPhoto> {
-  const url = URL.createObjectURL(file)
-  try {
-    const image = new Image()
-    image.src = url
-    await image.decode()
-    const shrink = Math.min(1, WORKING_PIXELS / Math.max(image.naturalWidth, image.naturalHeight))
-    const source = document.createElement("canvas")
-    source.width = Math.max(1, Math.round(image.naturalWidth * shrink))
-    source.height = Math.max(1, Math.round(image.naturalHeight * shrink))
-    const ctx = source.getContext("2d")
-    if (!ctx) throw new Error("Canvas is not supported")
-    ctx.drawImage(image, 0, 0, source.width, source.height)
-    return { id: url, source, width: source.width, height: source.height }
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-}
 
 async function cropToFile(photo: OpenPhoto, edit: PhotoEdit): Promise<Blob> {
   const canvas = document.createElement("canvas")

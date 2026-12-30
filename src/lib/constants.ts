@@ -71,6 +71,7 @@ export const footerLinks = [
       { label: "Age Calculator", href: "/tools/age-calculator" },
       { label: "Salary Explorer", href: "/tools/salary-calculator" },
       { label: "Photo Resizer", href: "/tools/photo-resizer" },
+      { label: "PDF Maker", href: "/tools/document-kit" },
       { label: "Eligibility Checker", href: "/tools/eligibility-checker" },
     ],
   },

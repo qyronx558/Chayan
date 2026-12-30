@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 28, 2026">
+    <LegalPaper kind="privacy" title="Privacy Policy" updated="Last updated: December 30, 2026">
 
       <Clause title="Information We Collect">
         <p>
@@ -105,6 +105,19 @@ export default function PrivacyPage() {
         <p>
           Choose &ldquo;Stop all alerts&rdquo; in <Link href="/following">Following</Link> to delete this data at once. It is also
           deleted when your browser tells us the address no longer works, and each follow ends after 18 months.
+        </p>
+      </Clause>
+
+      <Clause title="Free Tools">
+        <p>
+          Our free tools work inside your browser. The birth date, category, disability, qualification, marks, photos,
+          documents and typed text you use in them are not sent to us.
+        </p>
+        <p>
+          If you tick &ldquo;Remember on this device&rdquo;, your details are saved in this browser only, until you untick it, choose
+          &ldquo;Clear my details&rdquo; or clear your browser data. If you are signed in and tap &ldquo;Use my profile&rdquo;, the tool
+          reads the birth date and qualification already in your account. Your last twenty typing
+          test results, and how often you miss each key, are also kept in this browser until you clear them. They are not sent to us.
         </p>
       </Clause>
 

@@ -1,0 +1,6 @@
+/* The short film on the dowry page. */
+.film { overflow: hidden; border-radius: 20px; background: #14100e; color: white; }
+.film:focus-visible { outline: 2px solid var(--tool-ink); outline-offset: 3px; }
+.film-button { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 0.85rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 600; }
+.film-button:hover { background: rgb(255 255 255 / 0.14); }
+.cj-tools .film-button:focus-visible { outline-color: white; }

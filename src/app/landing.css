@@ -139,15 +139,7 @@ html[data-tour="on"] [data-cookie-banner] { visibility: hidden; }
     border: 1px solid var(--cj-border);
     color: var(--color-ink);
   }
-  /* kind colour: icon tiles, date tiles, calendar entries and article covers */
-  .cj-home [data-tint] { --tint: var(--color-ink); }
-  .cj-home [data-tint="red"] { --tint: oklch(56% 0.19 27); }
-  .cj-home [data-tint="blue"] { --tint: oklch(56% 0.14 255); }
-  .cj-home [data-tint="green"] { --tint: oklch(56% 0.12 155); }
-  .cj-home [data-tint="violet"] { --tint: oklch(56% 0.14 300); }
-  .cj-home [data-tint="amber"] { --tint: oklch(66% 0.14 70); }
-  .cj-home [data-tint="teal"] { --tint: oklch(56% 0.1 200); }
-  .cj-home [data-tint="rose"] { --tint: oklch(58% 0.16 5); }
+  /* kind colour (`data-tint`, set in globals.css): icon tiles, date tiles, calendar entries and article covers */
   .cj-tint {
     background: color-mix(in oklch, var(--tint) 14%, var(--cj-surface));
     border-color: color-mix(in oklch, var(--tint) 28%, transparent);

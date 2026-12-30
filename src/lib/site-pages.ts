@@ -1,5 +1,5 @@
 import { allDocs, groupTitle } from "@/components/docs/registry"
-import { TOOL_PAGES } from "@/lib/tools/catalog"
+import { ALL_TOOL_PAGES } from "@/lib/tools/catalog"
 
 /** A page that lives in the code, not in the database. */
 export interface SitePage {
@@ -20,7 +20,7 @@ export function sitePages(): SitePage[] {
     secondary: groupTitle(meta.group),
     body: [meta.description, ...meta.toc.map((section) => section.title)].join(". "),
   }))
-  const tools = TOOL_PAGES.map((tool): SitePage => ({
+  const tools = ALL_TOOL_PAGES.map((tool): SitePage => ({
     kind: "tool",
     id: tool.slug,
     title: tool.title,
