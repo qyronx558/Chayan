@@ -168,7 +168,7 @@ export function NotificationBell() {
      variant="ghost"
      size="icon"
      aria-label={bellLabel(unreadCount)}
-     className="relative rounded-full text-muted-foreground hover:text-foreground"
+     className="relative rounded-full text-foreground"
     >
      <BellIcon unreadCount={unreadCount} />
     </Button>

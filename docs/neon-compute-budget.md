@@ -61,6 +61,15 @@ Public pages are rebuilt when their content changes, not on a short timer. Each 
 
 Countdowns ("Closes tomorrow") are worked out in the browser (`src/hooks/useNow.ts`). Checked on a production build with a local database: 90 repeat visits to six pages made 0 queries. Any new write path **must** revalidate the slugs it changed, or visitors see the old page for weeks.
 
+## The jobs globe on the home page
+
+| What | Cost |
+|---|---|
+| Job counts (`/api/jobs/map`) | Read from Neon about once a day for all visitors together (`src/lib/job-map/map-data.ts`). No cache tag, so the feed sync doesn't trigger extra reads |
+| Function calls | About one per CDN region every 6 hours |
+| Pictures and 3D code | Static files, kept by browsers for a year (`/globe/*`). A new picture needs a new file name |
+| When it loads | Computers: after the first mouse move, key or scroll. Phones: only on a tap. Crawlers that don't interact load only the still picture |
+
 ## Scheduled work
 
 All scheduled content work is a **shift** (`scripts/agents/shift.ts`, [newsroom-schedule.md](newsroom-schedule.md)). Each task of a shift has up to three steps, and all tasks go through them together:

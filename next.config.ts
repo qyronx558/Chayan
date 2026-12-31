@@ -68,6 +68,8 @@ const nextConfig: NextConfig = {
         source: "/private-jobs/:slug((?!remote$|freshers$|walkins$|refer$)[^/]+)",
         headers: [{ key: "Vercel-CDN-Cache-Control", value: PRIVATE_JOB_CDN_CACHE }],
       },
+      // The globe's pictures never change under the same name, so browsers keep them and don't ask again.
+      { source: "/globe/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // A changed service worker must reach phones at once.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       // Account screens: useful to the person signing in, useless as a search result.

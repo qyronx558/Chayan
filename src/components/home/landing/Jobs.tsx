@@ -160,7 +160,7 @@ function PrivateJobs() {
 
 export function Jobs() {
   return (
-    <section className="cj-section pt-0 sm:pt-0" aria-label="Latest jobs">
+    <section className="cj-section" aria-label="Latest jobs">
       <div className="cj-container">
         <SectionHeader title="Latest jobs" subtitle="New openings, with the last date to apply." />
         <div className="grid gap-5 lg:grid-cols-2">

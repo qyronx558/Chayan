@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react"
+import { MenuAnchor } from "@/components/layout/MenuAnchor"
+import { navItemClass } from "@/components/layout/nav-item"
 import type { MenuLink, NavMenu } from "@/components/layout/nav-menus"
 import { TOUR_MENU_EVENT } from "@/components/onboarding/tour-events"
 import { cn } from "@/lib/utils"
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils"
 const OPEN_DELAY = 150
 const CLOSE_DELAY = 300
 
-const COLUMNS: Record<number, string> = { 3: "w-[52rem] grid-cols-3", 4: "w-[66rem] grid-cols-4" }
+const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" }
 
 interface OpenMenu {
   open: string | null
@@ -46,7 +47,7 @@ export function MegaMenuGroup({ children }: { children: React.ReactNode }) {
 
 /** A header button with a wide panel. Opens on hover, click or Enter; Escape and leaving it close it. */
 export function MegaMenu({ menu }: { menu: NavMenu }) {
-  const { label, paths, groups, footer } = menu
+  const { label, paths, groups, places, footer } = menu
   const { open, show } = React.useContext(OpenMenuContext)
   const pathname = usePathname()
   const id = React.useId()
@@ -55,6 +56,18 @@ export function MegaMenu({ menu }: { menu: NavMenu }) {
   const isActive = paths.some((path) => pathname.startsWith(path))
   // A mouse user has often opened the panel by hovering when the click lands. That click must not close it.
   const openedByHover = React.useRef(false)
+
+  // Listens on the page because Safari does not focus a button when it is clicked.
+  React.useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      show(null)
+      buttonRef.current?.focus()
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [isOpen, show])
 
   function hover(delay: number) {
     openedByHover.current = true
@@ -71,11 +84,6 @@ export function MegaMenu({ menu }: { menu: NavMenu }) {
       onPointerEnter={(event) => event.pointerType === "mouse" && !isOpen && hover(OPEN_DELAY)}
       onPointerMove={(event) => event.pointerType === "mouse" && isOpen && show(label)}
       onPointerLeave={(event) => event.pointerType === "mouse" && show(null, CLOSE_DELAY)}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !isOpen) return
-        show(null)
-        buttonRef.current?.focus()
-      }}
       onBlur={(event) => {
         if (isOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) show(null)
       }}
@@ -86,22 +94,19 @@ export function MegaMenu({ menu }: { menu: NavMenu }) {
         aria-expanded={isOpen}
         aria-controls={id}
         onClick={click}
-        className={cn(
-          "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-medium transition-colors",
-          isActive || isOpen ? "bg-paper-2 text-foreground" : "text-muted-foreground hover:bg-paper-2 hover:text-foreground"
-        )}
+        className={navItemClass({ isCurrent: isActive, isOpen })}
       >
         {label}
-        <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")} aria-hidden />
+        <ChevronDown strokeWidth={2.5} className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")} aria-hidden />
       </button>
       {isOpen && (
         <div id={id} className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
           <div className="nav-panel" onClick={(event) => (event.target as Element).closest("a") && show(null)}>
-            <div className={cn("grid gap-x-3 p-4", COLUMNS[groups.length])}>
+            <div className="grid w-[56rem] grid-cols-4 gap-x-2 p-3">
               {groups.map(({ title, links }) => (
                 <section key={title} aria-label={title} className="min-w-0">
                   <h2 className="px-3 pb-2 pt-1 font-[family-name:var(--font-outlier)] text-[0.8125rem] font-semibold tracking-normal text-muted-foreground">{title}</h2>
-                  <ul className="space-y-1">
+                  <ul>
                     {links.map((link) => (
                       <li key={link.href}>
                         <PanelLink link={link} isCurrent={pathname === link.href} />
@@ -111,13 +116,33 @@ export function MegaMenu({ menu }: { menu: NavMenu }) {
                 </section>
               ))}
             </div>
+            {places && (
+              <section aria-label={places.title} className="border-t border-rule/60 p-3">
+                <div className="flex items-center justify-between px-3 pb-1 pt-1">
+                  <h2 className="font-[family-name:var(--font-outlier)] text-[0.8125rem] font-semibold tracking-normal text-muted-foreground">{places.title}</h2>
+                  <MenuAnchor prefetch={false} href={places.all.href} className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-foreground hover:underline">
+                    {places.all.label}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </MenuAnchor>
+                </div>
+                <ul className="grid grid-cols-4 gap-x-2">
+                  {places.links.map((link) => (
+                    <li key={link.href}>
+                      <MenuAnchor prefetch={false} href={link.href} className="nav-link flex min-h-9 items-center px-3 text-[0.875rem] font-medium leading-snug text-foreground">
+                        {link.label}
+                      </MenuAnchor>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {footer && (
               <div className="flex divide-x divide-rule/60 border-t border-rule/60 bg-paper-2">
                 {footer.map((link) => (
-                  <Link key={link.href} href={link.href} className="flex h-12 flex-1 items-center justify-center gap-1.5 text-[0.875rem] font-semibold text-foreground hover:underline">
+                  <MenuAnchor key={link.href} href={link.href} {...(link.newTab && NEW_TAB)} className="flex h-12 flex-1 items-center justify-center gap-1.5 text-[0.875rem] font-semibold text-foreground hover:underline">
                     {link.label}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </Link>
+                    {link.newTab ? <ArrowUpRight className="h-4 w-4" aria-label="opens in a new tab" /> : <ArrowRight className="h-4 w-4" aria-hidden />}
+                  </MenuAnchor>
                 ))}
               </div>
             )}
@@ -129,21 +154,11 @@ export function MegaMenu({ menu }: { menu: NavMenu }) {
 }
 
 function PanelLink({ link, isCurrent }: { link: MenuLink; isCurrent: boolean }) {
-  const { href, label, description, icon: Icon, tint, newTab, tour } = link
+  const { href, label, icon: Icon, tour } = link
   return (
-    <Link href={href} data-tint={tint} data-tour={tour} aria-current={isCurrent ? "page" : undefined} {...(newTab && { target: "_blank", rel: "noopener noreferrer" })} className={cn("nav-link flex items-center gap-3 px-3", description ? "min-h-16 py-2" : "min-h-12 py-1.5")}>
-      {Icon && (
-        <span className="nav-icon flex h-9 w-9 shrink-0 items-center justify-center">
-          <Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden />
-        </span>
-      )}
-      <span className="min-w-0">
-        <span className="flex items-center gap-1 text-[0.9375rem] font-semibold leading-snug text-foreground">
-          {label}
-          {newTab && <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-label="opens in a new tab" />}
-        </span>
-        {description && <span className="block text-[0.8125rem] leading-snug text-muted-foreground">{description}</span>}
-      </span>
-    </Link>
+    <MenuAnchor prefetch={false} href={href} data-tour={tour} aria-current={isCurrent ? "page" : undefined} className="nav-link flex min-h-9 items-center gap-2.5 px-3 text-[0.875rem] font-medium leading-snug text-foreground">
+      {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+      {label}
+    </MenuAnchor>
   )
 }

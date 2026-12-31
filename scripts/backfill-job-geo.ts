@@ -3,9 +3,15 @@
  * those fields existed. Safe to re-run: only rows without a country are read.
  *
  *   npx tsx scripts/backfill-job-geo.ts
+ *
+ * With --recheck it instead lists saved cities that the current rules spell
+ * differently ("Hybrid in Bangalore" → Bengaluru). Add --apply to save them.
+ * Feed jobs don't need this: the next feed sync corrects them by itself.
+ *
+ *   npx tsx scripts/backfill-job-geo.ts --recheck [--apply]
  */
 import { PrismaClient } from "@prisma/client"
-import { parseLocation } from "../src/lib/private-jobs/geo"
+import { canonicalCity, parseLocation } from "../src/lib/private-jobs/geo"
 
 const prisma = new PrismaClient()
 
@@ -35,7 +41,25 @@ async function main() {
   console.log(`Done: ${filled} of ${scanned} jobs now have a country/city.`)
 }
 
-main()
+async function recheckCities(isApplying: boolean) {
+  const jobs = await prisma.privateJob.findMany({
+    where: { feedId: null, city: { not: null } },
+    select: { id: true, city: true, location: true, country: true },
+  })
+  let changed = 0
+  for (const job of jobs) {
+    const city = canonicalCity(job.city) ?? parseLocation(job.location, { country: job.country }).city
+    if (city === job.city) continue
+    changed++
+    console.log(`  ${job.id}: ${job.city} → ${city ?? "(no city)"}`)
+    if (isApplying) await prisma.privateJob.update({ where: { id: job.id }, data: { city } })
+  }
+  console.log(`${changed} of ${jobs.length} jobs ${isApplying ? "corrected" : "would change; add --apply to save"}.`)
+}
+
+const run = process.argv.includes("--recheck") ? recheckCities(process.argv.includes("--apply")) : main()
+
+run
   .catch((e) => {
     console.error(e)
     process.exitCode = 1

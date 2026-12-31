@@ -90,7 +90,7 @@ const AU_STATES: Record<string, string> = { NSW: "new south wales", VIC: "victor
 const IN_STATES = [
   "andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh", "goa", "gujarat", "haryana", "himachal pradesh", "jharkhand",
   "karnataka", "kerala", "madhya pradesh", "maharashtra", "manipur", "meghalaya", "mizoram", "nagaland", "odisha", "punjab", "rajasthan",
-  "sikkim", "tamil nadu", "telangana", "tripura", "uttar pradesh", "uttarakhand", "west bengal", "delhi ncr", "ncr", "jammu and kashmir",
+  "sikkim", "tamil nadu", "telangana", "telengana", "tripura", "uttar pradesh", "uttarakhand", "west bengal", "delhi ncr", "ncr", "jammu and kashmir",
 ]
 
 /** Region names / codes that tell the country but are not cities. */
@@ -109,16 +109,16 @@ const REGION_COUNTRY = new Map<string, string>([
  */
 const CITY_TABLE: [string[], string, string][] = [
   // India
-  [["bengaluru", "bangalore", "blr", "bengaluru urban"], "Bengaluru", "IN"], [["mumbai", "bombay", "navi mumbai", "thane"], "Mumbai", "IN"],
-  [["delhi", "new delhi", "ncr"], "Delhi", "IN"], [["gurugram", "gurgaon", "ggn"], "Gurugram", "IN"], [["noida", "greater noida"], "Noida", "IN"],
+  [["bengaluru", "bangalore", "blr", "bengaluru urban", "bangaluru", "hosur road bangalore"], "Bengaluru", "IN"], [["mumbai", "bombay", "navi mumbai", "thane"], "Mumbai", "IN"],
+  [["delhi", "new delhi", "ncr", "delhi-ncr", "delhi ncr"], "Delhi", "IN"], [["gurugram", "gurgaon", "ggn"], "Gurugram", "IN"], [["noida", "greater noida"], "Noida", "IN"],
   [["hyderabad", "hyd", "secunderabad"], "Hyderabad", "IN"], [["chennai", "madras"], "Chennai", "IN"], [["pune", "poona"], "Pune", "IN"],
   [["kolkata", "calcutta"], "Kolkata", "IN"], [["ahmedabad"], "Ahmedabad", "IN"], [["jaipur"], "Jaipur", "IN"], [["kochi", "cochin"], "Kochi", "IN"],
   [["coimbatore"], "Coimbatore", "IN"], [["chandigarh", "mohali"], "Chandigarh", "IN"], [["indore"], "Indore", "IN"], [["lucknow"], "Lucknow", "IN"],
   [["thiruvananthapuram", "trivandrum"], "Thiruvananthapuram", "IN"], [["visakhapatnam", "vizag"], "Visakhapatnam", "IN"], [["nagpur"], "Nagpur", "IN"],
-  [["bhubaneswar"], "Bhubaneswar", "IN"], [["mysuru", "mysore"], "Mysuru", "IN"], [["mangaluru", "mangalore"], "Mangaluru", "IN"],
+  [["bhubaneswar", "bhubaneshwar"], "Bhubaneswar", "IN"], [["mysuru", "mysore"], "Mysuru", "IN"], [["mangaluru", "mangalore"], "Mangaluru", "IN"],
   [["vadodara", "baroda"], "Vadodara", "IN"], [["surat"], "Surat", "IN"], [["bhopal"], "Bhopal", "IN"], [["guwahati"], "Guwahati", "IN"],
   [["faridabad"], "Faridabad", "IN"], [["ghaziabad"], "Ghaziabad", "IN"], [["nashik"], "Nashik", "IN"], [["patna"], "Patna", "IN"], [["ranchi"], "Ranchi", "IN"],
-  [["dehradun"], "Dehradun", "IN"], [["madurai"], "Madurai", "IN"], [["vijayawada"], "Vijayawada", "IN"], [["raipur"], "Raipur", "IN"], [["goa", "panaji"], "Goa", "IN"],
+  [["dehradun"], "Dehradun", "IN"], [["madurai"], "Madurai", "IN"], [["vijayawada", "vijaywada"], "Vijayawada", "IN"], [["raipur"], "Raipur", "IN"], [["goa", "panaji"], "Goa", "IN"],
   // United States
   [["san francisco", "sf", "sfo", "san francisco bay area", "bay area", "sf bay area"], "San Francisco", "US"], [["new york", "new york city", "nyc", "ny"], "New York", "US"],
   [["seattle", "sea"], "Seattle", "US"], [["chicago", "chi"], "Chicago", "US"], [["atlanta", "atl"], "Atlanta", "US"], [["austin"], "Austin", "US"],
@@ -169,14 +169,51 @@ const REMOTE_WORD = /^(remote|hybrid|anywhere|worldwide|global|globally|on-?site
 
 const titleCase = (s: string) => s.replace(/\b([a-zà-ÿ])([a-zà-ÿ'’]*)/gi, (_m, a: string, b: string) => a.toUpperCase() + b.toLowerCase())
 
-/** Canonical spelling for a city typed or scraped in any form. */
+/** Every city with a canonical spelling, as [city, country]. */
+export const KNOWN_CITIES: [string, string][] = CITY_TABLE.map(([, city, country]) => [city, country])
+
+/** Regions and countries that are also the everyday name of a city. */
+const CITY_SHARES_REGION_NAME = new Set(["washington", "victoria", "monaco", "guatemala", "kuwait", "djibouti", "gibraltar", "panama"])
+const PLACEHOLDER = /^(any(where)?( location)?|multiple|dummy|n\/?a|tbd|office based|update location|preferred|remote\b.*)$/i
+const WORK_STYLE_PREFIX = /^(hybrid|remote|in-?office|on-?site)\s+(in|at)\s+/i
+const WORK_STYLE_SUFFIX = /\s*[-–([]\s*(hybrid|remote|on-?site|in-?office)\s*[)\]]?$|\s+only$/i
+/** Shorter names ("LA", "SEA") mean a state or a code when they follow a comma. */
+const MIN_INNER_CITY_LENGTH = 4
+
+const isRegion = (name: string) =>
+  !CITY_SHARES_REGION_NAME.has(name) && (REGION_COUNTRY.has(name) || (name.length > 2 && toCountryCode(name) !== null))
+
+/** "Electronic City, Bengaluru" → Bengaluru; "Veldhoven, Netherlands" → Veldhoven. */
+function cityOfAddress(address: string): string {
+  const parts = address.split(",").map((part) => part.trim()).filter(Boolean)
+  const known = parts.find((part, i) => {
+    const name = part.toLowerCase()
+    return CITY_INDEX.has(name) && (i === 0 || (name.length >= MIN_INNER_CITY_LENGTH && !isRegion(name)))
+  })
+  if (known) return known
+  return parts.length > 1 && isRegion(parts[parts.length - 1].toLowerCase()) ? parts[0] : address
+}
+
+/** "Bengaluru-VTP" → Bengaluru, only when the part before the site code is a known city. */
+function withoutSiteCode(name: string): string {
+  const base = /^(.+?)\s*-\s*[A-Z]{2,4}$/.exec(name)?.[1]
+  return base && CITY_INDEX.has(base.toLowerCase()) ? base : name
+}
+
+/** Canonical spelling for a city typed or scraped in any form; null when the text names no city. */
 export function canonicalCity(raw: string | null | undefined): string | null {
   if (!raw) return null
-  const v = raw.trim().replace(/\s+/g, " ").replace(/\.$/, "")
+  const text = raw.trim().replace(/\s+/g, " ")
+  const exact = CITY_INDEX.get(text.toLowerCase())
+  if (exact) return exact.city
+  const plain = text.replace(WORK_STYLE_PREFIX, "").replace(WORK_STYLE_SUFFIX, "").replace(/\.$/, "")
+  const v = withoutSiteCode(cityOfAddress(plain))
   if (!v || v.length > 60 || !/[a-zà-ÿ]/i.test(v)) return null
-  const hit = CITY_INDEX.get(v.toLowerCase())
+  const lower = v.toLowerCase()
+  const hit = CITY_INDEX.get(lower)
   if (hit) return hit.city
-  return v === v.toUpperCase() || v === v.toLowerCase() ? titleCase(v) : v
+  if (REMOTE_WORD.test(v) || PLACEHOLDER.test(v) || isRegion(lower)) return null
+  return v === v.toUpperCase() || v === lower ? titleCase(v) : v
 }
 
 export interface ParsedLocation {

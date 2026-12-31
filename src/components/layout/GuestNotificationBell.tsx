@@ -8,7 +8,7 @@ import { BellIcon, bellLabel } from "./BellIcon"
 export function GuestNotificationBell({ isSignedOut }: { isSignedOut: boolean }) {
   const unseen = useUnseenNotices(isSignedOut)
   return (
-    <Button variant="ghost" size="icon" asChild className="relative rounded-full text-muted-foreground hover:text-foreground">
+    <Button variant="ghost" size="icon" asChild className="relative rounded-full text-foreground">
       <Link href="/notifications" aria-label={bellLabel(unseen)} title={bellLabel(unseen)}>
         <BellIcon unreadCount={unseen} />
       </Link>

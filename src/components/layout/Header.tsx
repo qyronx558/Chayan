@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react"
 import { cn } from "@/lib/utils"
 import { AccountMenu } from "./AccountMenu"
 import { MegaMenu, MegaMenuGroup } from "./MegaMenu"
+import { navItemClass } from "./nav-item"
 import { NAV_MENUS } from "./nav-menus"
 import { ThemeToggle } from "./ThemeToggle"
 import { MobileNav } from "./MobileNav"
@@ -22,16 +23,18 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   <Link
    href={href}
    aria-current={isActive ? "page" : undefined}
-   className={cn(
-    "inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-medium transition-colors",
-    isActive ? "bg-paper-2 text-foreground" : "text-muted-foreground hover:bg-paper-2 hover:text-foreground"
-   )}
+   className={navItemClass({ isCurrent: isActive })}
   >
    {children}
   </Link>
  )
 }
 
+/**
+ * The bar adapts to its own width measured in the visitor's text size, not to the
+ * screen, so larger browser text or zoom switches to the menu button instead of
+ * making things overlap. The search box is the only part that gives up space.
+ */
 export function Header() {
  const { data: session } = useSession()
  const { open: searchOpen, setOpen: setSearchOpen } = useSearchDialog()
@@ -52,15 +55,16 @@ export function Header() {
     )}
    >
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-     <div className="flex h-16 items-center justify-between gap-2 xl:gap-3 min-w-0">
-      <div className="flex min-w-0 shrink-0 items-center gap-1 xl:mr-4">
+     <div className="@container/header">
+     <div className="flex h-16 min-w-0 items-center justify-between gap-2 @min-[74rem]/header:gap-3">
+      <div className="flex min-w-0 items-center gap-1 lg:shrink-0">
        <span data-tour="menu" className="contents">
         <MobileNav />
        </span>
        <LogoSmall />
       </div>
 
-      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex" aria-label="Main">
+      <nav className="hidden shrink-0 items-center gap-0.5 @min-[74rem]/header:flex" aria-label="Main">
        <MegaMenuGroup>
        <MegaMenu menu={NAV_MENUS.jobs} />
        <span data-tour="updates" className="contents">
@@ -73,21 +77,23 @@ export function Header() {
        </MegaMenuGroup>
       </nav>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1 lg:min-w-0 lg:shrink">
        <span data-tour="search" className="contents">
         <SearchTrigger
          onTrigger={() => setSearchOpen(true)}
-         placeholder="Search jobs, results..."
-         className="mr-1 hidden w-56 shrink-0 lg:flex xl:w-44 2xl:w-64"
+         placeholder="Search"
+         className="mr-1 hidden w-64 min-w-10 shrink overflow-hidden px-3 lg:flex"
         />
        </span>
 
-       <span data-tour="bell" className="contents">
+       <div className="flex shrink-0 items-center gap-1">
+       {/* Tiny screens with huge text: Notifications is also in the menu */}
+       <span data-tour="bell" className="contents @max-[14rem]/header:hidden">
         <NotificationBell />
        </span>
 
        {/* Phones: the theme switch lives in the side menu, so the account button has room */}
-       <div className="hidden sm:contents">
+       <div className="hidden @min-[36rem]/header:contents">
         <ThemeToggle />
        </div>
 
@@ -98,20 +104,22 @@ export function Header() {
         <>
         <Link
          href="/login"
-         className="ml-1 inline-flex h-10 items-center rounded-full border border-rule-2/60 px-4 text-[0.875rem] font-semibold text-foreground transition-colors hover:border-foreground"
+         className="ml-1 @max-[24rem]/header:ml-0 inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 ring-2 ring-inset ring-foreground @max-[24rem]/header:px-3 text-[0.9375rem] @max-[24rem]/header:text-[0.875rem] font-bold text-foreground transition-colors hover:bg-foreground hover:text-background"
         >
          Log in
         </Link>
         <Link
          href="/register"
-         className="ml-1 hidden h-10 items-center rounded-full bg-brick px-4 text-[0.875rem] font-semibold text-brick-ink transition-colors hover:bg-brick/90 sm:inline-flex"
+         className="ml-1 hidden h-10 items-center whitespace-nowrap rounded-full bg-brick px-5 text-[0.9375rem] font-bold text-brick-ink shadow-[0_6px_16px_-6px_var(--color-brick)] transition-[box-shadow,filter] hover:shadow-[0_8px_20px_-4px_var(--color-brick)] hover:brightness-110 @min-[36rem]/header:inline-flex"
         >
          Register
         </Link>
         </>
        )}
        </span>
+       </div>
       </div>
+     </div>
      </div>
      <div className="pb-3 lg:hidden min-w-0" data-tour="search">
       <SearchTrigger

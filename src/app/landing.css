@@ -58,13 +58,13 @@ html[data-tour="on"] [data-cookie-banner] { visibility: hidden; }
 
   /* ── type scale: these five sizes are the whole page ── */
   .cj-h1 {
-    font-size: 2.25rem;
-    line-height: 1.12;
+    font-size: 1.625rem;
+    line-height: 1.2;
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
   @media (min-width: 640px) {
-    .cj-h1 { font-size: 3.25rem; line-height: 1.08; }
+    .cj-h1 { font-size: 2.125rem; }
   }
   /* page title on list, detail and form pages */
   .cj-title {

@@ -3,13 +3,16 @@ import { TOOL_ICONS, TOOL_TINTS } from "@/components/tools/tool-icons"
 import { TOOL_PAGES } from "@/lib/tools/catalog"
 import { SectionHeader } from "./shared"
 
+/** One row; the rest are a tap away on the tools page. */
+const SHOWN_TOOLS = 4
+
 export function Tools() {
   return (
     <section className="cj-section pt-0 sm:pt-0">
       <div className="cj-container">
         <SectionHeader title="Free tools for your application" href="/tools" linkLabel="All tools" />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {TOOL_PAGES.map(({ slug, title, summary }) => {
+          {TOOL_PAGES.slice(0, SHOWN_TOOLS).map(({ slug, title, summary }) => {
             const Icon = TOOL_ICONS[slug]
             return (
               <li key={slug}>
