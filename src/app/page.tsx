@@ -6,6 +6,7 @@ import { Hero } from "@/components/home/landing/Hero"
 import { Categories } from "@/components/home/landing/Categories"
 import { Featured } from "@/components/home/landing/Featured"
 import { Jobs } from "@/components/home/landing/Jobs"
+import { CountryJobs } from "@/components/home/landing/CountryJobs"
 import { Updates } from "@/components/home/landing/Updates"
 import { Explore } from "@/components/home/landing/Explore"
 import { Tools } from "@/components/home/landing/Tools"
@@ -22,12 +23,14 @@ export default function HomePage() {
   return (
     <DataVersionProvider version={renderVersion()}>
       <div className="cj-home text-foreground">
-        <Hero />
-        <Categories />
-        <Featured />
+        <Hero>
+          <Categories />
+        </Hero>
         <Jobs />
+        <CountryJobs />
         <AdSlot position="homeUpper" className="px-4 pb-12" />
         <Updates />
+        <Featured />
         <Explore />
         <Tools />
         <AdSlot position="homeLower" className="px-4 pb-12" />

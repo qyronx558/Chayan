@@ -10,7 +10,6 @@ import {
   CalendarDays,
   type LucideIcon,
 } from "lucide-react"
-import { SectionHeader } from "./shared"
 
 const CATEGORIES: { title: string; copy: string; href: string; icon: LucideIcon }[] = [
   { title: "Government jobs", copy: "Central and state vacancies", href: "/jobs", icon: Landmark },
@@ -23,28 +22,26 @@ const CATEGORIES: { title: string; copy: string; href: string; icon: LucideIcon 
   { title: "Exam calendar", copy: "Every important date", href: "/exam-calendar", icon: CalendarDays },
 ]
 
-/** The site map in one glance: what you can find here. */
+/** The site map in one glance: what you can find here. Sits under the search box in the hero. */
 export function Categories() {
   return (
-    <section className="cj-section" data-tour="quicklinks">
-      <div className="cj-container">
-        <SectionHeader title="Browse by category" subtitle="Everything an aspirant needs, from notification to result." />
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {CATEGORIES.map(({ title, copy, href, icon: Icon }, i) => (
-            <li key={href}>
-              <Link prefetch={false} href={href} data-tour={i === 0 ? "quicklink-jobs" : undefined} className="cj-card cj-card-link flex h-full items-center gap-3 p-4 sm:gap-4 sm:p-5">
-                <span className="cj-tile h-11 w-11">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <span className="min-w-0">
-                  <span className="cj-h3 block text-foreground">{title}</span>
-                  <span className="cj-small mt-0.5 block truncate text-muted-foreground max-sm:hidden">{copy}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <nav aria-labelledby="categories-title" className="mt-8" data-tour="quicklinks">
+      <h2 id="categories-title" className="cj-h3 mb-3 text-foreground">Browse by category</h2>
+      <ul className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        {CATEGORIES.map(({ title, copy, href, icon: Icon }, i) => (
+          <li key={href}>
+            <Link prefetch={false} href={href} data-tour={i === 0 ? "quicklink-jobs" : undefined} className="cj-card cj-card-link flex h-full items-center gap-2 p-2.5 sm:gap-3 sm:p-3">
+              <span className="cj-tile h-9 w-9 sm:h-10 sm:w-10">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="cj-h3 block text-foreground max-sm:text-sm">{title}</span>
+                <span className="cj-small mt-0.5 block truncate text-muted-foreground max-sm:hidden">{copy}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }

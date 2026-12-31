@@ -27,8 +27,10 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { TOOL_ICONS, TOOL_TINTS } from "@/components/tools/tool-icons"
 import { DOWRY_PAGE, TOOL_PAGES } from "@/lib/tools/catalog"
+import { POPULAR_COUNTRIES } from "@/lib/private-jobs/popular-countries"
 import { cn } from "@/lib/utils"
 import { isAdmin } from "@/lib/roles"
+import { MenuAnchor } from "./MenuAnchor"
 import { ThemeToggle } from "./ThemeToggle"
 import { LogoSmall } from "@/components/layout/LogoSmall"
 import { ACCOUNT_LINKS, ADMIN_LINK, AccountSummary } from "./AccountMenu"
@@ -75,7 +77,7 @@ export function MobileNav() {
  return (
   <Sheet open={open} onOpenChange={setOpen}>
    <SheetTrigger asChild>
-    <Button variant="ghost" size="icon" className="rounded-full xl:hidden">
+    <Button variant="ghost" size="icon" className="shrink-0 rounded-full @min-[74rem]/header:hidden">
      <Menu className="h-5 w-5" />
      <span className="sr-only">Open menu</span>
     </Button>
@@ -147,6 +149,18 @@ export function MobileNav() {
          </ul>
         </div>
        ))}
+       <SectionTitle>Private jobs in other countries</SectionTitle>
+       <ul className="grid grid-cols-2 gap-x-2">
+        {POPULAR_COUNTRIES.map(({ code, label, href }) => (
+         <li key={code}>
+          <SheetClose asChild>
+           <MenuAnchor prefetch={false} href={href} className="nav-link flex min-h-11 items-center px-3 text-[0.875rem] font-medium leading-snug text-foreground">
+            {label}
+           </MenuAnchor>
+          </SheetClose>
+         </li>
+        ))}
+       </ul>
        <SectionTitle>Free tools</SectionTitle>
        <ul className="grid grid-cols-2 gap-2 px-1">
         {TOOL_PAGES.map(({ slug, name }) => {

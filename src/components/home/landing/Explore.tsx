@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { cityJobsUrl } from "@/lib/job-map/links"
+import { statePagePath } from "@/lib/locations"
 import { SectionHeader } from "./shared"
 
 const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
@@ -26,6 +28,17 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
     ],
   },
   {
+    title: "By location",
+    links: [
+      { label: "Bengaluru", href: cityJobsUrl("IN", "Bengaluru") },
+      { label: "Mumbai", href: cityJobsUrl("IN", "Mumbai") },
+      { label: "Delhi", href: statePagePath("delhi") },
+      { label: "Bihar", href: statePagePath("bihar") },
+      { label: "Uttar Pradesh", href: statePagePath("uttar-pradesh") },
+      { label: "All states", href: "/jobs/states" },
+    ],
+  },
+  {
     title: "Popular exams",
     links: [
       { label: "UPSC", href: "/jobs?search=UPSC" },
@@ -33,7 +46,6 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "SSC GD", href: "/jobs?search=SSC+GD" },
       { label: "IBPS PO", href: "/jobs?search=IBPS" },
       { label: "RRB NTPC", href: "/jobs?search=RRB" },
-      { label: "All states", href: "/jobs/states" },
     ],
   },
 ]
@@ -44,7 +56,7 @@ export function Explore() {
     <section className="cj-section pt-0 sm:pt-0">
       <div className="cj-container">
         <SectionHeader title="Find jobs that fit you" />
-        <div className="cj-card grid gap-6 p-5 sm:p-6 lg:grid-cols-3 lg:gap-8">
+        <div className="cj-card grid gap-6 p-5 sm:p-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {GROUPS.map((g) => (
             <div key={g.title} className="min-w-0">
               <h3 className="cj-h3 text-foreground">{g.title}</h3>

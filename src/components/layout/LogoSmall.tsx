@@ -11,11 +11,12 @@ export function LogoMark({ className }: { className?: string }) {
  )
 }
 
+/** When the name does not fit beside the mark it wraps to a hidden second line, so it is never cut in half. */
 export function LogoSmall({ className, href = "/" }: { className?: string; href?: string }) {
  return (
-  <Link href={href} className={cn("flex items-center gap-1", className)} aria-label="ChayanJobs home">
-   <LogoMark />
-   <span className="font-[family-name:var(--font-outlier)] text-[1.25rem] font-bold leading-none tracking-[-0.02em] text-foreground">
+  <Link href={href} className={cn("flex h-9 min-w-9 flex-wrap items-center gap-x-1 overflow-hidden", className)} aria-label="ChayanJobs home">
+   <LogoMark className="@max-[24rem]/header:h-8 @max-[24rem]/header:w-8" />
+   <span className="flex h-9 items-center whitespace-nowrap font-[family-name:var(--font-outlier)] text-[1.25rem] @max-[24rem]/header:text-[1.125rem] font-bold leading-none tracking-[-0.02em] text-foreground">
     Chayan<span className="text-brick">Jobs</span>
    </span>
   </Link>
