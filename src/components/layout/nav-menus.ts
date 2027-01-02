@@ -6,6 +6,7 @@ import {
 import { TOOL_ICONS } from "@/components/tools/tool-icons"
 import { countryJobsUrl } from "@/lib/job-map/links"
 import { POPULAR_COUNTRIES } from "@/lib/private-jobs/popular-countries"
+import { blogUrl, QUICKX } from "@/lib/quickx/brand"
 import { DOWRY_PAGE, TOOL_GROUPS, toolsInGroup } from "@/lib/tools/catalog"
 
 export interface MenuLink {
@@ -119,7 +120,7 @@ export const NAV_MENUS = {
   },
   more: {
     label: "More",
-    paths: ["/syllabus", "/admissions", "/notifications", "/blog", "/exam-calendar", "/exams", "/following", "/careers", "/docs", "/about", "/contact"],
+    paths: ["/syllabus", "/admissions", "/notifications", "/exam-calendar", "/exams", "/following", "/careers", "/docs", "/about", "/contact"],
     groups: [
       {
         title: "Plan",
@@ -142,7 +143,7 @@ export const NAV_MENUS = {
       {
         title: "Learn",
         links: [
-          { href: "/blog", label: "Guides", icon: Newspaper },
+          { href: blogUrl(), label: QUICKX.menuLabel, icon: Newspaper },
           { href: "/docs/quick-start", label: "Quick start", icon: Rocket },
           { href: "/docs/faq", label: "Common questions", icon: CircleHelp },
           { href: "/docs", label: "Help centre", icon: LifeBuoy },

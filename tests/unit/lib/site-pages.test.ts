@@ -12,6 +12,6 @@ describe("sitePages", () => {
 
   it("only lists tools that have a page", () => {
     const tools = sitePages().filter((page) => page.kind === "tool")
-    for (const tool of tools) expect(existsSync(`src/app/(public)${tool.url}/page.tsx`), tool.url).toBe(true)
+    for (const tool of tools) expect(existsSync(`src/app/(site)/(public)${tool.url}/page.tsx`), tool.url).toBe(true)
   })
 })

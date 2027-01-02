@@ -11,6 +11,7 @@ beforeEach(() => {
 })
 
 const SITEMAPS = ["/sitemap.xml", "/news-sitemap.xml"]
+const BLOG_LISTS = ["/(quickx)/blog/latest/[[...page]]", "/(quickx)/blog/topic/[categorySlug]/[[...page]]"]
 const paths = () => revalidatePath.mock.calls.map((c) => c[0])
 const tags = () => revalidateTag.mock.calls.map((c) => c[0])
 
@@ -76,7 +77,8 @@ describe("revalidatePublicContent", () => {
     expect(paths()).toEqual(["/"])
     revalidatePath.mockReset()
     revalidatePublicContent("blog", "post")
-    expect(paths()).toEqual(["/", "/blog", "/blog/post", ...SITEMAPS])
+    expect(paths()).toEqual(["/", "/blog", "/blog/post", ...SITEMAPS, ...BLOG_LISTS])
+    expect(revalidatePath).toHaveBeenCalledWith(BLOG_LISTS[1], "page")
   })
 
   it("is best-effort outside a request scope", () => {

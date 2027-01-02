@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   output: process.env.DOCKER === "true" ? "standalone" : undefined,
   poweredByHeader: false,
+  // ChayanJobs and QuickX have separate root layouts, so an unknown address has no layout of its own.
+  experimental: { globalNotFound: true },
   async redirects() {
     return MOVED_PAGES.map((page) => ({ ...page, permanent: true }))
   },

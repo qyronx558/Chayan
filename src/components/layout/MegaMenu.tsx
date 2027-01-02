@@ -7,6 +7,7 @@ import { MenuAnchor } from "@/components/layout/MenuAnchor"
 import { navItemClass } from "@/components/layout/nav-item"
 import type { MenuLink, NavMenu } from "@/components/layout/nav-menus"
 import { TOUR_MENU_EVENT } from "@/components/onboarding/tour-events"
+import { quickxLinkProps } from "@/lib/quickx/brand"
 import { cn } from "@/lib/utils"
 
 /** Long enough that a mouse passing over does not open the panel, or a slip out of it close it. */
@@ -156,7 +157,7 @@ export function MegaMenu({ menu }: { menu: NavMenu }) {
 function PanelLink({ link, isCurrent }: { link: MenuLink; isCurrent: boolean }) {
   const { href, label, icon: Icon, tour } = link
   return (
-    <MenuAnchor prefetch={false} href={href} data-tour={tour} aria-current={isCurrent ? "page" : undefined} className="nav-link flex min-h-9 items-center gap-2.5 px-3 text-[0.875rem] font-medium leading-snug text-foreground">
+    <MenuAnchor prefetch={false} href={href} {...quickxLinkProps(href)} data-tour={tour} aria-current={isCurrent ? "page" : undefined} className="nav-link flex min-h-9 items-center gap-2.5 px-3 text-[0.875rem] font-medium leading-snug text-foreground">
       {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
       {label}
     </MenuAnchor>

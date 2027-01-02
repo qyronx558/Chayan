@@ -1,0 +1,53 @@
+import Link from "next/link"
+import { topicUrl } from "@/lib/quickx/brand"
+import type { Story, Topic } from "@/lib/quickx/stories"
+import { StoryItem } from "./StoryItem"
+
+interface TopicSectionProps {
+  topic: Topic
+  stories: Story[]
+  /** One large story beside a list of headlines. Otherwise all stories are the same size. */
+  hasFeature: boolean
+}
+
+function FeatureLayout({ stories: [first, ...rest] }: { stories: Story[] }) {
+  return (
+    <div className="qx-section-body qx-section-feature">
+      <StoryItem story={first} layout="card" showTopic={false} />
+      <ul className="qx-lines">
+        {rest.map((story) => (
+          <li key={story.id}>
+            <StoryItem story={story} layout="brief" showTopic={false} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function PairsLayout({ stories }: { stories: Story[] }) {
+  return (
+    <ul className="qx-section-body qx-section-pairs">
+      {stories.map((story) => (
+        <li key={story.id}>
+          <StoryItem story={story} layout="row" showTopic={false} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function TopicSection({ topic, stories, hasFeature }: TopicSectionProps) {
+  const Layout = hasFeature ? FeatureLayout : PairsLayout
+  return (
+    <section className="qx-section qx-opens">
+      <div className="qx-section-head">
+        <h2>{topic.name}</h2>
+        <Link prefetch={false} href={topicUrl(topic.slug)}>
+          All {topic.name}
+        </Link>
+      </div>
+      <Layout stories={stories} />
+    </section>
+  )
+}

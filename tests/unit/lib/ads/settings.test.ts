@@ -19,6 +19,7 @@ describe("pageTypeOf", () => {
     ["/results", "results"],
     ["/result/ssc", "result"],
     ["/blog/tag/ssc", "blog"],
+    ["/blog/latest/page/2", "blog"],
     ["/blog/my-post", "blog-post"],
     ["/syllabus/ssc", "syllabus-item"],
     ["/about", "other"],

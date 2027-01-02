@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma"
+import { articleUrl, blogUrl, QUICKX } from "@/lib/quickx/brand"
+import { LIVE_STORY } from "@/lib/quickx/stories"
 
 export const revalidate = 86400
 
@@ -6,7 +8,7 @@ export async function GET() {
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "")
 
   const posts = await prisma.blogPost.findMany({
-    where: { published: true },
+    where: LIVE_STORY,
     orderBy: { createdAt: "desc" },
     take: 30,
     include: { category: true },
@@ -17,10 +19,10 @@ export async function GET() {
       (post) => `
     <item>
       <title><![CDATA[${post.title}]]></title>
-      <link>${baseUrl}/blog/${post.slug}</link>
+      <link>${baseUrl}${articleUrl(post.slug)}</link>
       <description><![CDATA[${post.excerpt || ""}${post.category ? ` [${post.category.name}]` : ""}]]></description>
       <pubDate>${post.createdAt.toUTCString()}</pubDate>
-      <guid>${baseUrl}/blog/${post.slug}</guid>
+      <guid>${baseUrl}${articleUrl(post.slug)}</guid>
     </item>`
     )
     .join("\n")
@@ -28,9 +30,9 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ChayanJobs Blog - Guides on Careers, AI, Money & Learning</title>
-    <link>${baseUrl}/blog</link>
-    <description>Practical guides on careers, skills, AI, personal finance, study techniques and productivity - plus government job and exam updates.</description>
+    <title>${QUICKX.name}</title>
+    <link>${baseUrl}${blogUrl()}</link>
+    <description>${QUICKX.description}</description>
     <language>en-in</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/rss/blog" rel="self" type="application/rss+xml"/>

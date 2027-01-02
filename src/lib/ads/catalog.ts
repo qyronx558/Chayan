@@ -1,3 +1,5 @@
+import { RESERVED_SLUGS } from "@/lib/quickx/brand"
+
 /** Where ads can appear. Page templates hold the positions; the Ads manager decides what fills them. */
 
 export const DEVICES = [
@@ -96,7 +98,7 @@ const DETAIL_PAGES: Record<string, PageType> = {
 const MIXED_SECTIONS: Record<string, { list: PageType; detail: PageType; listSubpages: string[] }> = {
   "private-jobs": { list: "private-jobs", detail: "private-job", listSubpages: ["remote", "freshers", "walkins", "refer"] },
   syllabus: { list: "syllabus", detail: "syllabus-item", listSubpages: [] },
-  blog: { list: "blog", detail: "blog-post", listSubpages: ["tag", "topic"] },
+  blog: { list: "blog", detail: "blog-post", listSubpages: RESERVED_SLUGS },
 }
 
 export function pageTypeOf(pathname: string): PageType {

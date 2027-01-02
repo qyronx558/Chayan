@@ -22,7 +22,7 @@ export async function GET() {
       prisma.admitCard.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 200 }),
       prisma.answerKey.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 100 }),
       prisma.admission.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 100 }),
-      prisma.blogPost.findMany({ where: { published: true, createdAt: { gte: since } }, select: sel, orderBy: { createdAt: "desc" }, take: 100 }),
+      prisma.blogPost.findMany({ where: { published: true, moderation: "APPROVED", createdAt: { gte: since } }, select: sel, orderBy: { createdAt: "desc" }, take: 100 }),
       noindexPaths(),
     ])
     const map = (prefix: string, rows: { slug: string; title: string; createdAt: Date }[]) => rows.map((r) => ({ path: `${prefix}/${r.slug}`, title: r.title, at: r.createdAt }))

@@ -4,7 +4,7 @@ import {
   BLOG_PROSE_CLASSES,
   containsHtml,
   extractFaq,
-  extractTakeaways,
+  extractSections,
   getReadingTimeMinutes,
   sanitizeHtmlDocument,
   slugifyHeading,
@@ -58,13 +58,14 @@ describe("headings", () => {
   })
 })
 
-describe("takeaways and FAQ", () => {
-  const long = "This is a sufficiently long sentence that should count as a takeaway."
-  it("extracts sentences of reasonable length", () => {
-    expect(extractTakeaways("ex", `<p>${long} Short. ${long}</p>`, 1)).toEqual([long])
-    expect(extractTakeaways("ex", "<p>tiny</p>")).toEqual(["ex"])
-    expect(extractTakeaways(null, null)).toEqual([])
-    expect(extractTakeaways("ex", null)).toEqual(["ex"])
+describe("sections and FAQ", () => {
+  it("lists the main headings with their ids", () => {
+    const html = addHeadingIds("<h2>Who can apply</h2><p>x</p><h3>Age</h3><h2><strong>Fees</strong> &amp; refunds</h2><h2></h2>")
+    expect(extractSections(html)).toEqual([
+      { id: "who-can-apply", text: "Who can apply" },
+      { id: "fees-and-refunds", text: "Fees & refunds" },
+    ])
+    expect(extractSections("<p>No headings</p>")).toEqual([])
   })
 
   it("extracts question headings followed by answers", () => {

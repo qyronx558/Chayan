@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { blogUrl, QUICKX, quickxLinkProps } from "@/lib/quickx/brand"
 import { LogoSmall } from "@/components/layout/LogoSmall"
 
 const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] = [
@@ -6,7 +7,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
   heading: "Product",
   links: [
    { label: "Jobs", href: "/jobs" },
-   { label: "Blog", href: "/blog" },
+   { label: QUICKX.menuLabel, href: blogUrl() },
    { label: "Sitemap", href: "/sitemap" },
   ],
  },
@@ -46,7 +47,7 @@ export function ContactFooter() {
        {column.links.map((link) => (
         <li key={link.href + link.label}>
          <Link
-          href={link.href}
+          href={link.href} {...quickxLinkProps(link.href)}
           className="text-[14px] text-[var(--cp-muted)] transition-colors hover:text-[var(--cp-ink)]"
          >
           {link.label}

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react"
 import { useFormStatus } from "react-dom"
-import type { ConsentState } from "@/app/connect/claude/actions"
+import type { ConsentState } from "@/app/(site)/connect/claude/actions"
 import { FormNotice, SubmitButton, TextField } from "@/components/auth/AuthComponents"
 
 interface ConsentFormProps {

@@ -1,3 +1,5 @@
+import { articleUrl, blogUrl, latestUrl, topicUrl } from "@/lib/quickx/brand"
+import { LIVE_STORY, loadMenuTopics } from "@/lib/quickx/stories"
 import { prisma } from "@/lib/prisma"
 import { DOCS_UPDATED, allDocs } from "@/components/docs/registry"
 import { districtPagePath, statePagePath } from "@/lib/locations"
@@ -40,7 +42,7 @@ export default async function sitemap() {
       prisma.answerKey.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
       prisma.admission.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
       prisma.syllabus.findMany({ where: { moderation: "APPROVED" }, select: { slug: true, createdAt: true } }),
-      prisma.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
+      prisma.blogPost.findMany({ where: LIVE_STORY, select: { slug: true, updatedAt: true } }),
       // An empty category has nothing to show in search until its first job arrives.
       prisma.category.findMany({ where: { job: { some: { moderation: "APPROVED" } } }, select: { slug: true } }),
       prisma.state.findMany({
@@ -87,7 +89,9 @@ export default async function sitemap() {
     ...LIST_PATHS.map((path) => ({ url: `${baseUrl}${path}`, lastModified: new Date(), changeFrequency: "hourly" as const, priority: 0.9 })),
     ...POLICY_PATHS.map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     { url: `${baseUrl}/notifications`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
-    { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
+    { url: `${baseUrl}${latestUrl()}`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.6 },
+    { url: `${baseUrl}${blogUrl("/about")}`, changeFrequency: "monthly" as const, priority: 0.3 },
+    { url: `${baseUrl}${blogUrl()}`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
     { url: `${baseUrl}/sitemap`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.3 },
     { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.5 },
     { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.5 },
@@ -144,10 +148,16 @@ export default async function sitemap() {
   }))
 
   const blogPages = blogPosts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
+    url: `${baseUrl}${articleUrl(post.slug)}`,
     lastModified: post.updatedAt,
     changeFrequency: "monthly" as const,
     priority: 0.7,
+  }))
+
+  const topicPages = (await loadMenuTopics()).map((topic) => ({
+    url: `${baseUrl}${topicUrl(topic.slug)}`,
+    changeFrequency: "daily" as const,
+    priority: 0.6,
   }))
 
   const categoryPages = categories.map((cat) => ({
@@ -196,6 +206,7 @@ export default async function sitemap() {
     ...admissionPages,
     ...syllabusPages,
     ...blogPages,
+    ...topicPages,
     ...categoryPages,
     ...companyPages,
     ...archivePages,
