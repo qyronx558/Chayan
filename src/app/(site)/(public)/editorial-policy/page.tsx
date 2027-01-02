@@ -68,7 +68,7 @@ export default function EditorialPolicyPage() {
         </p>
         <ul>
           <li>An event must be reported by several independent publishers, or by an official body and at least one publisher</li>
-          <li>A second AI check compares names, dates, numbers and claims with the reports. A story that fails is not published</li>
+          <li>Two separate AI checks compare names, dates, numbers and claims with the reports. A story that fails one of them is not published</li>
           <li>Each story is labelled as written with AI, links to its sources and has a link to report a mistake</li>
           <li>The number of stories a day is limited, and our team can stop publishing or take a story down at any time</li>
         </ul>

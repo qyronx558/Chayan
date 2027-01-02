@@ -7,6 +7,8 @@ import { problemsOf } from "./rules"
 
 const verdictSchema = z.object({ passes: z.boolean(), problems: z.array(z.string().max(400)).max(12) })
 const ATTEMPTS = 3
+/** One check misses a detail now and then, and no person reads the story before it goes live. */
+const CHECKS = 2
 
 export type StoryOutcome = { draft: Draft; problems?: undefined } | { draft?: undefined; problems: string[] }
 
@@ -16,11 +18,16 @@ function describeSources(sources: SourceText[]): string {
     .join("\n\n---\n\n")
 }
 
-/** The second agent sees the article and the sources, and not who wrote it or what was wrong before. */
+/** The checking agent sees the article and the sources, and not who wrote it or what was wrong before. */
 async function checkFacts(draft: Draft, sources: string, ask: AskAgent): Promise<string[]> {
   const { passes, problems } = await ask({ agent: "news-checker", prompt: `ARTICLE:\n${textOf(draft)}\n\n=====\n\n${sources}`, schema: verdictSchema })
   if (passes) return []
   return problems.length ? problems : ["The fact check failed without a reason"]
+}
+
+/** Checks that know nothing of each other. The story passes only when none of them finds a problem. */
+async function checkFactsRepeatedly(draft: Draft, sources: string, ask: AskAgent): Promise<string[]> {
+  return (await Promise.all(Array.from({ length: CHECKS }, () => checkFacts(draft, sources, ask)))).flat()
 }
 
 /** The writer corrects its own draft. A fresh one would bring fresh mistakes. */
@@ -37,7 +44,7 @@ export async function writeStory({ earlier }: NewsEvent, sources: SourceText[], 
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const draft = await ask({ agent: "news-writer", prompt: `TODAY: ${now.toISOString()}\n\n${material}${older}${corrections}`, schema: draftSchema })
     problems = problemsOf(draft, sources, now)
-    if (problems.length === 0) problems = await checkFacts(draft, material, ask)
+    if (problems.length === 0) problems = await checkFactsRepeatedly(draft, material, ask)
     if (problems.length === 0) return { draft }
     corrections = correctionsFor(draft, problems)
   }

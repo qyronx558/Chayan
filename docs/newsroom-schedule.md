@@ -76,7 +76,7 @@ A story is skipped, and never waits for approval, when:
 - fewer than three independent publishers report the event, or fewer than two when one is an official body
 - there is too little text to write from
 - a number in the story is in no source, or the wording is too close to a source
-- the story still has a problem after two corrections
+- one of two independent fact checks still finds a problem after two corrections
 - the event is already on the site. New facts change that story instead, at most every three hours
 - the day's limit is reached (Admin → News), or the shift already has two stories or has tried five events
 

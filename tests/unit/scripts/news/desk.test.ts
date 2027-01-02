@@ -39,10 +39,10 @@ const ask = (async ({ agent }: { agent: string }) => {
   return agent === "news-writer" ? answers.draft : answers.verdict
 }) as unknown as AskAgent
 
-async function runDesk(isDryRun = false) {
+async function runDesk(isDryRun = false, agents = ask) {
   const log: string[] = []
   const note = (message: string) => void log.push(message)
-  const task = newsTask({ isDryRun, log: note, ask, get, outlets, draftsFolder: folder })
+  const task = newsTask({ isDryRun, log: note, ask: agents, get, outlets, draftsFolder: folder })
   const outcome = await runTasks([task], { log: note, isDryRun, database: new DatabaseWindow(async () => {}) })
   return { ...outcome, log: log.join("\n") }
 }
@@ -85,7 +85,17 @@ describe("a story that must not go live", () => {
   it("still fails the fact check after two corrections", async () => {
     answers.verdict = { passes: false, problems: ["wrong year"] }
     expect((await expectNothingPublished()).log).toContain("wrong year")
-    expect(asked.filter((agent) => agent === "news-checker")).toHaveLength(3)
+    expect(asked.filter((agent) => agent === "news-checker")).toHaveLength(6)
+  })
+
+  it("passes only one of the two checks", async () => {
+    const mixed = (async (order: { agent: string }) => {
+      const answer = await ask(order as never)
+      const isSecondCheck = order.agent === "news-checker" && asked.filter((agent) => agent === "news-checker").length % 2 === 0
+      return isSecondCheck ? { passes: false, problems: ["one official, not two"] } : answer
+    }) as unknown as AskAgent
+    await runDesk(false, mixed)
+    expect(store.publishNews).not.toHaveBeenCalled()
   })
 
   it("fails the fact check without a reason", async () => {
