@@ -10,9 +10,12 @@ import { completePlacements, defaultPlacements, OFF, type AdUnit, type PagePlace
 import type { PanelProps } from "./AdsManager"
 import { PageMap } from "./PageMap"
 
+/** In the other groups every page has its own positions, so there is nothing to copy. */
+const GROUPS_OF_SIMILAR_PAGES = ["Lists", "Detail pages"]
+
 function similarPages(page: PageType): PageType[] {
   const { group } = PAGE_TYPES[page]
-  return group === "General" ? [] : PAGE_TYPE_IDS.filter((id) => id !== page && PAGE_TYPES[id].group === group)
+  return GROUPS_OF_SIMILAR_PAGES.includes(group) ? PAGE_TYPE_IDS.filter((id) => id !== page && PAGE_TYPES[id].group === group) : []
 }
 
 export function PlacementsPanel({ draft, onChange }: PanelProps) {

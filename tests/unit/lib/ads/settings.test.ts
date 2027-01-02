@@ -18,7 +18,9 @@ describe("pageTypeOf", () => {
     ["/private-jobs/engineer", "private-job"],
     ["/results", "results"],
     ["/result/ssc", "result"],
+    ["/blog", "blog-home"],
     ["/blog/tag/ssc", "blog"],
+    ["/blog/topic/ai/tools", "blog"],
     ["/blog/latest/page/2", "blog"],
     ["/blog/my-post", "blog-post"],
     ["/syllabus/ssc", "syllabus-item"],
@@ -36,6 +38,16 @@ describe("default settings", () => {
     expect(adsSettingsSchema.parse(draft())).toEqual(DEFAULT_ADS_SETTINGS)
     expect(nativeConflicts(draft())).toEqual([])
   })
+})
+
+it("keeps the blog choices that were saved before QuickX had its own pages", () => {
+  const saved = { wide: OFF, laptop: "rectangle", phone: OFF }
+  const strip = { wide: "leaderboard", laptop: "leaderboard", phone: "mobile" }
+  const { placements } = adsSettingsSchema.parse({ ...draft(), placements: { blog: { rows: saved }, "blog-post": { content: saved, side: saved, gutter: saved } } })
+  expect(placements.blog.rows).toEqual(saved)
+  expect(placements["blog-home"].sections).toEqual(strip)
+  expect(Object.keys(placements["blog-post"])).toEqual(["content", "end", "footer"])
+  expect(placements["blog-post"].content).toEqual(saved)
 })
 
 describe("placementFor", () => {

@@ -29,20 +29,22 @@ export function PageMap({ page, placements }: PageMapProps) {
                 {spot("content", "h-9")}
                 <Block className="h-16" />
               </div>
-              <div className="flex-[2] space-y-1.5">
-                <Block className="h-14" />
-                {spot("side", "h-14")}
-              </div>
-              <div className="flex-1">{spot("gutter", "h-32")}</div>
+              {positions.includes("side") && (
+                <div className="flex-[2] space-y-1.5">
+                  <Block className="h-14" />
+                  {spot("side", "h-14")}
+                </div>
+              )}
+              {positions.includes("gutter") && <div className="flex-1">{spot("gutter", "h-32")}</div>}
             </div>
             {spot("end", "h-9")}
             <Block className="h-8" />
           </>
-        ) : positions.includes("rows") ? (
+        ) : positions.includes("rows") || positions.includes("sections") ? (
           <>
             <Block className="h-9" />
             <Block className="h-9" />
-            {spot("rows", "h-7")}
+            {spot(positions.includes("rows") ? "rows" : "sections", "h-7")}
             <Block className="h-9" />
             <Block className="h-9" />
           </>

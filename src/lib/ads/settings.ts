@@ -57,6 +57,7 @@ const DEFAULT_PLACEMENT: Record<Position, Placement> = {
   rows: STRIP,
   homeUpper: STRIP,
   homeLower: STRIP,
+  sections: STRIP,
   footer: STRIP,
   content: { wide: "rectangle", laptop: "rectangle", phone: "rectangle" },
   side: { wide: OFF, laptop: "rectangle", phone: OFF },

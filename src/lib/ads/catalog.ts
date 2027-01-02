@@ -31,6 +31,7 @@ export const POSITIONS = {
   rows: { label: "Between list items", hint: "Repeats as the visitor scrolls the list", maxWidth: FULL_WIDTH },
   homeUpper: { label: "After latest jobs", hint: "Between two home page sections", maxWidth: FULL_WIDTH },
   homeLower: { label: "Before guides", hint: "Lower on the home page", maxWidth: FULL_WIDTH },
+  sections: { label: "Between topics", hint: "Halfway down the front page", maxWidth: FULL_WIDTH },
   content: { label: "Inside the content", hint: "Between two sections of the details or article", maxWidth: FULL_WIDTH },
   side: { label: "In the side column", hint: "Below the source or trust check card", maxWidth: { wide: 320, laptop: 320 } },
   gutter: { label: "Right of the cards", hint: "Vertical ad in the empty space, stays in view", maxWidth: { wide: 300 } },
@@ -49,6 +50,9 @@ const HOME: Position[] = ["homeUpper", "homeLower", "footer"]
 const LIST: Position[] = ["rows", "footer"]
 const DETAIL: Position[] = ["content", "side", "gutter", "end", "footer"]
 
+/** QuickX articles have one column of text, so there is no side column for an ad. */
+const QUICKX_ARTICLE: Position[] = ["content", "end", "footer"]
+
 export const PAGE_TYPES = {
   home: { label: "Home page", group: "General", positions: HOME },
   other: { label: "All other pages", group: "General", positions: ["footer"] as Position[] },
@@ -59,7 +63,6 @@ export const PAGE_TYPES = {
   "answer-keys": { label: "Answer keys list", group: "Lists", positions: LIST },
   admissions: { label: "Admissions list", group: "Lists", positions: LIST },
   syllabus: { label: "Syllabus list", group: "Lists", positions: LIST },
-  blog: { label: "Blog list", group: "Lists", positions: LIST },
   search: { label: "Search", group: "Lists", positions: LIST },
   job: { label: "Government job", group: "Detail pages", positions: DETAIL },
   "private-job": { label: "Private job", group: "Detail pages", positions: DETAIL },
@@ -68,12 +71,14 @@ export const PAGE_TYPES = {
   "answer-key": { label: "Answer key", group: "Detail pages", positions: DETAIL },
   admission: { label: "Admission", group: "Detail pages", positions: DETAIL },
   "syllabus-item": { label: "Syllabus", group: "Detail pages", positions: DETAIL },
-  "blog-post": { label: "Blog article", group: "Detail pages", positions: DETAIL },
+  "blog-home": { label: "QuickX front page", group: "QuickX", positions: ["sections", "footer"] as Position[] },
+  blog: { label: "QuickX topics and lists", group: "QuickX", positions: LIST },
+  "blog-post": { label: "QuickX article", group: "QuickX", positions: QUICKX_ARTICLE },
 } as const satisfies Record<string, { label: string; group: string; positions: Position[] }>
 
 export type PageType = keyof typeof PAGE_TYPES
 export const PAGE_TYPE_IDS = Object.keys(PAGE_TYPES) as PageType[]
-export const PAGE_GROUPS = ["General", "Lists", "Detail pages"] as const
+export const PAGE_GROUPS = ["General", "Lists", "Detail pages", "QuickX"] as const
 
 const LIST_PAGES: Record<string, PageType> = {
   "": "home",
@@ -95,16 +100,17 @@ const DETAIL_PAGES: Record<string, PageType> = {
 }
 
 /** Sections whose list and detail pages share a first path segment. */
-const MIXED_SECTIONS: Record<string, { list: PageType; detail: PageType; listSubpages: string[] }> = {
+const MIXED_SECTIONS: Record<string, { front?: PageType; list: PageType; detail: PageType; listSubpages: string[] }> = {
   "private-jobs": { list: "private-jobs", detail: "private-job", listSubpages: ["remote", "freshers", "walkins", "refer"] },
   syllabus: { list: "syllabus", detail: "syllabus-item", listSubpages: [] },
-  blog: { list: "blog", detail: "blog-post", listSubpages: RESERVED_SLUGS },
+  blog: { front: "blog-home", list: "blog", detail: "blog-post", listSubpages: RESERVED_SLUGS },
 }
 
 export function pageTypeOf(pathname: string): PageType {
   const [section = "", sub] = pathname.split("/").filter(Boolean)
   const mixed = Object.hasOwn(MIXED_SECTIONS, section) ? MIXED_SECTIONS[section] : null
-  if (mixed) return !sub || mixed.listSubpages.includes(sub) ? mixed.list : mixed.detail
+  if (mixed && !sub) return mixed.front ?? mixed.list
+  if (mixed) return mixed.listSubpages.includes(sub) ? mixed.list : mixed.detail
   if (Object.hasOwn(LIST_PAGES, section)) return LIST_PAGES[section]
   return sub && Object.hasOwn(DETAIL_PAGES, section) ? DETAIL_PAGES[section] : "other"
 }
