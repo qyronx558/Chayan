@@ -3,9 +3,8 @@ import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { tagSlug } from "./brand"
 import { pageCount, STORIES_PER_PAGE } from "./paging"
-
-/** What every reader may see. */
-export const LIVE_STORY = { published: true, moderation: "APPROVED" } as const satisfies Prisma.BlogPostWhereInput
+import { inTopic, loadTopics, type MenuTopic } from "./topics"
+import { LIVE_STORY } from "./live-story"
 
 const STORY_FIELDS = {
   id: true,
@@ -14,13 +13,10 @@ const STORY_FIELDS = {
   excerpt: true,
   image: true,
   createdAt: true,
-  category: { select: { name: true, slug: true } },
+  category: { select: { name: true, slug: true, parent: { select: { slug: true } } } },
 } as const satisfies Prisma.BlogPostSelect
 
-const TOPIC_FIELDS = { id: true, name: true, slug: true, description: true } as const satisfies Prisma.BlogCategorySelect
-
 export type Story = Prisma.BlogPostGetPayload<{ select: typeof STORY_FIELDS }>
-export type Topic = Prisma.BlogCategoryGetPayload<{ select: typeof TOPIC_FIELDS }>
 
 export interface StoryPage {
   stories: Story[]
@@ -30,30 +26,13 @@ export interface StoryPage {
 
 const NEWEST_FIRST: Prisma.BlogPostOrderByWithRelationInput[] = [{ createdAt: "desc" }, { id: "desc" }]
 
-/** Topics that have something to read, for the menus. */
-export const loadTopics = cache((): Promise<Topic[]> =>
-  prisma.blogCategory.findMany({ where: { posts: { some: LIVE_STORY } }, select: TOPIC_FIELDS, orderBy: { name: "asc" } })
-)
-
-export const loadTopic = cache((slug: string): Promise<Topic | null> => prisma.blogCategory.findUnique({ where: { slug }, select: TOPIC_FIELDS }))
-
-/** Menus are on every page, so a failed lookup leaves them short instead of breaking the page. */
-export async function loadMenuTopics(): Promise<Topic[]> {
-  try {
-    return await loadTopics()
-  } catch (error) {
-    console.error("[quickx] could not load the topics for the menu:", error)
-    return []
-  }
-}
-
 export async function loadStoryPage(page: number, filter: Prisma.BlogPostWhereInput = {}): Promise<StoryPage> {
   const where = { ...filter, ...LIVE_STORY }
   const [stories, total] = await Promise.all([
     prisma.blogPost.findMany({ where, select: STORY_FIELDS, orderBy: NEWEST_FIRST, take: STORIES_PER_PAGE, skip: (page - 1) * STORIES_PER_PAGE }),
     prisma.blogPost.count({ where }),
   ])
-  return { stories: stories, total, pages: pageCount(total) }
+  return { stories, total, pages: pageCount(total) }
 }
 
 export function searchStories(query: string): Promise<StoryPage> {
@@ -86,7 +65,7 @@ export interface FrontPage {
   lead: Story | null
   latest: Story[]
   mostRead: Story[]
-  sections: { topic: Topic; stories: Story[] }[]
+  sections: { topic: MenuTopic; stories: Story[] }[]
 }
 
 const LATEST_ON_FRONT = 5
@@ -117,30 +96,29 @@ async function loadFrontPage(): Promise<FrontPage> {
   const sections = await Promise.all(
     topics.map(async (topic) => ({
       topic,
-      stories: await prisma.blogPost.findMany({
-        where: { ...LIVE_STORY, categoryId: topic.id, id: { notIn: shown } },
-        select: STORY_FIELDS,
-        orderBy: NEWEST_FIRST,
-        take: STORIES_PER_SECTION,
-      }),
+      stories: await newestIn(inTopic(topic.id), shown, STORIES_PER_SECTION),
     }))
   )
   const [lead = null, ...latest] = newest
-  return { lead, latest, mostRead: mostRead, sections: sections.filter(({ stories }) => stories.length > 0) }
+  return { lead, latest, mostRead, sections: sections.filter(({ stories }) => stories.length > 0) }
 }
 
-export const loadArticle = cache((slug: string) => prisma.blogPost.findUnique({ where: { slug, ...LIVE_STORY }, include: { category: true } }))
+export const loadArticle = cache((slug: string) => prisma.blogPost.findUnique({ where: { slug, ...LIVE_STORY }, include: { category: { include: { parent: true } } } }))
 
 export type Article = NonNullable<Awaited<ReturnType<typeof loadArticle>>>
 
 const RELATED_COUNT = 3
 
-/** Newest stories of the same topic, for the end of an article. */
-export async function loadReadNext(article: Article): Promise<Story[]> {
-  return prisma.blogPost.findMany({
-    where: { ...LIVE_STORY, id: { not: article.id }, ...(article.categoryId ? { categoryId: article.categoryId } : {}) },
-    select: STORY_FIELDS,
-    orderBy: NEWEST_FIRST,
-    take: RELATED_COUNT,
-  })
+function newestIn(category: Prisma.BlogCategoryWhereInput, hiddenIds: string[], take: number): Promise<Story[]> {
+  return prisma.blogPost.findMany({ where: { ...LIVE_STORY, category, id: { notIn: hiddenIds } }, select: STORY_FIELDS, orderBy: NEWEST_FIRST, take })
+}
+
+/** For the end of an article: its own subtopic first, then the rest of the topic above it. */
+export async function loadReadNext({ id, category }: Article): Promise<Story[]> {
+  if (!category) return []
+  const closest = await newestIn({ id: category.id }, [id], RELATED_COUNT)
+  const missing = RELATED_COUNT - closest.length
+  if (!missing || !category.parentId) return closest
+  const wider = await newestIn(inTopic(category.parentId), [id, ...closest.map((story) => story.id)], missing)
+  return [...closest, ...wider]
 }

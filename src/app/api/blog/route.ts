@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
     if (isOwnerScope && published === "false") where.published = false
 
     if (category) {
-      where.category = { slug: category }
+      where.category = { OR: [{ slug: category }, { parent: { slug: category } }] }
     }
 
     if (tag) {

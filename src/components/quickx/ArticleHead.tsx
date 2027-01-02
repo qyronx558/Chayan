@@ -1,10 +1,11 @@
 import Image from "next/image"
 import { getReadingTimeMinutes } from "@/lib/blog-prose"
 import { cleanTitle } from "@/lib/card-helpers"
-import { articleUrl, topicUrl } from "@/lib/quickx/brand"
+import { articleUrl } from "@/lib/quickx/brand"
 import { bylineOf } from "@/lib/quickx/byline"
 import type { Article } from "@/lib/quickx/stories"
 import { absoluteUrl, formatDate } from "@/lib/utils"
+import { topicTrail } from "@/lib/quickx/topics"
 import { Crumbs } from "./Crumbs"
 import { PrintButton } from "./PrintButton"
 import { SaveButton } from "./SaveButton"
@@ -47,7 +48,7 @@ export function ArticleHead({ article }: { article: Article }) {
   const { slug, excerpt, image, category } = article
   const title = cleanTitle(article.title)
   const self = { label: title, href: articleUrl(slug) }
-  const trail = category ? [{ label: category.name, href: topicUrl(category.slug) }, self] : [self]
+  const trail = [...topicTrail(category), self]
   return (
     <header className="qx-article-head">
       <Crumbs trail={trail} />

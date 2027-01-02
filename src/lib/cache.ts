@@ -90,7 +90,7 @@ export const DETAIL_ROUTE: Partial<Record<ContentKind, string>> = {
 
 /** Lists split over several addresses. The pattern refreshes all of them. */
 const PAGED_LISTS: Partial<Record<ContentKind, string[]>> = {
-  blog: ["/(quickx)/blog/latest/[[...page]]", "/(quickx)/blog/topic/[categorySlug]/[[...page]]"],
+  blog: ["/(quickx)/blog/latest/[[...page]]", "/(quickx)/blog/topic/[...path]"],
 }
 
 const DETAIL_SUBPAGES: Partial<Record<ContentKind, string[]>> = {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { articleUrl, blogUrl, latestUrl, quickxLinkProps, readTagSlug, tagSlug, tagUrl, topicUrl } from "@/lib/quickx/brand"
-import { pageCount, parsePageSegments, STORIES_PER_PAGE } from "@/lib/quickx/paging"
-import { blogPostSchema } from "@/lib/validations"
+import { pageCount, parsePageSegments, parseTopicPath, STORIES_PER_PAGE } from "@/lib/quickx/paging"
+import { blogPostSchema, blogTopicSchema } from "@/lib/validations"
 
 describe("addresses", () => {
   it("leaves the page number out of the first page", () => {
-    expect(topicUrl("ai")).toBe("/blog/topic/ai")
-    expect(topicUrl("ai", 2)).toBe("/blog/topic/ai/page/2")
+    expect(topicUrl({ slug: "ai" })).toBe("/blog/topic/ai")
+    expect(topicUrl({ slug: "ai" }, 2)).toBe("/blog/topic/ai/page/2")
+    expect(topicUrl({ slug: "tools", parent: { slug: "ai" } }, 2)).toBe("/blog/topic/ai/tools/page/2")
     expect(latestUrl(1)).toBe("/blog/latest")
     expect(articleUrl("repo-rate")).toBe("/blog/repo-rate")
   })
@@ -43,6 +44,15 @@ describe("paging", () => {
     [["page", "2", "3"], null],
   ])("%j is page %s", (segments, page) => expect(parsePageSegments(segments)).toBe(page))
 
+  it.each([
+    [["ai"], { slugs: ["ai"], page: 1 }],
+    [["ai", "page", "2"], { slugs: ["ai"], page: 2 }],
+    [["ai", "tools", "page", "3"], { slugs: ["ai", "tools"], page: 3 }],
+    [["ai", "page", "1"], null],
+    [["page", "2"], null],
+    [["ai", "tools", "more"], null],
+  ])("reads the topics and page of %j", (segments, path) => expect(parseTopicPath(segments)).toEqual(path))
+
   it("counts pages, with one for an empty list", () => {
     expect([0, 1, STORIES_PER_PAGE, STORIES_PER_PAGE + 1].map(pageCount)).toEqual([1, 1, 1, 2])
   })
@@ -51,4 +61,8 @@ describe("paging", () => {
 it("does not let an article take the address of a page", () => {
   expect(blogPostSchema.safeParse({ title: "Latest", slug: "latest" }).success).toBe(false)
   expect(blogPostSchema.safeParse({ title: "Latest", slug: "latest-news" }).success).toBe(true)
+})
+
+it.each(["page", "AI", "how ai works", "a--b", "a/b", ""])("does not accept %j as a topic's address", (slug) => {
+  expect(blogTopicSchema.safeParse({ name: "Topic", slug }).success).toBe(false)
 })

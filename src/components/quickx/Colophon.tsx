@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { siteConfig } from "@/lib/constants"
 import { blogUrl, latestUrl, QUICKX, topicUrl } from "@/lib/quickx/brand"
-import type { Topic } from "@/lib/quickx/stories"
+import type { MenuTopic } from "@/lib/quickx/topics"
 import { Logo } from "./Logo"
 
 const ABOUT_LINKS = [
@@ -42,8 +42,8 @@ function LinkColumn({ title, links }: { title: string; links: FooterLink[] }) {
   )
 }
 
-export function Colophon({ topics }: { topics: Topic[] }) {
-  const topicLinks = [{ label: "Latest", href: latestUrl() }, ...topics.map(({ name, slug }) => ({ label: name, href: topicUrl(slug) }))]
+export function Colophon({ topics }: { topics: MenuTopic[] }) {
+  const topicLinks = [{ label: "Latest", href: latestUrl() }, ...topics.map((topic) => ({ label: topic.name, href: topicUrl(topic) }))]
   return (
     <footer className="qx-colophon">
       <div className="qx-container">

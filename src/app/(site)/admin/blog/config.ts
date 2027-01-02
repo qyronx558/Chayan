@@ -14,7 +14,7 @@ export interface BlogRow {
   image: string | null;
   tags: string | null;
   categoryId: string | null;
-  category: { id: string; name: string; slug: string; color: string | null } | null;
+  category: { id: string; name: string; slug: string; color: string | null; parent: { name: string } | null } | null;
   published: boolean;
   views: number;
   createdAt: string;
@@ -37,9 +37,9 @@ export const blogConfig: ListModuleConfig<BlogRow> = {
   auditEntity: "Blog",
   publicHref: (row) => `/blog/${row.slug}`,
   filters: [
-    { key: "category", label: "Category", endpoint: "/api/blog-categories", param: "category", valueKey: "slug", lookupKey: "categories" },
+    { key: "category", label: "Category", endpoint: "/api/blog-categories?names=path", param: "category", valueKey: "slug", lookupKey: "categories" },
   ],
-  lookups: [{ key: "categories", endpoint: "/api/blog-categories" }],
+  lookups: [{ key: "categories", endpoint: "/api/blog-categories?names=path" }],
   searchPlaceholder: "Search posts by title, excerpt, tags…",
   metaLine: (row) => {
     const parts = [row.category?.name ?? "Uncategorized", row.author || "ChayanJobs", formatViews(row.views)];

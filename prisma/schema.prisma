@@ -1181,14 +1181,20 @@ model BlogPost {
 }
 
 model BlogCategory {
-  id          String     @id @default(cuid())
-  name        String     @unique
-  slug        String     @unique
+  id          String         @id @default(cuid())
+  name        String         @unique
+  slug        String         @unique
   description String?
   icon        String?
   color       String?
-  createdAt   DateTime   @default(now())
+  /// Null for a main topic. Only main topics can have subtopics.
+  parentId    String?
+  createdAt   DateTime       @default(now())
   posts       BlogPost[]
+  parent      BlogCategory?  @relation("Subtopics", fields: [parentId], references: [id], onDelete: Restrict)
+  children    BlogCategory[] @relation("Subtopics")
+
+  @@index([parentId])
 }
 
 model JobView {

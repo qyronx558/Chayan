@@ -103,12 +103,12 @@ function recordOperations({ area, label, schema, create, update, remove, idParam
   ]
 }
 
-const TAXONOMY: Shape = { data: fields("id", "name", "slug", "description", "type", "districtCount", "jobCount", "_count") }
+const TAXONOMY: Shape = { data: fields("id", "name", "slug", "description", "type", "districtCount", "jobCount", "parentId", "path", "_count") }
 
 const listOperations: Operation[] = [
   defineOperation({ name: "categories.list", kind: "read", description: "All post categories with their ids.", input: noInput, output: TAXONOMY, run: () => callRoute(categories.GET) }),
   defineOperation({ name: "departments.list", kind: "read", description: "All departments with their ids.", input: noInput, output: TAXONOMY, run: () => callRoute(departments.GET) }),
-  defineOperation({ name: "blog.categories", kind: "read", description: "All blog categories with their ids.", input: noInput, output: TAXONOMY, run: () => callRoute(blogCategories.GET) }),
+  defineOperation({ name: "blog.categories", kind: "read", description: "All blog topics and subtopics with their ids. A subtopic names its parent. Give a post the id of a subtopic when one fits.", input: noInput, output: TAXONOMY, run: () => callRoute(blogCategories.GET) }),
   defineOperation({ name: "states.list", kind: "read", description: "All states with their ids and job counts.", input: noInput, output: TAXONOMY, run: () => callRoute(states.GET, { query: { all: 1 } }) }),
   defineOperation({
     name: "featured.list",

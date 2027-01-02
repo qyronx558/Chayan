@@ -1,5 +1,6 @@
 import { articleUrl, blogUrl, latestUrl, topicUrl } from "@/lib/quickx/brand"
-import { LIVE_STORY, loadMenuTopics } from "@/lib/quickx/stories"
+import { LIVE_STORY } from "@/lib/quickx/live-story"
+import { loadMenuTopics } from "@/lib/quickx/topics"
 import { prisma } from "@/lib/prisma"
 import { DOCS_UPDATED, allDocs } from "@/components/docs/registry"
 import { districtPagePath, statePagePath } from "@/lib/locations"
@@ -154,8 +155,8 @@ export default async function sitemap() {
     priority: 0.7,
   }))
 
-  const topicPages = (await loadMenuTopics()).map((topic) => ({
-    url: `${baseUrl}${topicUrl(topic.slug)}`,
+  const topicPages = (await loadMenuTopics()).flatMap((topic) => [topic, ...topic.subtopics]).map((topic) => ({
+    url: `${baseUrl}${topicUrl(topic)}`,
     changeFrequency: "daily" as const,
     priority: 0.6,
   }))

@@ -1,10 +1,12 @@
 import Link from "next/link"
 import { topicUrl } from "@/lib/quickx/brand"
-import type { Story, Topic } from "@/lib/quickx/stories"
+import type { Story } from "@/lib/quickx/stories"
+import type { MenuTopic } from "@/lib/quickx/topics"
 import { StoryItem } from "./StoryItem"
+import { SubtopicLinks } from "./SubtopicLinks"
 
 interface TopicSectionProps {
-  topic: Topic
+  topic: MenuTopic
   stories: Story[]
   /** One large story beside a list of headlines. Otherwise all stories are the same size. */
   hasFeature: boolean
@@ -43,10 +45,11 @@ export function TopicSection({ topic, stories, hasFeature }: TopicSectionProps) 
     <section className="qx-section qx-opens">
       <div className="qx-section-head">
         <h2>{topic.name}</h2>
-        <Link prefetch={false} href={topicUrl(topic.slug)}>
+        <Link prefetch={false} href={topicUrl(topic)}>
           All {topic.name}
         </Link>
       </div>
+      <SubtopicLinks subtopics={topic.subtopics} />
       <Layout stories={stories} />
     </section>
   )

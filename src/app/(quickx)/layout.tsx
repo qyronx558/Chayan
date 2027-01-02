@@ -13,7 +13,7 @@ import { isProduction } from "@/lib/app-env"
 import { siteConfig } from "@/lib/constants"
 import { QUICKX } from "@/lib/quickx/brand"
 import { shareImages } from "@/lib/quickx/metadata"
-import { loadMenuTopics } from "@/lib/quickx/stories"
+import { loadMenuTopics } from "@/lib/quickx/topics"
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-bricolage", display: "swap" })
 const sourceSerif = Source_Serif_4({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-source-serif", display: "swap" })
