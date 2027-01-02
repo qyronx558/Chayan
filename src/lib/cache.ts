@@ -88,6 +88,11 @@ export const DETAIL_ROUTE: Partial<Record<ContentKind, string>> = {
   exam: "/exams",
 }
 
+/** Lists split over several addresses. The pattern refreshes all of them. */
+const PAGED_LISTS: Partial<Record<ContentKind, string[]>> = {
+  blog: ["/(quickx)/blog/latest/[[...page]]", "/(quickx)/blog/topic/[categorySlug]/[[...page]]"],
+}
+
 const DETAIL_SUBPAGES: Partial<Record<ContentKind, string[]>> = {
   job: ["/start"],
   "private-job": ["/apply"],
@@ -104,9 +109,10 @@ function reportFailure(action: string, error: unknown) {
   if (!isOutsideNext) console.error(`[cache] ${action} failed:`, error)
 }
 
-function safeRevalidatePath(path: string) {
+function safeRevalidatePath(path: string, type?: "page") {
   try {
-    revalidatePath(path)
+    if (type) revalidatePath(path, type)
+    else revalidatePath(path)
   } catch (error) { reportFailure("revalidatePath", error) }
 }
 
@@ -145,6 +151,7 @@ export function revalidatePublicContent(kind: ContentKind, slug?: string | null,
   if (scope.companySlug) paths.add(`/companies/${scope.companySlug}`)
   if (kind !== "featured") for (const sitemap of SITEMAPS) paths.add(sitemap)
   for (const path of paths) safeRevalidatePath(path)
+  for (const pattern of PAGED_LISTS[kind] ?? []) safeRevalidatePath(pattern, "page")
   if (kind === "job") safeRevalidateTag(CACHE_TAGS.govCounts)
   if (kind === "private-job") safeRevalidateTag(CACHE_TAGS.privateFilters)
   if (kind !== "featured") {

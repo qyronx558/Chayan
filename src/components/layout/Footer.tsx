@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { blogUrl, QUICKX, quickxLinkProps } from "@/lib/quickx/brand"
 import { Mail } from "lucide-react"
 import { Newsletter } from "@/components/layout/Newsletter"
 import { BackToTop } from "@/components/layout/BackToTop"
@@ -64,7 +65,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   links: [
    { label: "About us", href: "/about" },
    { label: "Contact us", href: "/contact" },
-   { label: "Guides", href: "/blog" },
+   { label: QUICKX.menuLabel, href: blogUrl() },
    { label: "Help centre", href: "/docs" },
    { label: "Careers", href: "/careers" },
    { label: "For employers", href: "/employer" },
@@ -127,7 +128,7 @@ export function Footer({ className }: { className?: string }) {
        <ul className="mt-4 space-y-3">
         {col.links.map((link) => (
          <li key={link.href}>
-          <Link href={link.href} className="text-[0.875rem] text-white/65 transition-colors hover:text-white">
+          <Link href={link.href} {...quickxLinkProps(link.href)} className="text-[0.875rem] text-white/65 transition-colors hover:text-white">
            {link.label}
           </Link>
          </li>

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { blogUrl, QUICKX, quickxLinkProps } from "@/lib/quickx/brand"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import {
@@ -54,7 +55,7 @@ const SECTIONS: { title: string; links: { title: string; href: string; icon: Rea
    { title: "Admissions", href: "/admissions", icon: GraduationCap },
    { title: "Exam calendar", href: "/exam-calendar", icon: CalendarDays },
    { title: "Notifications", href: "/notifications", icon: Bell },
-   { title: "Guides", href: "/blog", icon: Newspaper },
+   { title: QUICKX.menuLabel, href: blogUrl(), icon: Newspaper },
    { title: "Help centre", href: "/docs", icon: LifeBuoy },
   ],
  },
@@ -133,6 +134,7 @@ export function MobileNav() {
              <SheetClose asChild>
               <Link
                href={href}
+               {...quickxLinkProps(href)}
                aria-current={active ? "page" : undefined}
                className={cn(
                 ROW,

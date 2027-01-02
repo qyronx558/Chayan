@@ -2,13 +2,14 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { blogUrl, QUICKX, quickxLinkProps } from "@/lib/quickx/brand"
 import { Menu, X } from "lucide-react"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { LogoSmall } from "@/components/layout/LogoSmall"
 
 const NAV_LINKS = [
  { label: "Jobs", href: "/jobs" },
- { label: "Blog", href: "/blog" },
+ { label: QUICKX.menuLabel, href: blogUrl() },
  { label: "Careers", href: "/careers" },
  { label: "About", href: "/about" },
 ]
@@ -24,7 +25,7 @@ export function ContactHeader() {
      {NAV_LINKS.map((link) => (
       <Link
        key={link.href}
-       href={link.href}
+       href={link.href} {...quickxLinkProps(link.href)}
        className="rounded-md px-3 py-2 text-[14px] font-medium text-[var(--cp-muted)] transition-colors hover:text-[var(--cp-ink)]"
       >
        {link.label}
@@ -66,7 +67,7 @@ export function ContactHeader() {
       {NAV_LINKS.map((link) => (
        <Link
         key={link.href}
-        href={link.href}
+        href={link.href} {...quickxLinkProps(link.href)}
         onClick={() => setOpen(false)}
         className="rounded-md py-2.5 text-[15px] font-medium text-[var(--cp-muted)] hover:text-[var(--cp-ink)]"
        >

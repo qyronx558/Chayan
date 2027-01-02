@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import { quickxLinkProps } from "@/lib/quickx/brand"
 import { cn } from "@/lib/utils"
 import { useDataVersion, withDataVersion } from "@/components/providers/DataVersion"
 import { daysLeft } from "@/components/home/HomeJobRow"
@@ -55,7 +56,7 @@ export function SectionHeader({
         {subtitle && <p className="mt-1 text-muted-foreground">{subtitle}</p>}
       </div>
       {href && (
-        <Link href={href} className="cj-link group">
+        <Link href={href} {...quickxLinkProps(href)} className="cj-link group">
           {linkLabel}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>

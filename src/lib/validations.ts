@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { RESERVED_SLUGS } from "@/lib/quickx/brand"
 
 // Radix Select cannot use "" as an item value, so admin forms historically
 // used " " / "none" / "__none" / "__draft" sentinels for "None"/"Draft".
@@ -299,7 +300,7 @@ export type BookmarkInput = z.infer<typeof bookmarkSchema>
 export type ApplicationInput = z.infer<typeof applicationSchema>
 export const blogPostSchema = z.object({
   title: z.string().min(1, "Title is required"),
-  slug: z.string().min(1, "Slug is required"),
+  slug: z.string().min(1, "Slug is required").refine((slug) => !RESERVED_SLUGS.includes(slug), "This slug is used by a page of the site. Please choose another"),
   excerpt: z.string().nullable().optional(),
   content: z.string().nullable().optional(),
   author: z.string().nullable().optional(),

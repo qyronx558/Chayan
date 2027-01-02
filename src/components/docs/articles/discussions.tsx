@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { quickxLinkProps } from "@/lib/quickx/brand"
 import { Callout, DocSection, InfoTable, Kbd } from "../DocPrimitives"
 import type { DocMeta } from "../types"
 
@@ -69,9 +70,9 @@ export default function Body() {
         </Callout>
       </DocSection>
 
-      <DocSection id="blog" title="The blog">
+      <DocSection id="blog" title="The QuickX blog">
         <p>
-          The <Link href="/blog">Blog</Link> has preparation strategies, exam explainers and career guides. Browse by topic or tag.
+          <Link href="/blog" {...quickxLinkProps("/blog")}>QuickX</Link> is our blog. It has preparation strategies, exam explainers and career guides, and opens in a new tab.
           Articles have a table of contents and a reading progress bar, and you can share them on WhatsApp. Subscribe to new
           posts with the <Link href="/rss">RSS feed</Link>.
         </p>

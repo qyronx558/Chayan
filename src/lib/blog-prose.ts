@@ -65,13 +65,14 @@ export const addHeadingIds = (html: string): string => {
   })
 }
 
-export const extractTakeaways = (excerpt: string | null | undefined, html: string | null | undefined, max = 3): string[] => {
-  if (!html) return excerpt ? [excerpt] : []
-  const text = stripHtmlToText(html)
-  const sentences = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 40 && s.length < 220)
-  if (sentences.length === 0) return excerpt ? [excerpt] : []
-  return sentences.slice(0, max)
+export interface ArticleHeading {
+  id: string
+  text: string
 }
+
+/** The main sections of an article whose headings already have ids. */
+export const extractSections = (html: string): ArticleHeading[] =>
+  Array.from(html.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/h2>/gi), ([heading, id]) => ({ id, text: stripHtmlToText(heading) })).filter(({ text }) => text)
 
 export interface FaqItem {
   q: string

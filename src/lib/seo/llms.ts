@@ -67,7 +67,7 @@ export async function buildLlmsTxt(full = false): Promise<string> {
       prisma.result.findMany({ where: { moderation: "APPROVED" }, orderBy: { createdAt: "desc" }, take, select: { slug: true, title: true, resultDate: true, department: { select: { name: true } } } }),
       prisma.admitCard.findMany({ where: { moderation: "APPROVED" }, orderBy: { createdAt: "desc" }, take, select: { slug: true, title: true, examDate: true, department: { select: { name: true } } } }),
       prisma.answerKey.findMany({ where: { moderation: "APPROVED" }, orderBy: { createdAt: "desc" }, take: Math.round(take / 2), select: { slug: true, title: true, department: { select: { name: true } } } }),
-      prisma.blogPost.findMany({ where: { published: true }, orderBy: { views: "desc" }, take: Math.round(take / 2), select: { slug: true, title: true, excerpt: true } }),
+      prisma.blogPost.findMany({ where: { published: true, moderation: "APPROVED" }, orderBy: { views: "desc" }, take: Math.round(take / 2), select: { slug: true, title: true, excerpt: true } }),
     ])
 
     const block = (title: string, items: (string | null)[]) => {

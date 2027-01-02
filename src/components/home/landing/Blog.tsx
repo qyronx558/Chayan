@@ -1,6 +1,7 @@
 "use client"
 
 import { BlogCard, BlogCardSkeleton, type BlogCardPost } from "@/components/blog/BlogCard"
+import { blogUrl, QUICKX } from "@/lib/quickx/brand"
 import { filterValidItems } from "@/lib/card-helpers"
 import { SectionHeader, useFeed } from "./shared"
 
@@ -27,7 +28,7 @@ export function Blog() {
   return (
     <section className="cj-section pt-0 sm:pt-0">
       <div className="cj-container">
-        <SectionHeader title="Guides and tips" subtitle="Help with forms, preparation and exam days." href="/blog" linkLabel="All articles" />
+        <SectionHeader title={`Guides from ${QUICKX.name}`} subtitle="Help with forms, preparation and exam days." href={blogUrl()} linkLabel="All articles" />
         <ul className="grid gap-5 md:grid-cols-3">
           {list === null
             ? Array.from({ length: 3 }).map((_, i) => (

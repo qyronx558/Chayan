@@ -5,10 +5,9 @@ const MODELS = ["job", "result", "admitCard", "answerKey", "privateJob", "blogPo
 const { prismaMock } = vi.hoisted(() => ({ prismaMock: {} as Record<string, { findMany: ReturnType<typeof vi.fn> }> }))
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
-vi.mock("@/components/home/landing/shared", () => ({ SectionHeader: () => null }))
 
 import { GET } from "@/app/api/search/route"
-import { RelatedJobs } from "@/components/blog/RelatedJobs"
+import { RelatedJobs } from "@/components/quickx/RelatedJobs"
 
 beforeEach(() => {
   for (const model of MODELS) prismaMock[model] = { findMany: vi.fn().mockResolvedValue([]) }
