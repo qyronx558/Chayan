@@ -1,5 +1,6 @@
 import { AdSlot } from "@/components/ads/AdSlot"
 import { splitArticleForAd } from "@/lib/ads/inline"
+import { TermPreview } from "./TermPreview"
 
 const TEXT_STYLE = "qx-prose rich-content"
 
@@ -7,7 +8,7 @@ const TEXT_STYLE = "qx-prose rich-content"
 export function ArticleBody({ html }: { html: string }) {
   const [start, rest] = splitArticleForAd(html)
   return (
-    <div data-article-body>
+    <TermPreview>
       <div className={TEXT_STYLE} dangerouslySetInnerHTML={{ __html: start }} />
       {rest && (
         <>
@@ -15,6 +16,6 @@ export function ArticleBody({ html }: { html: string }) {
           <div className={TEXT_STYLE} dangerouslySetInnerHTML={{ __html: rest }} />
         </>
       )}
-    </div>
+    </TermPreview>
   )
 }

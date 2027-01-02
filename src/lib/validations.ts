@@ -126,6 +126,16 @@ export const blogTopicSchema = z.object({
 
 export type BlogTopicInput = z.infer<typeof blogTopicSchema>
 
+export const blogTermSchema = z.object({
+  term: z.string().trim().min(2, "Write at least 2 letters").max(60),
+  aliases: z.array(z.string().trim().min(2, "Write at least 2 letters for each spelling").max(60)).max(10).default([]),
+  meaning: z.string().trim().min(1, "Write a short meaning").max(200),
+  articleSlug: z.string().trim().nullable().optional(),
+  topicId: optionalId,
+})
+
+export type BlogTermInput = z.infer<typeof blogTermSchema>
+
 export const departmentSchema = z.object({
   name: z.string().min(1, "Name is required"),
   slug: z.string().min(1, "Slug is required"),
