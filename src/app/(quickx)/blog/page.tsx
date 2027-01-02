@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { AdSlot } from "@/components/ads/AdSlot"
+import { NoAds } from "@/components/ads/NoAds"
 import { StoryItem } from "@/components/quickx/StoryItem"
 import { SubscribeForm } from "@/components/quickx/SubscribeForm"
 import { TopicSection } from "@/components/quickx/TopicSection"
@@ -61,6 +62,15 @@ function MostRead({ stories }: { stories: Story[] }) {
   )
 }
 
+function NothingYet() {
+  return (
+    <p>
+      <NoAds />
+      The first stories are on their way. Please check back soon.
+    </p>
+  )
+}
+
 export default async function FrontPage() {
   const { lead, latest, mostRead, sections } = await loadFrontPageSafely()
   return (
@@ -70,14 +80,14 @@ export default async function FrontPage() {
         {QUICKX.name}: {QUICKX.tagline}
       </h1>
       <div className="qx-front">
-        {lead ? <StoryItem story={lead} layout="lead" headingLevel="h2" /> : <p>The first stories are on their way. Please check back soon.</p>}
+        {lead ? <StoryItem story={lead} layout="lead" headingLevel="h2" /> : <NothingYet />}
         {latest.length > 0 && <LatestList stories={latest} />}
       </div>
       {sections.slice(0, SECTIONS_BEFORE_MOST_READ).map(({ topic, stories }, index) => (
         <TopicSection key={topic.id} topic={topic} stories={stories} hasFeature={index % 2 === 0} />
       ))}
       <MostRead stories={mostRead} />
-      <AdSlot position="rows" className="mt-10" />
+      {sections.length > SECTIONS_BEFORE_MOST_READ && <AdSlot position="sections" className="mt-10" />}
       {sections.slice(SECTIONS_BEFORE_MOST_READ).map(({ topic, stories }, index) => (
         <TopicSection key={topic.id} topic={topic} stories={stories} hasFeature={index % 2 === 0} />
       ))}

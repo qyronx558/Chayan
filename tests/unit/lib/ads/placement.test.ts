@@ -12,6 +12,7 @@ describe("canShowAds", () => {
     "/admin/jobs",
     "/profile",
     "/applications/x",
+    "/blog/search",
     "/bookmarks",
     "/employer/studio",
     "/browse",

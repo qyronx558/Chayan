@@ -2,6 +2,7 @@ const BLOCKED_PREFIXES = [
   "/admin",
   "/api",
   "/applications",
+  "/blog/search",
   "/bookmarks",
   "/browse",
   "/connect",
