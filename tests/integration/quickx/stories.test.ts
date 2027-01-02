@@ -9,7 +9,7 @@ const { prismaMock } = vi.hoisted(() => ({
 }))
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
 
-import { loadArticle, loadFrontPageSafely, loadMenuTopics, loadStoryPage, loadTaggedStories, searchStories } from "@/lib/quickx/stories"
+import { loadArticle, loadFrontPageSafely, loadReadNext, loadStoryPage, loadTaggedStories, searchStories, type Article } from "@/lib/quickx/stories"
 
 const LIVE = { published: true, moderation: "APPROVED" }
 const story = (id: string) => ({ id, title: `Story ${id}` })
@@ -55,18 +55,19 @@ it("has no page for a tag that no story carries", async () => {
 })
 
 it("does not repeat the newest stories in their topic's section", async () => {
-  prismaMock.blogCategory.findMany.mockResolvedValue([{ id: "c1", name: "AI", slug: "ai" }])
-  prismaMock.blogPost.findMany.mockImplementation(({ where }) => Promise.resolve(where.categoryId ? [story("c")] : [story("a"), story("b")]))
+  prismaMock.blogCategory.findMany.mockResolvedValue([{ id: "c1", name: "AI", slug: "ai", _count: { posts: 3 }, children: [] }])
+  prismaMock.blogPost.findMany.mockImplementation(({ where }) => Promise.resolve(where.category ? [story("c")] : [story("a"), story("b")]))
   const { lead, latest, sections } = await loadFrontPageSafely()
   expect(lead).toEqual(story("a"))
   expect(latest).toEqual([story("b")])
   expect(sections).toHaveLength(1)
-  const sectionQuery = prismaMock.blogPost.findMany.mock.calls.find(([query]) => query.where.categoryId)
+  const sectionQuery = prismaMock.blogPost.findMany.mock.calls.find(([query]) => query.where.category)
   expect(sectionQuery?.[0].where.id).toEqual({ notIn: ["a", "b"] })
 })
 
-it("keeps a page standing when the menu cannot be loaded", async () => {
-  vi.spyOn(console, "error").mockImplementation(() => {})
-  prismaMock.blogCategory.findMany.mockRejectedValue(new Error("down"))
-  expect(await loadMenuTopics()).toEqual([])
+it("fills up the end of an article from the topic above its subtopic", async () => {
+  prismaMock.blogPost.findMany.mockResolvedValueOnce([story("near")]).mockResolvedValueOnce([story("wide")])
+  const article = { id: "self", category: { id: "tools", parentId: "ai" } } as Article
+  expect(await loadReadNext(article)).toEqual([story("near"), story("wide")])
+  expect(prismaMock.blogPost.findMany.mock.calls[1][0]).toMatchObject({ take: 2, where: { ...LIVE, id: { notIn: ["self", "near"] } } })
 })

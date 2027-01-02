@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { articleUrl, blogUrl, QUICKX } from "@/lib/quickx/brand"
-import { LIVE_STORY } from "@/lib/quickx/stories"
+import { LIVE_STORY } from "@/lib/quickx/live-story"
 
 export const revalidate = 86400
 

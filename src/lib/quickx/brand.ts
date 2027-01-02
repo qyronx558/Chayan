@@ -52,8 +52,15 @@ function pageSuffix(page: number): string {
   return page > 1 ? `/page/${page}` : ""
 }
 
-export function topicUrl(slug: string, page = 1): string {
-  return blogUrl(`/topic/${slug}${pageSuffix(page)}`)
+/** What a topic's address needs: its own slug, and that of the topic above it. */
+export interface TopicAddress {
+  slug: string
+  parent?: { slug: string } | null
+}
+
+export function topicUrl({ slug, parent }: TopicAddress, page = 1): string {
+  const path = parent ? `${parent.slug}/${slug}` : slug
+  return blogUrl(`/topic/${path}${pageSuffix(page)}`)
 }
 
 export function latestUrl(page = 1): string {

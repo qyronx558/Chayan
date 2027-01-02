@@ -71,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Admissions", href: "/admin/admissions", icon: GraduationCap, minRole: "ADMIN" },
       { label: "Syllabus", href: "/admin/syllabus", icon: BookOpen, minRole: "ADMIN" },
       { label: "Blog posts", href: "/admin/blog", icon: Newspaper, minRole: "ADMIN" },
+      { label: "Blog topics", href: "/admin/blog-topics", icon: FolderKanban, minRole: "SUPER_ADMIN" },
       { label: "Categories", href: "/admin/categories", icon: FolderKanban, minRole: "SUPER_ADMIN" },
       { label: "Departments", href: "/admin/departments", icon: Landmark, minRole: "SUPER_ADMIN" },
       { label: "Locations", href: "/admin/locations", icon: MapPin, minRole: "SUPER_ADMIN" },

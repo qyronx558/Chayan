@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { RESERVED_SLUGS } from "@/lib/quickx/brand"
+import { PAGE_WORD } from "@/lib/quickx/paging"
 
 // Radix Select cannot use "" as an item value, so admin forms historically
 // used " " / "none" / "__none" / "__draft" sentinels for "None"/"Draft".
@@ -109,6 +110,21 @@ export const categorySchema = z.object({
   slug: z.string().min(1, "Slug is required"),
   description: z.string().nullable().optional(),
 })
+
+const TOPIC_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+export const blogTopicSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(60),
+  slug: z
+    .string()
+    .regex(TOPIC_SLUG, "Use small letters, numbers and single hyphens")
+    .max(60)
+    .refine((slug) => slug !== PAGE_WORD, `"${PAGE_WORD}" is used for page numbers. Please choose another`),
+  description: z.string().trim().max(200).nullable().optional(),
+  parentId: optionalId,
+})
+
+export type BlogTopicInput = z.infer<typeof blogTopicSchema>
 
 export const departmentSchema = z.object({
   name: z.string().min(1, "Name is required"),

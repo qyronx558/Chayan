@@ -11,7 +11,7 @@ beforeEach(() => {
 })
 
 const SITEMAPS = ["/sitemap.xml", "/news-sitemap.xml"]
-const BLOG_LISTS = ["/(quickx)/blog/latest/[[...page]]", "/(quickx)/blog/topic/[categorySlug]/[[...page]]"]
+const BLOG_LISTS = ["/(quickx)/blog/latest/[[...page]]", "/(quickx)/blog/topic/[...path]"]
 const paths = () => revalidatePath.mock.calls.map((c) => c[0])
 const tags = () => revalidateTag.mock.calls.map((c) => c[0])
 
