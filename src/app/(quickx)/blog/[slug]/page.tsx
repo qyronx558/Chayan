@@ -5,6 +5,7 @@ import { DiscussionSection } from "@/components/discussion/DiscussionSection"
 import { ArticleBody } from "@/components/quickx/ArticleBody"
 import { ArticleHead } from "@/components/quickx/ArticleHead"
 import { Contents } from "@/components/quickx/Contents"
+import { Mentions } from "@/components/quickx/Mentions"
 import { ReadingProgress } from "@/components/quickx/ReadingProgress"
 import { ReadNext } from "@/components/quickx/ReadNext"
 import { RelatedJobs } from "@/components/quickx/RelatedJobs"
@@ -15,6 +16,7 @@ import { articleJsonLd, faqJsonLd } from "@/lib/quickx/article-json-ld"
 import { articleUrl, QUICKX } from "@/lib/quickx/brand"
 import { shareImages } from "@/lib/quickx/metadata"
 import { loadArticle, splitTags } from "@/lib/quickx/stories"
+import { linkArticleTerms } from "@/lib/quickx/terms"
 import { prepareArticleHtml } from "@/lib/rich-html"
 import { missingPage, withSeoOverrides } from "@/lib/seo/public"
 import { absoluteUrl, safeJsonLd } from "@/lib/utils"
@@ -68,7 +70,7 @@ export default async function ArticlePage({ params }: ArticleProps) {
   const article = await loadArticle(slug)
   if (!article) return missingPage(articleUrl(slug))
 
-  const html = prepareArticleHtml(article.content)
+  const html = await linkArticleTerms(prepareArticleHtml(article.content), slug)
   const sections = extractSections(html)
   const faq = extractFaq(article.content)
   const tags = splitTags(article.tags)
@@ -92,6 +94,7 @@ export default async function ArticlePage({ params }: ArticleProps) {
           )}
           <ArticleBody html={html} />
           <TagLinks tags={tags} />
+          <Mentions article={article} />
           <SeoFaq entityType="BLOG" entityId={article.id} jsonLd={faq.length === 0} className="mt-10 print:hidden" />
         </article>
         <aside aria-label="About this article" className="hidden lg:block print:hidden">

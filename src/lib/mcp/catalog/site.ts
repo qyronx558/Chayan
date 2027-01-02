@@ -1,6 +1,8 @@
 import { z } from "zod"
 import * as ads from "@/app/api/admin/ads/route"
 import * as blogCategories from "@/app/api/blog-categories/route"
+import * as blogTermById from "@/app/api/blog-terms/[id]/route"
+import * as blogTerms from "@/app/api/blog-terms/route"
 import * as categoryById from "@/app/api/categories/[id]/route"
 import * as categories from "@/app/api/categories/route"
 import * as departmentById from "@/app/api/departments/[id]/route"
@@ -16,7 +18,8 @@ import * as states from "@/app/api/states/route"
 import { OFF, type AdsSettings } from "@/lib/ads/settings"
 import { readAdsSettings } from "@/lib/ads/store"
 import { prisma } from "@/lib/prisma"
-import { categorySchema, departmentSchema, districtSchema, featuredItemSchema, notificationSchema, stateSchema } from "@/lib/validations"
+import { findTerm } from "@/lib/quickx/term-admin"
+import { blogTermSchema, categorySchema, departmentSchema, districtSchema, featuredItemSchema, notificationSchema, stateSchema } from "@/lib/validations"
 import {
   callRoute,
   CHANGE_RESULT,
@@ -50,6 +53,16 @@ interface SimpleRecord {
 
 const RECORDS: SimpleRecord[] = [
   { area: "categories", label: "category", schema: categorySchema, create: categories.POST, update: categoryById.PUT, remove: categoryById.DELETE, find: (id) => prisma.category.findUnique({ where: { id } }) },
+  {
+    area: "blog_terms",
+    label: "blog link",
+    schema: blogTermSchema,
+    create: blogTerms.POST,
+    update: blogTermById.PUT,
+    remove: blogTermById.DELETE,
+    createNote: " Every article then links its first mention of the term to the article or topic that explains it. Add one when a new article explains a term that other articles use.",
+    find: findTerm,
+  },
   { area: "departments", label: "department", schema: departmentSchema, create: departments.POST, update: departmentById.PUT, remove: departmentById.DELETE, find: (id) => prisma.department.findUnique({ where: { id } }) },
   { area: "states", label: "state", schema: stateSchema, create: states.POST, update: stateBySlug.PUT, remove: stateBySlug.DELETE, idParam: "slug", find: (id) => prisma.state.findUnique({ where: { id } }) },
   { area: "featured", label: "homepage slider item", schema: featuredItemSchema, create: featured.POST, update: featuredById.PUT, remove: featuredById.DELETE, find: (id) => prisma.featuredItem.findUnique({ where: { id } }) },
@@ -109,6 +122,14 @@ const listOperations: Operation[] = [
   defineOperation({ name: "categories.list", kind: "read", description: "All post categories with their ids.", input: noInput, output: TAXONOMY, run: () => callRoute(categories.GET) }),
   defineOperation({ name: "departments.list", kind: "read", description: "All departments with their ids.", input: noInput, output: TAXONOMY, run: () => callRoute(departments.GET) }),
   defineOperation({ name: "blog.categories", kind: "read", description: "All blog topics and subtopics with their ids. A subtopic names its parent. Give a post the id of a subtopic when one fits.", input: noInput, output: TAXONOMY, run: () => callRoute(blogCategories.GET) }),
+  defineOperation({
+    name: "blog_terms.list",
+    kind: "read",
+    description: "The terms that blog articles link, with their meaning and target.",
+    input: noInput,
+    output: { data: fields("id", "term", "aliases", "meaning", "articleSlug", "topicId") },
+    run: () => callRoute(blogTerms.GET),
+  }),
   defineOperation({ name: "states.list", kind: "read", description: "All states with their ids and job counts.", input: noInput, output: TAXONOMY, run: () => callRoute(states.GET, { query: { all: 1 } }) }),
   defineOperation({
     name: "featured.list",

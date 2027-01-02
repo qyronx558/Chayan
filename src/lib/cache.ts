@@ -122,6 +122,11 @@ function safeRevalidateTag(tag: string) {
   } catch (error) { reportFailure("revalidateTag", error) }
 }
 
+/** Every article, for a change that can show in any of them. */
+export function revalidateArticlePages() {
+  safeRevalidatePath("/(quickx)/blog/[slug]", "page")
+}
+
 export function revalidateTags(tags: string[]) {
   for (const tag of tags) safeRevalidateTag(tag)
 }

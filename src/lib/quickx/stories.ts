@@ -113,6 +113,11 @@ function newestIn(category: Prisma.BlogCategoryWhereInput, hiddenIds: string[], 
   return prisma.blogPost.findMany({ where: { ...LIVE_STORY, category, id: { notIn: hiddenIds } }, select: STORY_FIELDS, orderBy: NEWEST_FIRST, take })
 }
 
+/** Newest first, whatever the order of the ids. */
+export function loadStoriesById(ids: string[]): Promise<Story[]> {
+  return prisma.blogPost.findMany({ where: { ...LIVE_STORY, id: { in: ids } }, select: STORY_FIELDS, orderBy: NEWEST_FIRST })
+}
+
 /** For the end of an article: its own subtopic first, then the rest of the topic above it. */
 export async function loadReadNext({ id, category }: Article): Promise<Story[]> {
   if (!category) return []

@@ -242,6 +242,12 @@
   .qx-actions { display: flex; flex-wrap: wrap; align-items: center; }
   .qx-actions > .qx-icon-btn:first-child { margin-left: -0.75rem; }
   .qx-actions [aria-pressed="true"] { color: var(--color-brick); }
+  .qx-term-card { position: absolute; z-index: 20; width: min(20rem, 100%); padding: 0.875rem 1rem; border: 1px solid var(--color-ink); background: var(--color-paper); font-family: var(--font-outlier); font-size: 1rem; line-height: 1.45; }
+  .qx-term-card p + p { margin-top: 0.375rem; color: var(--color-brick); font-size: 0.9375rem; font-weight: 500; }
+  .qx-mentions { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--color-rule); }
+  .qx-mentions h2 { font-size: 1.375rem; }
+  .qx-mentions a { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--font-outlier); text-decoration: underline; text-decoration-color: var(--color-brick); text-underline-offset: 0.18em; }
+  .qx-mentions a:hover { color: var(--color-brick); }
   .qx-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.5rem; }
   .qx-tags a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.875rem; background: var(--color-paper-2); color: var(--color-ink); font-family: var(--font-outlier); font-size: 0.9375rem; font-weight: 500; font-variation-settings: var(--qx-label); }
 
@@ -285,13 +291,13 @@
   }
 
   @media print {
-    .qx-masthead, .qx-topics, .qx-progress, .qx-actions, .qx-tags, .qx-contents, .qx-crumbs { display: none; }
+    .qx-term-card, .qx-masthead, .qx-topics, .qx-progress, .qx-actions, .qx-tags, .qx-contents, .qx-crumbs { display: none; }
     .qx-article { display: block; }
   }
 }
 
 /* ── Line colours. Outside the layer, because globals.css gives every element a border colour there. ── */
-.qx :is(.qx-opens, .qx-list, .qx-menu ul, .qx-btn) { border-color: var(--color-ink); }
+.qx :is(.qx-opens, .qx-list, .qx-menu ul, .qx-btn, .qx-term-card) { border-color: var(--color-ink); }
 .qx :is(.qx-search, .qx-subscribe input) { border-color: var(--color-rule-2); }
 .qx .qx-subscribe input[aria-invalid="true"] { border-color: var(--destructive); }
 

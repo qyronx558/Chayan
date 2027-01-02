@@ -22,7 +22,7 @@ const fieldsOf = (shape: Shape): string[] => (typeof shape === "object" ? Object
 describe("what Claude can reach", () => {
   it("covers content areas only", () => {
     expect([...AREAS].sort()).toEqual([
-      "admissions", "admit_cards", "ads", "analytics", "answer_keys", "blog", "categories", "cleanup", "content_bot", "dashboard", "departments",
+      "admissions", "admit_cards", "ads", "analytics", "answer_keys", "blog", "blog_terms", "categories", "cleanup", "content_bot", "dashboard", "departments",
       "districts", "featured", "gov_jobs", "job_feeds", "notifications", "private_jobs", "results", "review_queue", "seo", "seo_autopilot", "states", "syllabus",
     ])
   })
