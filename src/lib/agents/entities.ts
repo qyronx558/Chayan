@@ -1,10 +1,10 @@
 import type { Prisma } from "@prisma/client"
 import type { IngestKind } from "@/lib/ingest/types"
 
-export const POST_ENTITIES = ["Job", "PrivateJob", "Result", "AdmitCard", "AnswerKey", "Admission", "Syllabus"] as const
+export const POST_ENTITIES = ["Job", "PrivateJob", "Result", "AdmitCard", "AnswerKey", "Admission", "Syllabus", "BlogPost"] as const
 export type PostEntity = (typeof POST_ENTITIES)[number]
 
-export const ENTITY_FOR_KIND: Record<IngestKind, Exclude<PostEntity, "PrivateJob">> = {
+export const ENTITY_FOR_KIND: Record<IngestKind, Exclude<PostEntity, "PrivateJob" | "BlogPost">> = {
   jobs: "Job",
   results: "Result",
   "admit-cards": "AdmitCard",
@@ -30,6 +30,7 @@ const DELEGATE = {
   AnswerKey: "answerKey",
   Admission: "admission",
   Syllabus: "syllabus",
+  BlogPost: "blogPost",
 } as const satisfies Record<PostEntity, string>
 
 export function postTable(db: Prisma.TransactionClient, entity: PostEntity): PostTable {

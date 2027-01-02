@@ -3,6 +3,7 @@ import { stripHtmlToText } from "@/lib/blog-prose"
 import { siteConfig } from "@/lib/constants"
 import { absoluteUrl } from "@/lib/utils"
 import { articleUrl, QUICKX, shareImageUrl } from "./brand"
+import { parseNewsSources } from "@/lib/news/sources"
 import { bylineOf } from "./byline"
 import type { Article } from "./stories"
 
@@ -19,7 +20,7 @@ export function articleJsonLd(article: Article) {
   const shareImage = absoluteUrl(shareImageUrl(article.slug))
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": article.news ? "NewsArticle" : "Article",
     headline: article.title,
     description: article.excerpt ?? undefined,
     keywords: article.tags || undefined,
@@ -29,7 +30,8 @@ export function articleJsonLd(article: Article) {
     image: article.image ? [article.image, shareImage] : [shareImage],
     author: { "@type": author.type, name: author.name },
     datePublished: article.createdAt,
-    dateModified: article.updatedAt,
+    dateModified: article.news?.updatedAt ?? article.updatedAt,
+    citation: article.news ? parseNewsSources(article.news.sources).map(({ url: source }) => source) : undefined,
     publisher: PUBLISHER,
   }
 }

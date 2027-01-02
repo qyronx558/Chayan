@@ -24,6 +24,11 @@ export default function AboutPage() {
         <p>
           Our <Link href="/editorial-policy">editorial policy</Link> has the full rules.
         </p>
+        <h2 id="news">How news is made</h2>
+        <p>
+          News stories carry the label &quot;Written with AI, checked against sources&quot;. AI tools pick events that several publishers or an official body report, write an explanation in our own words, and compare every name, date and
+          number with the reports. A story that fails this check is not published. No editor reads the story before it goes live, so each one names its sources and has a link to report a mistake.
+        </p>
         <h2 id="corrections">Corrections</h2>
         <p>
           If something is wrong, write to <a href={`mailto:${QUICKX.email}`}>{QUICKX.email}</a> with the link of the article and the line that is wrong. We check every report. When you are right, we fix the article and say so on the page.

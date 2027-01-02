@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function EditorialPolicyPage() {
   return (
-    <LegalPaper kind="editorial" title="Editorial Policy" updated="Last updated: December 6, 2026">
+    <LegalPaper kind="editorial" title="Editorial Policy" updated="Last updated: January 2, 2027">
 
       <Clause title="Our Mission">
         <p>
@@ -26,7 +26,7 @@ export default function EditorialPolicyPage() {
 
       <Clause title="Content Sources">
         <p>
-          All content published on ChayanJobs is sourced from:
+          Job notices, results, admit cards and other recruitment updates on ChayanJobs are sourced from:
         </p>
         <ul>
           <li>Official government websites and portals (e.g., SSC, UPSC, State PSC, Railway Recruitment Boards, etc.)</li>
@@ -34,6 +34,10 @@ export default function EditorialPolicyPage() {
           <li>Verified announcements from authorized recruiting bodies</li>
           <li>Links to official sources are always provided for cross-verification</li>
         </ul>
+        <p>
+          News on <Link href="/blog">QuickX</Link>, our information site, is also based on reports of established news publishers. Every news story
+          lists the reports it is based on.
+        </p>
       </Clause>
 
       <Clause title="Fact-Checking Standards">
@@ -41,7 +45,7 @@ export default function EditorialPolicyPage() {
           We follow a rigorous fact-checking process:
         </p>
         <ul>
-          <li>All information is cross-verified against official sources before publication</li>
+          <li>Recruitment information is cross-verified against official sources before publication</li>
           <li>Dates, deadlines, and eligibility criteria are verified with original notifications</li>
           <li>We clearly distinguish between factual information and editorial commentary</li>
           <li>Sponsored or promotional content, if any, will be clearly labeled as such</li>
@@ -56,8 +60,17 @@ export default function EditorialPolicyPage() {
         <ul>
           <li>Dates, fees, vacancies, eligibility, and official links come only from the original notification and are never edited by AI</li>
           <li>Every AI-assisted change is checked automatically against the page&apos;s own facts and our content standards before it is used</li>
-          <li>Changes to article text are always reviewed and approved by a member of our editorial team</li>
+          <li>Changes to the text of our guides and other articles are reviewed and approved by a member of our editorial team. News on QuickX is the one exception</li>
           <li>Every change is logged and can be reversed</li>
+        </ul>
+        <p>
+          News on QuickX is written by AI tools and published without an editor reading it first. We limit what can go live this way:
+        </p>
+        <ul>
+          <li>An event must be reported by several independent publishers, or by an official body and at least one publisher</li>
+          <li>Two separate AI checks compare names, dates, numbers and claims with the reports. A story that fails one of them is not published</li>
+          <li>Each story is labelled as written with AI, links to its sources and has a link to report a mistake</li>
+          <li>The number of stories a day is limited, and our team can stop publishing or take a story down at any time</li>
         </ul>
       </Clause>
 

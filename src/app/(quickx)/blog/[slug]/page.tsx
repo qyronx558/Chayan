@@ -6,6 +6,7 @@ import { ArticleBody } from "@/components/quickx/ArticleBody"
 import { ArticleHead } from "@/components/quickx/ArticleHead"
 import { Contents } from "@/components/quickx/Contents"
 import { Mentions } from "@/components/quickx/Mentions"
+import { NewsSources } from "@/components/quickx/NewsSources"
 import { ReadingProgress } from "@/components/quickx/ReadingProgress"
 import { ReadNext } from "@/components/quickx/ReadNext"
 import { RelatedJobs } from "@/components/quickx/RelatedJobs"
@@ -93,6 +94,7 @@ export default async function ArticlePage({ params }: ArticleProps) {
             </div>
           )}
           <ArticleBody html={html} />
+          <NewsSources article={article} />
           <TagLinks tags={tags} />
           <Mentions article={article} />
           <SeoFaq entityType="BLOG" entityId={article.id} jsonLd={faq.length === 0} className="mt-10 print:hidden" />

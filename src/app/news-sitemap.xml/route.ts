@@ -1,4 +1,6 @@
+import { siteConfig } from "@/lib/constants"
 import { prisma } from "@/lib/prisma"
+import { blogUrl, QUICKX } from "@/lib/quickx/brand"
 import { noindexPaths } from "@/lib/seo/public"
 
 /**
@@ -9,12 +11,19 @@ export const revalidate = 21600
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
 
+interface NewsItem {
+  path: string
+  title: string
+  at: Date
+  publication: string
+}
+
 export async function GET() {
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "")
   const since = new Date(Date.now() - 48 * 3600_000)
   const approved = { moderation: "APPROVED" as const, createdAt: { gte: since } }
   const sel = { slug: true, title: true, createdAt: true } as const
-  let items: { path: string; title: string; at: Date }[] = []
+  let items: NewsItem[] = []
   try {
     const [jobs, results, admits, keys, admissions, blogs, hidden] = await Promise.all([
       prisma.job.findMany({ where: approved, select: sel, orderBy: { createdAt: "desc" }, take: 300 }),
@@ -25,14 +34,14 @@ export async function GET() {
       prisma.blogPost.findMany({ where: { published: true, moderation: "APPROVED", createdAt: { gte: since } }, select: sel, orderBy: { createdAt: "desc" }, take: 100 }),
       noindexPaths(),
     ])
-    const map = (prefix: string, rows: { slug: string; title: string; createdAt: Date }[]) => rows.map((r) => ({ path: `${prefix}/${r.slug}`, title: r.title, at: r.createdAt }))
+    const map = (prefix: string, rows: { slug: string; title: string; createdAt: Date }[], publication: string = siteConfig.name) => rows.map((r) => ({ path: `${prefix}/${r.slug}`, title: r.title, at: r.createdAt, publication }))
     items = [
       ...map("/apply", jobs),
       ...map("/result", results),
       ...map("/admit-card", admits),
       ...map("/answer-key", keys),
       ...map("/admission", admissions),
-      ...map("/blog", blogs),
+      ...map(blogUrl(), blogs, QUICKX.name),
     ]
       .filter((i) => !hidden.has(i.path))
       .slice(0, 1000)
@@ -46,7 +55,7 @@ ${items
     (i) => `  <url>
     <loc>${esc(baseUrl + i.path)}</loc>
     <news:news>
-      <news:publication><news:name>ChayanJobs</news:name><news:language>en</news:language></news:publication>
+      <news:publication><news:name>${esc(i.publication)}</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>${i.at.toISOString()}</news:publication_date>
       <news:title>${esc(i.title)}</news:title>
     </news:news>
