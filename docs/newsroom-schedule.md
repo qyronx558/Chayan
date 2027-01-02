@@ -1,15 +1,16 @@
 # Newsroom schedule
 
-Claude's scheduler runs the newsroom. Three tasks run on the PC in India, because district PDFs can only be read from India. One task, the chief, runs in Claude's cloud and works with the PC off. All four are on the **Scheduled** page of the Claude app.
+Claude's scheduler runs the newsroom. Four tasks run on the PC in India, because district PDFs can only be read from India. One task, the chief, runs in Claude's cloud and works with the PC off. All five are on the **Scheduled** page of the Claude app.
 
 | Task | Where | When (IST) | What |
 |---|---|---|---|
 | Newsroom: main shift | PC | 11:30 daily | closes expired jobs; central, state, district and private sources; clean-up; 7 exam dates; SEO; new sources on Sundays |
 | Newsroom: evening shift | PC | 19:30 daily | central, state and private sources |
 | Newsroom: quick check | PC | 09:30, 13:30, 15:30, 17:30, 21:30 | busy boards, and boards where a result, admit card or Apply link is due |
+| Newsroom: news | PC | 07:00 to 22:00, every 3 hours | big news for QuickX, see below |
 | Newsroom: chief | Cloud | 14:00 daily | checks the shifts, fixes problems, starts the GitHub backup when the PC was off, reports |
 
-The PC must be on and awake with the Claude app open. A missed task runs once when the PC is back. When several start together, the main and evening shifts wait up to an hour for their turn; a quick check is skipped.
+The PC must be on and awake with the Claude app open. A missed task runs once when the PC is back. When several start together, the main and evening shifts wait up to an hour for their turn, and news 45 minutes; a quick check is skipped.
 
 ## Set up the PC (once)
 
@@ -35,14 +36,14 @@ The PC must be on and awake with the Claude app open. A missed task runs once wh
    Git ignores this file. Ordinary commands never read it; only commands with `--live` do.
 3. Try it without changing anything: `npm run newsroom -- --shift=quick --dry-run`.
 4. Then for real, with few notices: `npm run newsroom -- --shift=main --limit=20`. Compare each post with its notice.
-5. In the Claude app: **Code → Scheduled → New task**, three times, with the texts below. Under **Advanced settings → General** turn on **Only on this computer**, choose the `-live` folder and the Haiku model. Turn on **Keep computer awake** in the app settings.
+5. In the Claude app: **Code → Scheduled → New task**, four times, with the texts below. Under **Advanced settings → General** turn on **Only on this computer**, choose the `-live` folder and the Haiku model. Turn on **Keep computer awake** in the app settings.
 6. Press **Run now** on each task once and allow the commands it asks for, so later runs don't stop to ask.
 
 After every release, run `npm run newsroom:update` again, once the release is live.
 
-### Text of the three tasks
+### Text of the four tasks
 
-Replace `main` with `evening` or `quick` in the second and third task.
+Replace `main` with `evening`, `quick` or `news` in the other tasks.
 
 ```text
 Run this command in the background and wait until it finishes. It can take up to two hours:
@@ -58,6 +59,30 @@ When it has finished, report in at most five lines: posts published, changed pag
 | main | `30 11 * * *` |
 | evening | `30 19 * * *` |
 | quick | `30 9,13,15,17,21 * * *` |
+| news | `0 7,10,13,16,19,22 * * *` |
+
+## News for QuickX
+
+The news shift reads the feeds in `scripts/news/outlets.ts`, picks big events, writes an explainer about each, checks it against the sources and publishes it. Nobody is asked and nobody is alerted. News is **off** until a super admin presses **Start news** in Admin → News.
+
+Before you start it:
+
+1. Run `npm run newsroom -- --shift=news --dry-run` a few times over two days. It works while news is off and publishes nothing.
+2. Read the drafts in `.ingest-memory/news/` and compare each with the sources at its end.
+3. When they are right, press **Start news** and add the scheduled task.
+
+A story is skipped, and never waits for approval, when:
+
+- fewer than three independent publishers report the event, or fewer than two when one is an official body
+- there is too little text to write from
+- a number in the story is in no source, or the wording is too close to a source
+- the story still has a problem after two corrections
+- the event is already on the site. New facts change that story instead, at most every three hours
+- the day's limit is reached (Admin → News), or the shift already has two stories or has tried five events
+
+A publisher whose `robots.txt` refuses AI readers is not read. This is checked on every run.
+
+**Stop news** in Admin works at once, also for a shift that is still writing. To take down everything that one shift published: `npm run newsroom:undo -- --run=<run id>`; the id is in the output of the shift.
 
 ## What a shift does with the database
 
@@ -84,4 +109,4 @@ The chief sees that no shift has finished for 20 hours. It then starts `content-
 
 ## Stop everything
 
-Pause the content bot in Admin → Content bot: shifts then publish no notices, and still close expired jobs. To stop all of it, switch off the four tasks in the Claude app.
+Pause the content bot in Admin → Content bot: shifts then publish no notices, and still close expired jobs. To stop all of it, switch off the five tasks in the Claude app.

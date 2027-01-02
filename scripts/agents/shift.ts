@@ -4,6 +4,7 @@
  *   npm run newsroom -- --shift=main       everything, once a day
  *   npm run newsroom -- --shift=evening    central, state and private sources
  *   npm run newsroom -- --shift=quick      busy boards and expected results
+ *   npm run newsroom -- --shift=news       big news for QuickX
  *   add --dry-run to change nothing, --limit=20 to read at most 20 notices
  */
 import "../ingest/env" // must stay first
@@ -14,6 +15,7 @@ import { expiryTask } from "../ingest/expire"
 import { noticesTask, type NoticeOrder } from "../ingest/notices"
 import { mergeRevalidations, revalidateSite, type Revalidation } from "../ingest/site"
 import { directTransport } from "../ingest/transport"
+import { newsTask } from "../news/desk"
 import { feedsTask } from "../private-feeds"
 import { followAlertsTask } from "./follow-alerts"
 import { careTask } from "./janitor"
@@ -22,27 +24,28 @@ import { scoutTask } from "./scout"
 import { seoTasks } from "./seo-steps"
 import { waitForShiftLock } from "./shift-lock"
 import { isStartedDirectly, numberOption } from "./standalone"
-import { DatabaseWindow, runTasks, type ShiftTask } from "./task"
+import { DatabaseWindow, runTasks, type ShiftTask, type TaskOptions } from "./task"
 
-export const SHIFTS = ["main", "evening", "quick"] as const
+export const SHIFTS = ["main", "evening", "quick", "news"] as const
 export type ShiftName = (typeof SHIFTS)[number]
+type NoticeShift = Exclude<ShiftName, "news">
 
 type NoticePlan = Pick<NoticeOrder, "tier" | "limit" | "timeBudgetMs" | "canWait" | "readsSettings">
 
 const MINUTE = 60_000
-const NOTICE_PLANS: Record<ShiftName, NoticePlan> = {
+const NOTICE_PLANS: Record<NoticeShift, NoticePlan> = {
   main: { limit: 120, timeBudgetMs: 75 * MINUTE, readsSettings: true },
   evening: { tier: "frequent", limit: 60, timeBudgetMs: 40 * MINUTE },
   quick: { tier: "due", limit: 15, timeBudgetMs: 20 * MINUTE, canWait: true },
 }
 const EXAMS_PER_DAY = 7
 /** When the PC was off, missed shifts start together. The daily ones wait their turn; the next quick check comes soon anyway. */
-const LOCK_WAITS: Record<ShiftName, number> = { main: 60 * MINUTE, evening: 60 * MINUTE, quick: 0 }
+const LOCK_WAITS: Record<ShiftName, number> = { main: 60 * MINUTE, evening: 60 * MINUTE, quick: 0, news: 45 * MINUTE }
 /** Neon goes to sleep this long after its last query. */
 const NEON_SLEEP_DELAY_S = 300
 const PENDING_REFRESH_FILE = path.resolve(".ingest-memory/refresh.json")
 
-export function planShift(shift: ShiftName, notices: ShiftTask, today: Date): ShiftTask[] {
+export function planShift(shift: NoticeShift, notices: ShiftTask, today: Date): ShiftTask[] {
   if (shift === "quick") return [notices]
   if (shift === "evening") return [notices, contactRetryTask(), feedsTask({ findsCompanies: false })]
   const isSunday = today.toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Kolkata" }) === "Sun"
@@ -58,8 +61,9 @@ export function planShift(shift: ShiftName, notices: ShiftTask, today: Date): Sh
   ]
 }
 
-/** A quick check without news must not wake the database. */
+/** A quick check without news must not wake the database, and news is never sent as an alert. */
 export function hasNewsForFollowers(shift: ShiftName, changes: Revalidation[]): boolean {
+  if (shift === "news") return false
   return shift !== "quick" || changes.length > 0
 }
 
@@ -83,19 +87,24 @@ async function refreshPages(changes: Revalidation[], log: (message: string) => v
   return missed.length
 }
 
+async function tasksFor(shift: ShiftName, { database, isDryRun, log }: TaskOptions): Promise<ShiftTask[]> {
+  if (shift === "news") return [newsTask({ isDryRun, log })]
+  const plan = NOTICE_PLANS[shift]
+  const order: NoticeOrder = { ...plan, label: `shift-${shift}`, isDryRun, scheduled: true, trustsMemory: true, limit: numberOption("limit", plan.limit!) }
+  return planShift(shift, noticesTask(order, { transport: await directTransport(), database, log }), new Date())
+}
+
 async function runShift(shift: ShiftName): Promise<void> {
   const log = (message: string) => console.log(message)
   const startedAt = Date.now()
   const isDryRun = process.argv.includes("--dry-run")
   const database = new DatabaseWindow()
-  const plan = NOTICE_PLANS[shift]
-  const order: NoticeOrder = { ...plan, label: `shift-${shift}`, isDryRun, scheduled: true, trustsMemory: true, limit: numberOption("limit", plan.limit!) }
-  const notices = noticesTask(order, { transport: await directTransport(), database, log })
+  const options: TaskOptions = { log, isDryRun, database }
 
-  const { changes, failures } = await runTasks(planShift(shift, notices, new Date()), { log, isDryRun, database })
+  const { changes, failures } = await runTasks(await tasksFor(shift, options), options)
   const missedRefreshes = isDryRun ? 0 : await refreshPages(changes, log)
   if (hasNewsForFollowers(shift, changes)) {
-    const alerts = await runTasks([followAlertsTask({ isDaily: shift === "main" })], { log, isDryRun, database })
+    const alerts = await runTasks([followAlertsTask({ isDaily: shift === "main" })], options)
     for (const [task, problem] of alerts.failures) failures.set(task, problem)
   }
 

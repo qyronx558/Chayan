@@ -96,6 +96,7 @@ const THREAD_TYPE: Record<PostEntity, string> = {
   AnswerKey: "ANSWER_KEY",
   Admission: "ADMISSION",
   Syllabus: "SYLLABUS",
+  BlogPost: "BLOG",
 }
 
 async function hasDependents(tx: Tx, { entity, id }: PostRef): Promise<boolean> {

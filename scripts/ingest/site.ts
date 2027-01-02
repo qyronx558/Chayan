@@ -11,7 +11,7 @@ export const PAGE_KIND: Record<IngestKind, "job" | "result" | "admit-card" | "an
   syllabus: "syllabus",
 }
 
-export type Revalidation = { kind: (typeof PAGE_KIND)[IngestKind] | "private-job" | "exam"; slugs: string[] }
+export type Revalidation = { kind: (typeof PAGE_KIND)[IngestKind] | "private-job" | "exam" | "blog"; slugs: string[] }
 
 const KIND_OF_ENTITY: Record<PostEntity, Revalidation["kind"]> = {
   Job: "job",
@@ -21,6 +21,7 @@ const KIND_OF_ENTITY: Record<PostEntity, Revalidation["kind"]> = {
   AnswerKey: "answer-key",
   Admission: "admission",
   Syllabus: "syllabus",
+  BlogPost: "blog",
 }
 
 /** One entry per kind. No slugs means "the lists of this kind". */

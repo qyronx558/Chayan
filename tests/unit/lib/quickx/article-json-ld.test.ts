@@ -18,3 +18,10 @@ it("describes the article for search engines", () => {
     image: [expect.stringMatching(/\/blog\/repo-rate\/share-image$/)],
   })
 })
+
+it("marks newsroom stories as news and names their sources", () => {
+  const news = { sources: [{ name: "NASA", url: "https://www.nasa.gov/a", isOfficial: true }], updates: 1, updatedAt: new Date("2027-01-02T12:00:00Z") }
+  const article = { slug: "launch", title: "Launch", content: "<p>Lift-off</p>", author: "QuickX Team", news } as unknown as Article
+  expect(articleJsonLd(article)).toMatchObject({ "@type": "NewsArticle", citation: ["https://www.nasa.gov/a"], dateModified: news.updatedAt })
+  expect(articleJsonLd({ ...article, news: null })).toMatchObject({ "@type": "Article", citation: undefined })
+})

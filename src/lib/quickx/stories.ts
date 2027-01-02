@@ -103,7 +103,7 @@ async function loadFrontPage(): Promise<FrontPage> {
   return { lead, latest, mostRead, sections: sections.filter(({ stories }) => stories.length > 0) }
 }
 
-export const loadArticle = cache((slug: string) => prisma.blogPost.findUnique({ where: { slug, ...LIVE_STORY }, include: { category: { include: { parent: true } } } }))
+export const loadArticle = cache((slug: string) => prisma.blogPost.findUnique({ where: { slug, ...LIVE_STORY }, include: { category: { include: { parent: true } }, news: true } }))
 
 export type Article = NonNullable<Awaited<ReturnType<typeof loadArticle>>>
 

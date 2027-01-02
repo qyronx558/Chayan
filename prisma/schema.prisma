@@ -1173,6 +1173,7 @@ model BlogPost {
   category     BlogCategory?    @relation(fields: [categoryId], references: [id])
   createdBy    User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
   terms        BlogTerm[]
+  news         NewsStory?
 
   @@index([published])
   @@index([createdAt])
@@ -1197,6 +1198,31 @@ model BlogCategory {
   terms       BlogTerm[]
 
   @@index([parentId])
+}
+
+/// Present when the newsroom wrote the post as news. Holds what the reader sees about its sources.
+model NewsStory {
+  id        String   @id @default(cuid())
+  postId    String   @unique
+  /// [{ name, url, isOfficial }], see src/lib/news/sources.ts
+  sources   Json
+  /// How often new facts were added.
+  updates   Int      @default(0)
+  createdAt DateTime @default(now())
+  /// When the facts last changed.
+  updatedAt DateTime @default(now())
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+/// Managed in Admin, News. Without a row, news is off.
+model NewsSettings {
+  id          String   @id @default("default")
+  enabled     Boolean  @default(false)
+  maxPerDay   Int      @default(6)
+  updatedAt   DateTime @updatedAt
+  updatedById String?
 }
 
 /// A word or phrase that articles link to the page that explains it.
